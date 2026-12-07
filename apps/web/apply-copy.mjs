@@ -593,14 +593,14 @@ a[href*="lemonsqueezy"] { display: none !important; }
     }
   }
 
-  // Footer social grid: Mail (help.soltum@gmail.com) + X (https://x.com/SoltumXYZ) + GitHub · Coming soon
+  // Footer social grid: Mail (help.soltum@gmail.com) + X (https://x.com/SoltumXYZ) + GitHub (https://github.com/SolTumLabs/soltum)
   const origSocArr = "[{id:`j18A7Jm4l`,label:`X`,link:`https://x.com`},{id:`Sd63bFzze`,label:`LinkedIn`,link:`https://www.linkedin.com`},{id:`wfG_09uHj`,label:`GitHub`,link:`https://github.com`},{id:`CY615PRwL`,label:`YouTube`,link:`https://www.youtube.com`}]";
-  const nextSocArr = "[{id:`j18A7Jm4l`,label:`Mail`,link:`mailto:help.soltum@gmail.com`},{id:`j18A7Jm4l`,label:`X`,link:`https://x.com/SoltumXYZ`},{id:`CY615PRwL`,label:`GitHub · Coming soon`,link:`#`}]";
+  const nextSocArr = "[{id:`j18A7Jm4l`,label:`Mail`,link:`mailto:help.soltum@gmail.com`},{id:`j18A7Jm4l`,label:`X`,link:`https://x.com/SoltumXYZ`},{id:`CY615PRwL`,label:`GitHub`,link:`https://github.com/SolTumLabs/soltum`}]";
   if (content.includes(origSocArr)) {
     content = content.split(origSocArr).join(nextSocArr);
   }
   const origSocDefault = "[{label:`X`,link:`https://x.com`},{label:`LinkedIn`,link:`https://www.linkedin.com`},{label:`GitHub`,link:`https://github.com`},{label:`YouTube`,link:`https://www.youtube.com`}]";
-  const nextSocDefault = "[{label:`Mail`,link:`mailto:help.soltum@gmail.com`},{label:`X`,link:`https://x.com/SoltumXYZ`},{label:`GitHub · Coming soon`,link:`#`}]";
+  const nextSocDefault = "[{label:`Mail`,link:`mailto:help.soltum@gmail.com`},{label:`X`,link:`https://x.com/SoltumXYZ`},{label:`GitHub`,link:`https://github.com/SolTumLabs/soltum`}]";
   if (content.includes(origSocDefault)) {
     content = content.split(origSocDefault).join(nextSocDefault);
   }

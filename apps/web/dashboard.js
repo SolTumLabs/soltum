@@ -686,7 +686,7 @@ async function initDashboard() {
       const res = await fetch("/api/privacy/blinded-accounts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ addresses: [currentVault.vaultPda], decoyCount: 6, offlineMock: true }),
+        body: JSON.stringify({ addresses: [currentVault.vaultPda], decoyCount: 6, offlineMock: false }),
       });
       if (res.ok) logOut(await res.json());
     }

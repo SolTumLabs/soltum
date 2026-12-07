@@ -18,7 +18,7 @@ function getAddressFromPath() {
     return decodeURIComponent(parts.slice(1).join("/"));
   }
   const params = new URLSearchParams(window.location.search);
-  return params.get("q") || "demo-vault";
+  return params.get("q") || "BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3";
 }
 
 async function scanDirectSolanaRpc(q) {
