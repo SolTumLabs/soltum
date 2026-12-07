@@ -1,0 +1,25 @@
+{
+  "name": "SolTum — Quantum-Safe Custody",
+  "short_name": "SolTum",
+  "description": "Post-quantum custody, spend caps, panic freeze, and live Solscan exposure audit on Solana.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0B0D",
+  "theme_color": "#1322C4",
+  "icons": [
+    {
+      "src": "/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/framerusercontent.com/images/KJEaT4iaBxrg6zhcMisKzDUsYq4.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

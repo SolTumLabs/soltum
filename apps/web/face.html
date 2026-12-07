@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+	<link rel="manifest" href="/manifest.webmanifest">
+	<meta name="theme-color" content="#1322C4">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="SolTum">
+  <title>soltum</title>
+  <link href="/assets/framerusercontent.com/images/NSKdT1WbExu8LF6yFR3tuLMg.png" rel="icon" media="(prefers-color-scheme: light)">
+  <link href="/assets/framerusercontent.com/images/KJEaT4iaBxrg6zhcMisKzDUsYq4.png" rel="icon" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #060A09;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Native scroll travel (drives smooth 3D rotation & water liquid physics with zero text/cards) */
+    .scroll-track {
+      height: 460vh;
+      width: 100%;
+      position: relative;
+      pointer-events: none;
+    }
+
+    canvas#liquid-face {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: default;
+      touch-action: pan-y;
+    }
+
+    .face-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 28px;
+      font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+      pointer-events: none;
+    }
+
+    .face-brand {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #141418;
+      border: 1px solid #26262E;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .face-nav {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .face-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      background: #141418;
+      border: 1px solid #26262E;
+      color: #E4E4E7;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .face-link:hover, .face-link.is-primary {
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: #000000;
+    }
+
+    .face-caption {
+      position: fixed;
+      bottom: 20px;
+      left: 28px;
+      z-index: 10;
+      padding: 8px 14px;
+      background: #141418;
+      border: 1px solid #26262E;
+      color: #E4E4E7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="face-hud">
+    <a class="face-brand" href="/" aria-label="SolTum Home">
+      <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <path d="M11 1.5 19.2 6.25 11 11 2.8 6.25Z" fill="#2337FF"/>
+        <path d="M2.8 6.25V15.75L11 20.5V11Z" fill="#FFFFFF"/>
+        <path d="M19.2 6.25V15.75L11 20.5V11Z" fill="#E6ECFF"/>
+      </svg>
+      <span>soltum</span>
+    </a>
+    <nav class="face-nav" aria-label="Navigation">
+      <a class="face-link" href="https://x.com/SoltumXYZ" target="_blank" rel="noopener noreferrer" aria-label="SolTum on X" title="SolTum on X" style="display:inline-flex;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      <a class="face-link" href="/">Home</a>
+      <a class="face-link" href="/explore">Explorer</a>
+      <a class="face-link" href="/cards">Cards</a>
+      <a class="face-link is-primary" href="/dashboard">Dashboard ↗</a>
+    </nav>
+  </header>
+  <canvas id="liquid-face" aria-hidden="true"></canvas>
+  <div class="face-caption">SOLTUM IDENTITY · SCROLL OR MOVE POINTER</div>
+  <div class="scroll-track" aria-hidden="true"></div>
+  <script type="module" src="/face.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[package]
+name = "soltum-devnet"
+version = "0.1.0"
+description = "SolTum Devnet Vault Interface"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "soltum_devnet"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "0.32.1"

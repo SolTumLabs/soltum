@@ -1,0 +1,1703 @@
+{
+  "_readme": "Edit ANY value on the right side (`to`) and run `node apply-copy.mjs` inside soltum/apps/web. Keep string lengths similar to `from` to preserve exact Tessel card proportions.",
+  "pageTitle": "SolTum — Quantum-Safe Chain & Custody Layer on Solana",
+  "metaDescription": "Open-source post-quantum vaults, scoped bot firewalls, Solscan-style exposure checks, and gasless settlement on Solana — expanding into the dedicated SolTum Chain.",
+  "hideSelectors": [
+    "[data-framer-name=\"Pricing\"]",
+    "#__framer-badge-container",
+    "[data-framer-name=\"Built With Framer\"]",
+    "footer a[href*=\"pricing\"]",
+    "a[href*=\"template-badge\"]",
+    "a[href*=\"utm_medium=template-badge\"]",
+    "[data-framer-name=\"Pricing Tabs [reveal]\"]",
+    "[data-framer-name=\"Plans\"]",
+    "[data-framer-name=\"Team\"]",
+    "[data-framer-name=\"Offices\"]"
+  ],
+  "heroFlow": {
+    "eyebrow": "SOLTUM · QUANTUM SECURITY INFRASTRUCTURE ON SOLANA",
+    "headline": "Attacks, untangled.",
+    "subhead": "Hackers harvest exposed wallet keys, drain blind approvals, and breach sniper bots. SolTum blocks every attack at the vault and outputs verified, quantum-safe execution.",
+    "primaryBtn": {
+      "label": "See 4-Layer Architecture",
+      "href": "#soltum-cube-hero"
+    },
+    "secondaryBtn": {
+      "label": "Inspect Live Stack",
+      "href": "#stack"
+    },
+    "proofText": "1,090 B post-quantum proof · 34,870 CU on Solana · Expanding to SolTum Chain",
+    "beforeLabel": "Before SolTum",
+    "afterLabel": "With SolTum",
+    "streams": [
+      {
+        "channel": "quantum",
+        "label": "Quantum",
+        "messages": [
+          "Ed25519 pubkey exposed on first outbound tx · harvest-now-decrypt-later",
+          "Shor's attack targeting reused wallet signature on Solscan"
+        ]
+      },
+      {
+        "channel": "drainer",
+        "label": "Drainers",
+        "messages": [
+          "Hidden SetAuthority drain inside blind Phantom popup",
+          "Token-2022 99% transfer tax rug hidden in swap route"
+        ]
+      },
+      {
+        "channel": "bot",
+        "label": "Bot Leaks",
+        "messages": [
+          "Telegram sniper API key breached · 100 SOL exposed",
+          "Unlimited session approval draining main cold wallet"
+        ]
+      },
+      {
+        "channel": "duress",
+        "label": "Coercion",
+        "messages": [
+          "Physical wrench coercion attempt on main wallet",
+          "Replay attack trying spent WOTS+ leaf #14"
+        ]
+      }
+    ],
+    "output": "VAULT-01 · 99 SOL locked (0 Ed25519 leaked) ✓      BOT-TANK · 1 SOL capped 0.25/tx ✓      FIREWALL :8899 · Phishing aborted ✓      WOTS+ PROOF · 1,090 B · 34,870 CU ✓      ",
+    "chips": [
+      "Blocked SetAuthority drain",
+      "Verified WOTS+ in 34,870 CU",
+      "Capped sniper bot to 1 SOL",
+      "Frozen via Panic leaf #260",
+      "99 SOL locked in Quantum Vault",
+      "Zero Ed25519 key exposed"
+    ]
+  },
+  "replacements": [
+    {
+      "from": "Tessel 4.0 · Agents with approvals",
+      "to": "SolTum · Security Infrastructure on Solana"
+    },
+    {
+      "from": "Build your operations",
+      "to": "Quantum-safe custody."
+    },
+    {
+      "from": "block by block.",
+      "to": "Built block by block."
+    },
+    {
+      "from": "Tessel turns workflows, data and AI agents into blocks your team can stack, test and ship. Every block is versioned. Every run is traced.",
+      "to": "Most wallets leak your key after one spend. SolTum locks funds inside open-source hash vaults on Solana and scales into the standalone SolTum Chain."
+    },
+    {
+      "from": "Start building free",
+      "to": "Inspect Solscan Risk"
+    },
+    {
+      "from": "See how it stacks",
+      "to": "See 4-layer stack"
+    },
+    {
+      "from": "runs today",
+      "to": "CU verify (WOTS+)"
+    },
+    {
+      "from": "SOC 2 Type II",
+      "to": "1,090 B · Fits Solana"
+    },
+    {
+      "from": "p95 184 ms per block",
+      "to": "512 one-time hash checks"
+    },
+    {
+      "from": "Move closer to open the block",
+      "to": "Move closer to open the Quantum block"
+    },
+    {
+      "from": "01 Sources",
+      "to": "01 Vault"
+    },
+    {
+      "from": "02 Logic",
+      "to": "02 Firewall"
+    },
+    {
+      "from": "03 Agents",
+      "to": "03 Quantum"
+    },
+    {
+      "from": "04 Surfaces",
+      "to": "04 Chain"
+    },
+    {
+      "from": "In production at 1,900 teams",
+      "to": "Open-source security anchored on Solana today · Expanding to SolTum Chain"
+    },
+    {
+      "from": "Kestrel/Bank",
+      "to": "Solana Agave 4.4"
+    },
+    {
+      "from": "Lumen Freight",
+      "to": "Maestro Bot"
+    },
+    {
+      "from": "Oru",
+      "to": "GMGN"
+    },
+    {
+      "from": "parcel&co",
+      "to": "Jupiter"
+    },
+    {
+      "from": "Vela Health",
+      "to": "Phantom :8899"
+    },
+    {
+      "from": "Atlas Mutual",
+      "to": "Jito Bundles"
+    },
+    {
+      "from": "Halden",
+      "to": "Solana L1"
+    },
+    {
+      "from": "northwind",
+      "to": "Pump.fun"
+    },
+    {
+      "from": "Start building",
+      "to": "Inspect Solscan"
+    },
+    {
+      "from": "Created by",
+      "to": "Live on"
+    },
+    {
+      "from": "Flowmance",
+      "to": "Solana"
+    },
+    {
+      "from": "Rotterdam",
+      "to": "Solana Mainnet"
+    },
+    {
+      "from": "The stack",
+      "to": "The 4-layer stack"
+    },
+    {
+      "from": "Four layers.",
+      "to": "Four layers."
+    },
+    {
+      "from": "One foundation your whole company builds on.",
+      "to": "One quantum-safe architecture on Solana."
+    },
+    {
+      "from": "Layer 01 · Sources",
+      "to": "Layer 01 · Quantum Vault"
+    },
+    {
+      "from": "Connect the systems you already pay for.",
+      "to": "512 single-use hash checks instead of one exposed key."
+    },
+    {
+      "from": "Postgres, Stripe, Salesforce, NetSuite, S3 and 140 more. Changes arrive as typed events within 400 ms, with the schema checked on the way in.",
+      "to": "Easy example: Think of a 512-check checkbook. Check #1 pays your transfer, then is destroyed forever, no Ed25519 key ever leaks on Solscan."
+    },
+    {
+      "from": "146 connectors, CDC, Webhooks",
+      "to": "512 WOTS+ checks, 34k CU, 1090 bytes"
+    },
+    {
+      "from": "Layer 02 · Logic",
+      "to": "Layer 02 · Policy Firewall"
+    },
+    {
+      "from": "Join, branch and transform without glue code.",
+      "to": "Hard per-trade and daily caps enforced in Rust."
+    },
+    {
+      "from": "Logic blocks compile to plain TypeScript you can read. Every change is a diff that someone reviews before it reaches production.",
+      "to": "Easy example: Allow Jupiter or an AI bot only 0.5 SOL per trade and 2 SOL/day. If a site gets hacked, the contract blocks any drain."
+    },
+    {
+      "from": "TypeScript out, Git sync, Unit tests",
+      "to": "Editable caps, 1-tx swap bracket, 1-click freeze"
+    },
+    {
+      "from": "Layer 03 · Agents",
+      "to": "Layer 03 · SolTum Quantum"
+    },
+    {
+      "from": "Hand judgment calls to agents with limits.",
+      "to": "Keep 99 SOL safe. Let bots trade an isolated 1 SOL."
+    },
+    {
+      "from": "Each agent gets a budget, a list of tools and a named approver. It cannot exceed any of the three, and every decision it makes is logged with its reasoning.",
+      "to": "Easy example: Lock 99 SOL inside your Quantum Vault and give Maestro or GMGN only a 1 SOL Fuel Tank. Profits auto-sweep back; bots never touch your safe."
+    },
+    {
+      "from": "Spend caps, Tool scopes, Audit log",
+      "to": "99 SOL safe · 1 SOL tank, Localhost:8899, Panic PIN"
+    },
+    {
+      "from": "Layer 04 · Surfaces",
+      "to": "Layer 04 · SolTum Chain"
+    },
+    {
+      "from": "Ship results where people already work.",
+      "to": "Solscan live view today. Standalone Quantum Chain next."
+    },
+    {
+      "from": "Send to Slack, email or an API endpoint, or generate an internal app from the same blocks. Permissions follow the data all the way through.",
+      "to": "Easy example: Inspect vaults like Solscan, send gasless Cash Notes with zero trace, and scale cleanly into our Phase 3 Hash-STARK SolTum Chain."
+    },
+    {
+      "from": "Slack, REST + webhooks, Internal apps",
+      "to": "Solscan Inspector, Gasless Cash Notes, Phase 3 Chain"
+    },
+    {
+      "from": "Built for the day something breaks.",
+      "to": "Built for how people actually lose crypto."
+    },
+    {
+      "from": "Automation is easy to start and hard to trust. These are the parts that make Tessel safe to run your month-end close on.",
+      "to": "Open-source Rust rules tested live against 100 real Solana attacks, protecting vaults, bots, and browser clicks."
+    },
+    {
+      "from": "Versioned by default",
+      "to": "Zero Exposed Key"
+    },
+    {
+      "from": "Every block keeps its history. Diff two versions, see who approved each one and roll back in a click.",
+      "to": "Normal wallets leak your Ed25519 key on your first send. SolTum enforces hash-only WOTS+ proofs so nothing leaks."
+    },
+    {
+      "from": "v14 · 3 reviewers",
+      "to": "Depth 9 · 512 checks"
+    },
+    {
+      "from": "Every run, traced",
+      "to": "Solscan Live View"
+    },
+    {
+      "from": "Follow one invoice through 14 blocks and see the input, output and latency of each step.",
+      "to": "Paste any address to check if its public key is exposed on-chain, inspect Vault caps, and watch live events."
+    },
+    {
+      "from": "30-day traces on Team",
+      "to": "Live RPC + WebSocket"
+    },
+    {
+      "from": "Agents in a cage",
+      "to": "Bots in a Fuel Tank"
+    },
+    {
+      "from": "Agents run inside the limits you set for spend, tools and data. Anything outside those limits stops and asks a person.",
+      "to": "Snipers like Maestro or GMGN only see a 1 SOL pocket with strict per-trade caps, and never your 99 SOL vault."
+    },
+    {
+      "from": "0.25 SOL / tx cap",
+      "to": "0.25 SOL / tx cap"
+    },
+    {
+      "from": "$40 / run cap",
+      "to": "0.25 SOL / tx cap"
+    },
+    {
+      "from": "Approvals in Slack",
+      "to": "Localhost:8899 Shield"
+    },
+    {
+      "from": "Route sensitive steps to a person. They approve from Slack or email and the run picks up where it paused.",
+      "to": "Every Phantom click is simulated locally for hidden SetAuthority drains and 99% Token-2022 tax traps before signing."
+    },
+    {
+      "from": "Median approval 4 min",
+      "to": "Pre-flight abort"
+    },
+    {
+      "from": "Replay before you publish",
+      "to": "Silent Panic Checks"
+    },
+    {
+      "from": "Run a draft against last week's real events and compare its output with production before anything goes live.",
+      "to": "Threatened in person? Enter Panic leaf #256–511 to send a decoy amount while silently sweeping 99% to backup."
+    },
+    {
+      "from": "7 days of replay",
+      "to": "Leaf #256–511 freeze"
+    },
+    {
+      "from": "Your data stays put",
+      "to": "Gasless Cash Notes"
+    },
+    {
+      "from": "Pin a workspace to the EU, US or APAC. Runs execute in that region and data never leaves it.",
+      "to": "Send a 5 SOL one-time bearer link. Your friend claims with 0 SOL gas and zero Solscan link back to your main vault."
+    },
+    {
+      "from": "12 regions · 3 jurisdictions",
+      "to": "Zero sender trail"
+    },
+    {
+      "from": "Why blocks",
+      "to": "Open-Source Protocol"
+    },
+    {
+      "from": "Most automation tools hand you a blank canvas and wish you luck. Tessel hands you a foundation. Every block is typed, tested and traced before it touches production, so the thing you built in March still works in December.",
+      "to": "Security shouldn't rely on closed servers or scary popups. Every SolTum vault rule, spend cap, and panic freeze runs in open-source Rust on Solana today, building block by block toward the independent SolTum Chain."
+    },
+    {
+      "from": "Still boring, on purpose.",
+      "to": "Real math, verified live."
+    },
+    {
+      "from": "Two billion runs a month.",
+      "to": "1,090 bytes on Solana."
+    },
+    {
+      "from": "Runs in September",
+      "to": "Compute Units (WOTS+)"
+    },
+    {
+      "from": "Uptime, trailing 12 months",
+      "to": "Live exploits blocked"
+    },
+    {
+      "from": "p95 latency per block",
+      "to": "Solana MTU packet limit"
+    },
+    {
+      "from": "Ship it by Friday.",
+      "to": "Easy examples."
+    },
+    {
+      "from": "Start from a blueprint.",
+      "to": "How real users use SolTum."
+    },
+    {
+      "from": "Invoice reconciliation",
+      "to": "100 SOL Bot Protection"
+    },
+    {
+      "from": "9 blocks · 1 agent",
+      "to": "99 SOL safe · 1 SOL tank"
+    },
+    {
+      "from": "Ticket triage and routing",
+      "to": "Anti-Drain Phantom Shield"
+    },
+    {
+      "from": "6 blocks · 2 agents",
+      "to": "Localhost:8899 · 1-tx cap"
+    },
+    {
+      "from": "Vendor onboarding",
+      "to": "Private Gasless Pay"
+    },
+    {
+      "from": "12 blocks · 3 approvals",
+      "to": "5 SOL note · 0 SOL gas"
+    },
+    {
+      "from": "Churn-risk outreach",
+      "to": "SolTum Chain Expansion"
+    },
+    {
+      "from": "8 blocks · 1 agent",
+      "to": "Solana L1 → Hash-STARK"
+    },
+    {
+      "from": "Halden · Case study",
+      "to": "SolTum · Verification & Roadmap"
+    },
+    {
+      "from": "“We replaced 31 cron jobs and two automation accounts with one Tessel workspace. Month-end close went from six days to two, and nobody misses the spreadsheets.”",
+      "to": "“Standard post-quantum signatures are 2,420+ bytes and fail Solana’s 1,232-byte limit. SolTum fit Keccak WOTS+ inside 1,090 bytes and 34,870 CU, tested live against 100 exploits on Agave 4.4.1.”"
+    },
+    {
+      "from": "IV",
+      "to": "ST"
+    },
+    {
+      "from": "Ingrid Valk",
+      "to": "SolTum Core Engineering"
+    },
+    {
+      "from": "Head of Finance Operations, Halden",
+      "to": "Phase 1 Solana → Phase 2 Hybrid → Phase 3 SolTum Chain"
+    },
+    {
+      "from": "Days to close the books",
+      "to": "Rust & API suites passing"
+    },
+    {
+      "from": "Cron jobs retired",
+      "to": "Exploits verified live"
+    },
+    {
+      "from": "Missed approvals since launch",
+      "to": "Exposed master keys"
+    },
+    {
+      "from": "FAQ",
+      "to": "FAQ"
+    },
+    {
+      "from": "Asked before you build.",
+      "to": "Straight answers."
+    },
+    {
+      "from": "What counts as a run?",
+      "to": "How do post-quantum keys fit inside Solana’s 1,232-byte limit?"
+    },
+    {
+      "from": "One trigger firing one workflow from start to finish is one run, however many blocks it passes through. Retries of a failed block are free.",
+      "to": "Standard NIST signatures exceed 2,400 bytes and cannot fit in one packet. SolTum uses 16-byte WOTS+ hash chains and Solana's native sol_keccak256 syscall, fitting in 1,090 bytes and 34,870 CU."
+    },
+    {
+      "from": "Can I export what I build?",
+      "to": "Is SolTum open source, or does a server hold my keys?"
+    },
+    {
+      "from": "Yes. Logic blocks compile to TypeScript and sync to your Git repository. If you leave Tessel, the code stays readable and runnable.",
+      "to": "100% open source and non-custodial. Every limit, WOTS+ check, and panic freeze lives in Rust on-chain. Our API never sees your 512 private leaves."
+    },
+    {
+      "from": "Which models do agents use?",
+      "to": "Do Maestro, GMGN, or Phantom have to change their code?"
+    },
+    {
+      "from": "You choose per agent. Tessel supports the major hosted models and your own endpoints, and your data is never used for training.",
+      "to": "No. Bots trade using our isolated Fuel Tank sub-wallets with hard per-tx caps, and Phantom routes through our open-source Localhost:8899 firewall."
+    },
+    {
+      "from": "How do approvals work when someone is away?",
+      "to": "What happens if I lose my phone or use all 256 checks?"
+    },
+    {
+      "from": "Each approval step names a primary and a backup. After the timeout you set, the request moves to the backup and the run waits safely until someone answers.",
+      "to": "You rotate to a fresh 512-key Merkle root in one click before running out, or recover trustlessly via a 7-day timelocked guardian or 180-day Dead-Man switch."
+    },
+    {
+      "from": "Is Tessel SOC 2 and GDPR compliant?",
+      "to": "Why expand from Solana into the standalone SolTum Chain?"
+    },
+    {
+      "from": "Tessel holds SOC 2 Type II and ISO 27001, signs DPAs on every plan and offers EU-only processing from the Frankfurt and Dublin regions.",
+      "to": "Starting on Solana protects real users where liquidity lives today. Phase 3 expands into our dedicated Hash-STARK SolTum Chain for native quantum accounts and higher scale."
+    },
+    {
+      "from": "Build",
+      "to": "SolTum Stack"
+    },
+    {
+      "from": "Your turn",
+      "to": "Quantum safety."
+    },
+    {
+      "from": "Place your first block.",
+      "to": "Built block by block."
+    },
+    {
+      "from": "Click any tile to stack a block on it. Then build the real thing, free for up to three builders, no card required.",
+      "to": "Click any tile to stack security layers, or inspect your Solana address with our live Solscan exposure checker."
+    },
+    {
+      "from": "Book a demo",
+      "to": "Open Explorer"
+    },
+    {
+      "from": "Tessel",
+      "to": "SolTum"
+    },
+    {
+      "from": "One email a month. Only what shipped.",
+      "to": "Open-source quantum chain updates."
+    },
+    {
+      "from": "All systems operational",
+      "to": "Solana Anchor Live · Agave 4.4"
+    },
+    {
+      "from": "© 2026 Tessel Labs B.V.",
+      "to": "© 2026 SolTum Protocol"
+    },
+    {
+      "from": "Layouts",
+      "to": "Architecture"
+    },
+    {
+      "from": "Integrations",
+      "to": "Solscan Check"
+    },
+    {
+      "from": "Contact",
+      "to": "Explorer"
+    },
+    {
+      "from": "Company",
+      "to": "Protocol"
+    },
+    {
+      "from": "Template",
+      "to": "Resources"
+    },
+    {
+      "from": "Usually the same day.",
+      "to": "Direct by email."
+    },
+    {
+      "from": "Talk to a person.",
+      "to": "Contact SolTum."
+    },
+    {
+      "from": "Questions about plans, a security review, a migration or a workspace that is misbehaving. Tell us what you need and the right team picks it up.",
+      "to": "Questions about WOTS+ vaults, security audits, or the SolTum Chain roadmap. Email help.soltum@gmail.com directly."
+    },
+    {
+      "from": "Write to us",
+      "to": "Send a message"
+    },
+    {
+      "from": "We route it to the right desk.",
+      "to": "Reach SolTum directly."
+    },
+    {
+      "from": "Tell us what you are building.",
+      "to": "Share your vault or security inquiry."
+    },
+    {
+      "from": "Sales",
+      "to": "Mail"
+    },
+    {
+      "from": "Plans, pilots and Enterprise",
+      "to": "help.soltum@gmail.com"
+    },
+    {
+      "from": "Reply within 4 business hours, Monday to Friday, 08:00 to 18:00 CET.",
+      "to": "Primary contact for security audits, partnerships, and support."
+    },
+    {
+      "from": "Help with a workspace",
+      "to": "Quantum Vault & Firewall"
+    },
+    {
+      "from": "Team: first reply within 1 business hour. Starter: within one business day. Enterprise has a named engineer.",
+      "to": "Questions on WOTS+ checks, Localhost:8899, or bot Fuel Tanks. Email help.soltum@gmail.com."
+    },
+    {
+      "from": "Press",
+      "to": "X (Twitter)"
+    },
+    {
+      "from": "Interviews and assets",
+      "to": "Coming soon"
+    },
+    {
+      "from": "Logos, product screenshots and founder bios, usually the same day.",
+      "to": "Official X account link, coming soon."
+    },
+    {
+      "from": "Tessel Labs B.V.",
+      "to": "GitHub"
+    },
+    {
+      "from": "Wilhelminakade 91, 3072 AP Rotterdam, the Netherlands. Visits by appointment.",
+      "to": "Open-source repository link, coming soon."
+    },
+    {
+      "from": "99.99% uptime across all 12 regions over the last 90 days.",
+      "to": "6/6 Rust tests & 65/65 live security checks passing on Agave 4.4."
+    },
+    {
+      "from": "you@company.com",
+      "to": "you@domain.com"
+    },
+    {
+      "from": "Work email",
+      "to": "Email"
+    },
+    {
+      "from": "Team size",
+      "to": "Scope"
+    },
+    {
+      "from": "1 to 10 people",
+      "to": "Personal wallet"
+    },
+    {
+      "from": "11 to 50 people",
+      "to": "Trading desk / Bot"
+    },
+    {
+      "from": "51 to 200 people",
+      "to": "Protocol / DAO"
+    },
+    {
+      "from": "201 to 1,000 people",
+      "to": "Exchange / Custody"
+    },
+    {
+      "from": "More than 1,000 people",
+      "to": "Enterprise / Chain"
+    },
+    {
+      "from": "Plans and pricing",
+      "to": "Quantum Vault setup"
+    },
+    {
+      "from": "Migrating from another tool",
+      "to": "Bot Fuel Tank & Firewall"
+    },
+    {
+      "from": "An existing workspace",
+      "to": "SolTum Chain roadmap"
+    },
+    {
+      "from": "Which systems you connect, how many runs a month, and what you want to automate first.",
+      "to": "Tell us about your Solana wallet, bot setup, or security question."
+    },
+    {
+      "from": "I agree that Tessel Labs may contact me about this request. We never share your details.",
+      "to": "I agree that SolTum may reply to this inquiry at the email provided."
+    },
+    {
+      "from": "Average first reply last month · 38 min",
+      "to": "Direct email · help.soltum@gmail.com"
+    },
+    {
+      "from": "Before you write.",
+      "to": "Before you email."
+    },
+    {
+      "from": "Can we run a pilot before signing?",
+      "to": "How can I test SolTum Vaults before moving funds?"
+    },
+    {
+      "from": "Yes. Enterprise pilots run for 30 days on a dedicated workspace in the region you choose, with a solutions engineer who helps you ship the first two workflows.",
+      "to": "Inspect any Solana wallet with our Solscan risk checker, test Depth-9 WOTS+ proofs on Agave 4.4, or email help.soltum@gmail.com."
+    },
+    {
+      "from": "Will you complete our security questionnaire?",
+      "to": "Is SolTum open source and non-custodial?"
+    },
+    {
+      "from": "We will. Most teams start with our SOC 2 Type II report and ISO 27001 certificate, which we share under NDA within one business day.",
+      "to": "Yes. Every WOTS+ check, spend cap, and panic freeze runs in open-source Rust on Solana. No server ever holds your 512 private leaves."
+    },
+    {
+      "from": "Is support available on weekends?",
+      "to": "How do I reach the SolTum team?"
+    },
+    {
+      "from": "Production incidents are covered around the clock on every paid plan. Other questions are answered on business days, Central European Time.",
+      "to": "Email help.soltum@gmail.com directly for vault help, security disclosures, or SolTum Chain partnerships."
+    },
+    {
+      "from": "About",
+      "to": "4-Layer Stack"
+    },
+    {
+      "from": "Careers",
+      "to": "Security Proofs"
+    },
+    {
+      "from": "Job detail",
+      "to": "Easy Examples"
+    },
+    {
+      "from": "Blog post",
+      "to": "SolTum Chain"
+    },
+    {
+      "from": "Blog",
+      "to": "FAQ"
+    },
+    {
+      "from": "Support",
+      "to": "Vault Support"
+    },
+    {
+      "from": "Office",
+      "to": "Open Source"
+    },
+    {
+      "from": "mailto:sales@tessel.io",
+      "to": "mailto:help.soltum@gmail.com"
+    },
+    {
+      "from": "sales@tessel.io",
+      "to": "help.soltum@gmail.com"
+    },
+    {
+      "from": "mailto:support@tessel.io",
+      "to": "mailto:help.soltum@gmail.com"
+    },
+    {
+      "from": "support@tessel.io",
+      "to": "help.soltum@gmail.com"
+    },
+    {
+      "from": "mailto:press@tessel.io",
+      "to": "#"
+    },
+    {
+      "from": "press@tessel.io",
+      "to": "Coming soon"
+    },
+    {
+      "from": "security@tessel.io",
+      "to": "help.soltum@gmail.com"
+    },
+    {
+      "from": "Priced per builder.",
+      "to": "Privacy & Post-Quantum."
+    },
+    {
+      "from": "Runs included up to a point.",
+      "to": "Built to hide, verify & defend."
+    },
+    {
+      "from": "Start free with three builders. Move to Team when real money runs through it. Approvers, viewers and auditors never count as seats.",
+      "to": "Compare standard Solana wallets against SolTum’s shielded Vault PDA today and our Phase 3 Hash-STARK SolTum Chain."
+    },
+    {
+      "from": "Choose a plan",
+      "to": "Inspect Solscan Risk"
+    },
+    {
+      "from": "Compare features",
+      "to": "Compare privacy & security"
+    },
+    {
+      "from": "14-day Team trial",
+      "to": "Hide Solscan balance"
+    },
+    {
+      "from": "No card needed",
+      "to": "Zero Ed25519 leak"
+    },
+    {
+      "from": "Free approvers",
+      "to": "Gasless Cash Notes"
+    },
+    {
+      "from": "Unlimited seats",
+      "to": "512 WOTS+ checks"
+    },
+    {
+      "from": "Cancel any time",
+      "to": "1,090 B Solana fit"
+    },
+    {
+      "from": "Export everything",
+      "to": "100% Open Source"
+    },
+    {
+      "from": "Every feature,",
+      "to": "Every layer,"
+    },
+    {
+      "from": "side by side.",
+      "to": "compared side by side."
+    },
+    {
+      "from": "The full list, grouped the way you build. If a line matters to your auditors, it is probably under Security.",
+      "to": "See how SolTum hides your balance, shields bot trades, and locks out quantum key theft compared to a standard wallet."
+    },
+    {
+      "from": "Starter",
+      "to": "Standard Wallet"
+    },
+    {
+      "from": "Team",
+      "to": "SolTum Vault (Solana)"
+    },
+    {
+      "from": "Enterprise",
+      "to": "Phase 3 R&D (Rollup)"
+    },
+    {
+      "from": "Building",
+      "to": "Privacy & Balance Shielding"
+    },
+    {
+      "from": "Up to 3",
+      "to": "Public on Solscan"
+    },
+    {
+      "from": "146 + custom",
+      "to": "Native Shielded State"
+    },
+    {
+      "from": "146",
+      "to": "Shielded PDA + Fuel Tank"
+    },
+    {
+      "from": "TypeScript export and Git sync",
+      "to": "Hide main balance from Solscan trackers"
+    },
+    {
+      "from": "Dev, staging, prod",
+      "to": "Gasless unlinked QR Cash Notes"
+    },
+    {
+      "from": "Blueprints library",
+      "to": "ML-KEM-768 + X25519 intent blinding"
+    },
+    {
+      "from": "Runs and traces",
+      "to": "Post-Quantum Security"
+    },
+    {
+      "from": "Runs included per month",
+      "to": "Exposed Ed25519 spend key"
+    },
+    {
+      "from": "10,000",
+      "to": "Leaks on 1st tx"
+    },
+    {
+      "from": "500,000",
+      "to": "Zero (Hash-Only)"
+    },
+    {
+      "from": "Trace retention",
+      "to": "One-time signature checks"
+    },
+    {
+      "from": "7 days",
+      "to": "1 reused key"
+    },
+    {
+      "from": "30 days",
+      "to": "512 WOTS+ leaves"
+    },
+    {
+      "from": "1 year",
+      "to": "Unlimited STARK"
+    },
+    {
+      "from": "Replay against past events",
+      "to": "Fits 1,232 B Solana packet (1,090 B)"
+    },
+    {
+      "from": "Concurrent runs",
+      "to": "Verify compute cost"
+    },
+    {
+      "from": "200",
+      "to": "34,870 CU"
+    },
+    {
+      "from": "Trace export to your warehouse",
+      "to": "Silent Panic coercion leaf (#256–511)"
+    },
+    {
+      "from": "Agents and approvals",
+      "to": "Execution & Bot Firewalls"
+    },
+    {
+      "from": "Agent blocks",
+      "to": "Isolated 1 SOL bot Fuel Tank (99 SOL safe)"
+    },
+    {
+      "from": "Spend cap per agent",
+      "to": "Editable per-tx, hourly & daily SOL caps"
+    },
+    {
+      "from": "Approval steps in Slack and email",
+      "to": "Localhost:8899 anti-drain pre-flight"
+    },
+    {
+      "from": "1 approver",
+      "to": "Full drain risk"
+    },
+    {
+      "from": "Backup approvers and timeouts",
+      "to": "1-tx Flash-Swap balance bracket"
+    },
+    {
+      "from": "Your own model endpoints",
+      "to": "1-click Vault freeze & Jito Evacuate"
+    },
+    {
+      "from": "Security and admin",
+      "to": "Recovery & Open Source"
+    },
+    {
+      "from": "Roles and permissions",
+      "to": "Loss / phone recovery"
+    },
+    {
+      "from": "Basic",
+      "to": "Seed phrase only"
+    },
+    {
+      "from": "Workspace roles",
+      "to": "7-Day Guardian"
+    },
+    {
+      "from": "Custom roles",
+      "to": "Guardian + 180-Day"
+    },
+    {
+      "from": "SAML SSO and SCIM",
+      "to": "Token-2022 99% fee rug guard"
+    },
+    {
+      "from": "Audit log",
+      "to": "Live exploit suite"
+    },
+    {
+      "from": "90 days",
+      "to": "Unverified"
+    },
+    {
+      "from": "Unlimited, exportable",
+      "to": "100 / 100 Blocked"
+    },
+    {
+      "from": "Region pinning and data residency",
+      "to": "Non-custodial Rust on-chain enforcement"
+    },
+    {
+      "from": "DPA and SOC 2 Type II report",
+      "to": "Open-source verifiable codebase"
+    },
+    {
+      "from": "Community forum and docs",
+      "to": "Solscan Live Exposure Checker"
+    },
+    {
+      "from": "Email support response",
+      "to": "Direct support"
+    },
+    {
+      "from": "1 business day",
+      "to": "Community"
+    },
+    {
+      "from": "4 hours",
+      "to": "help.soltum@gmail.com"
+    },
+    {
+      "from": "Uptime SLA",
+      "to": "Transaction finality"
+    },
+    {
+      "from": "99.9%",
+      "to": "~400 ms L1"
+    },
+    {
+      "from": "99.99%",
+      "to": "150 ms Rollup"
+    },
+    {
+      "from": "Onboarding sessions",
+      "to": "CoW Dark Pool netting"
+    },
+    {
+      "from": "Custom plan",
+      "to": "Direct email"
+    },
+    {
+      "from": "Named engineer",
+      "to": "Native STARK"
+    },
+    {
+      "from": "Usage",
+      "to": "Privacy & Security Examples"
+    },
+    {
+      "from": "Usage beyond the plan.",
+      "to": "Real examples, zero jargon."
+    },
+    {
+      "from": "Priced in plain numbers.",
+      "to": "How SolTum hides and protects."
+    },
+    {
+      "from": "Nothing stops when you cross a limit. Runs keep running, and we email the workspace owner at 80% and 100%.",
+      "to": "Every privacy and post-quantum protection is enforced by math on-chain, here is what that looks like day to day."
+    },
+    {
+      "from": "$8",
+      "to": "99 SOL"
+    },
+    {
+      "from": "Per 100k extra runs",
+      "to": "Hidden Balance Shielding"
+    },
+    {
+      "from": "Billed in blocks of 100,000 at the end of the month. Retries never count.",
+      "to": "Keep 99 SOL shielded inside your Vault PDA while bots trade only a 1 SOL Fuel Tank, Solscan never sees your main stash."
+    },
+    {
+      "from": "$6",
+      "to": "0 SOL"
+    },
+    {
+      "from": "Per builder for 90-day traces",
+      "to": "Gasless Unlinked Cash Notes"
+    },
+    {
+      "from": "Keep traces and replay data for 90 days instead of 30. Applies to the whole workspace.",
+      "to": "Mint a 5 SOL one-time QR note. Your recipient claims with 0 SOL gas and zero link back to your main vault."
+    },
+    {
+      "from": "At cost",
+      "to": "ML-KEM"
+    },
+    {
+      "from": "Agent model spend",
+      "to": "Post-Quantum Intent Blinding"
+    },
+    {
+      "from": "Model tokens pass through at the provider's price with no markup, capped by each agent's budget.",
+      "to": "Encrypt swap & note payloads with ML-KEM-768 + X25519 before they touch relayers or public mempools."
+    },
+    {
+      "from": "$400",
+      "to": "1,090 B"
+    },
+    {
+      "from": "Per month for a pinned region",
+      "to": "Fits Solana Packet Cap"
+    },
+    {
+      "from": "Pin a Team workspace to the EU, US or APAC. Included on every Enterprise plan.",
+      "to": "Full Depth-9 WOTS+ proof runs in 34,870 CU and 1,090 bytes, comfortably inside Solana’s 1,232-byte MTU limit."
+    },
+    {
+      "from": "Billing questions",
+      "to": "Privacy & PQ FAQ"
+    },
+    {
+      "from": "Asked before you pay.",
+      "to": "How privacy and quantum safety work."
+    },
+    {
+      "from": "Who counts as a builder?",
+      "to": "How does SolTum hide my main balance on Solscan?"
+    },
+    {
+      "from": "Anyone who can edit or publish a block. People who only approve steps, read traces or use an internal app are free, however many you add.",
+      "to": "Your main balance sits inside a shielded Vault PDA with privacy flags active, while bots only interact via an isolated 1 SOL Fuel Tank or unlinked Cash Notes."
+    },
+    {
+      "from": "What happens when we go over 500,000 runs?",
+      "to": "How do Gasless Cash Notes keep sender and receiver unlinked?"
+    },
+    {
+      "from": "Your workflows keep running. Extra runs cost $8 per 100,000, and you can set a hard monthly ceiling in billing settings if you prefer a stop.",
+      "to": "A Cash Note locks funds to a fresh one-time claim secret. The relayer settles the claim with 0 SOL needed in the recipient wallet and no direct transfer edge."
+    },
+    {
+      "from": "Can we switch from monthly to annual later?",
+      "to": "What is ML-KEM-768 blinding and why does it matter?"
+    },
+    {
+      "from": "Yes, at any time. We credit the unused part of your current month and start the yearly term the same day.",
+      "to": "ML-KEM-768 paired with X25519 encrypts your trade and note intents against quantum eavesdropping before relayers ever submit transactions."
+    },
+    {
+      "from": "How does the Team trial work?",
+      "to": "What happens if someone forces me to unlock my wallet in person?"
+    },
+    {
+      "from": "You get every Team feature for 14 days without a card. When it ends, the workspace drops to Starter and keeps everything you built.",
+      "to": "Signing with a Panic leaf (#256–511) sends a small plausible decoy transfer while freezing the Vault and silently sweeping 99% to your backup."
+    },
+    {
+      "from": "Do you offer discounts for startups or nonprofits?",
+      "to": "Why move from Solana L1 to the SolTum Chain in Phase 3?"
+    },
+    {
+      "from": "Startups under two years old and registered nonprofits get Team at half price for the first year. Write to us from your work email to apply.",
+      "to": "Solana L1 protects you today inside 1,090-byte WOTS+ checks. Phase 3's Hash-STARK SolTum Chain removes packet limits for native shielded quantum accounts."
+    },
+    {
+      "from": "Need residency, SSO",
+      "to": "Want privacy & quantum specs"
+    },
+    {
+      "from": "or a signed SLA?",
+      "to": "or an audit walkthrough?"
+    },
+    {
+      "from": "Talk to a solutions engineer. Most Enterprise workspaces are live within two weeks, with security review included.",
+      "to": "Email help.soltum@gmail.com to review our open-source Rust verifier, privacy architecture, or SolTum Chain roadmap."
+    },
+    {
+      "from": "Talk to sales",
+      "to": "Email SolTum"
+    },
+    {
+      "from": "Start free",
+      "to": "Back to Stack"
+    },
+    {
+      "from": "Builders",
+      "to": "Key Architecture"
+    },
+    {
+      "from": "Connectors",
+      "to": "Solana Tools & Bots"
+    },
+    {
+      "from": "Environments",
+      "to": "Execution Layers"
+    },
+    {
+      "from": "Feature",
+      "to": "Security Layer"
+    },
+    {
+      "from": "Tessel home",
+      "to": "SolTum home"
+    },
+    {
+      "from": "tessel",
+      "to": "soltum"
+    },
+    {
+      "from": "One platform for the work",
+      "to": "Security built close to Solana."
+    },
+    {
+      "from": "between your systems.",
+      "to": "Privacy & quantum protection."
+    },
+    {
+      "from": "Tessel connects your data, runs your logic, hands judgment calls to agents with limits and ships the result where your team already works. Four layers, one workspace, every run on the record.",
+      "to": "SolTum is a security engineering company building directly on Solana, locking main balances inside open-source hash vaults, fencing bots inside spend caps, and shielding activity from Solscan."
+    },
+    {
+      "from": "See how it works",
+      "to": "See 5-step flow"
+    },
+    {
+      "from": "Typed events",
+      "to": "WOTS+ Hash Checks"
+    },
+    {
+      "from": "p95 184 ms",
+      "to": "34,870 CU"
+    },
+    {
+      "from": "Per block",
+      "to": "1,090 B Solana fit"
+    },
+    {
+      "from": "12 regions",
+      "to": "100 / 100"
+    },
+    {
+      "from": "Data stays put",
+      "to": "Exploits blocked"
+    },
+    {
+      "from": "Every workflow follows the same path.",
+      "to": "Every transaction passes five checks."
+    },
+    {
+      "from": "Five steps.",
+      "to": "Five layers of defense."
+    },
+    {
+      "from": "An event comes in, logic shapes it, an agent decides, a person signs off when it matters, and the result lands where it is needed.",
+      "to": "A wallet click enters Localhost:8899, Rust policy checks spend limits, bots stay inside a 1 SOL tank, and WOTS+ locks withdrawals."
+    },
+    {
+      "from": "A change in any of 146 systems arrives as a typed event, schema-checked on the way in.",
+      "to": "Localhost:8899 inspects every Solana instruction before Phantom signs, blocking hidden SetAuthority drains."
+    },
+    {
+      "from": "Blocks join, branch and transform the event. Each one compiles to TypeScript you can read.",
+      "to": "On-chain Rust enforces per-trade, hourly, and daily caps plus 1-tx Flash-Swap balance snapshots."
+    },
+    {
+      "from": "An agent makes the call a script cannot, inside a budget and a fixed list of tools.",
+      "to": "Maestro, GMGN, or AI bots trade only from an isolated 1 SOL Fuel Tank, and never your 99 SOL vault."
+    },
+    {
+      "from": "Sensitive steps pause for a named person, who answers from Slack or email.",
+      "to": "Withdrawals require a one-time Keccak WOTS+ proof (#0–255) or silent Panic freeze (#256–511)."
+    },
+    {
+      "from": "The result posts to Slack, email, a webhook or an internal app built from the same blocks.",
+      "to": "Shielded Vault PDAs, unlinked Gasless Cash Notes, and live Solscan telemetry keep balances private."
+    },
+    {
+      "from": "The four layers",
+      "to": "Core architecture"
+    },
+    {
+      "from": "Stacked in order.",
+      "to": "Built close to Solana L1."
+    },
+    {
+      "from": "Each layer only talks to the next.",
+      "to": "Every layer verified in Rust."
+    },
+    {
+      "from": "Postgres, Stripe, Salesforce, NetSuite and 142 more. Change data capture where the system supports it, webhooks where it does not, events within 400 ms.",
+      "to": "Layer 01 (Quantum Vault): Holds 512 single-use Keccak WOTS+ hashes inside an Anchor PDA so no Ed25519 spend key leaks on-chain."
+    },
+    {
+      "from": "Typed blocks for joins, branches and maths. Every change is a reviewed diff, synced to your Git repository as plain TypeScript.",
+      "to": "Layer 02 (Policy Firewall): Enforces editable per-tx, hourly, and daily SOL caps plus Token-2022 99% fee rug checks in Rust."
+    },
+    {
+      "from": "Models you choose, working inside a spend cap, a tool list and a named approver. Every decision is logged with its reasoning.",
+      "to": "Layer 03 (Fuel Tank & Shield): Isolates 1 SOL for bots while keeping 99 SOL locked, with ML-KEM-768 + X25519 intent blinding."
+    },
+    {
+      "from": "Slack messages, emails, REST endpoints and internal apps. Permissions follow the data from source to screen.",
+      "to": "Layer 04 (Privacy & Explorer): Gasless QR Cash Notes, Solscan balance shielding, and live WebSocket telemetry."
+    },
+    {
+      "from": "Agents with guardrails",
+      "to": "Bots with hard guardrails"
+    },
+    {
+      "from": "Agents get limits",
+      "to": "Hard caps before execution"
+    },
+    {
+      "from": "before they get work.",
+      "to": "enforced on-chain in Rust."
+    },
+    {
+      "from": "You set three things when you add an agent to a workflow. It cannot exceed any of them, and when it reaches one it stops and asks.",
+      "to": "You set exact spend limits and allowed programs for every trading bot or browser session. Anything outside reverts on Solana."
+    },
+    {
+      "from": "Audit log",
+      "to": "Live Solscan Feed"
+    },
+    {
+      "from": "Your model or ours",
+      "to": "0.25 SOL / tx hard cap"
+    },
+    {
+      "from": "No training on your data",
+      "to": "1-click emergency freeze"
+    },
+    {
+      "from": "Guardrail 01",
+      "to": "Guardrail 01"
+    },
+    {
+      "from": "Spend cap",
+      "to": "Per-Tx & Daily Cap"
+    },
+    {
+      "from": "A hard budget per run and per month. Model calls and paid tools count against it, down to the cent.",
+      "to": "Strict SOL limits per transaction, hour, and day enforced inside the Solana Anchor contract."
+    },
+    {
+      "from": "$40.00 per run · $2,000 per month",
+      "to": "0.25 SOL / tx · 2.0 SOL / day"
+    },
+    {
+      "from": "Guardrail 02",
+      "to": "Guardrail 02"
+    },
+    {
+      "from": "Tool list",
+      "to": "Program & Swap Scope"
+    },
+    {
+      "from": "The agent can only call the tools you list, with the scopes you grant. Read access is separate from write.",
+      "to": "Sessions only call whitelisted DEX routers in swap_only Flash-Swap mode, with zero drain approvals."
+    },
+    {
+      "from": "netsuite.read · slack.post",
+      "to": "swap_only · jupiter_v6"
+    },
+    {
+      "from": "Guardrail 03",
+      "to": "Guardrail 03"
+    },
+    {
+      "from": "Named approver",
+      "to": "Panic Leaf #256–511"
+    },
+    {
+      "from": "A real person, plus a backup, signs off on anything over your threshold. Median response is four minutes.",
+      "to": "Under physical duress? Signing with a Panic leaf freezes the Vault and sweeps 99% to your backup."
+    },
+    {
+      "from": "Ingrid Valk · backup after 30 min",
+      "to": "Decoy change · 99% safe sweep"
+    },
+    {
+      "from": "Always on",
+      "to": "Always on"
+    },
+    {
+      "from": "Decision log",
+      "to": "Localhost:8899 Shield"
+    },
+    {
+      "from": "Each decision is stored with its inputs, the tools it called, its cost and the reason it gave.",
+      "to": "Simulates every Phantom signature locally before it leaves your machine."
+    },
+    {
+      "from": "Exportable to your SIEM",
+      "to": "Pre-flight drainer abort"
+    },
+    {
+      "from": "Traces and replay",
+      "to": "Privacy & Cash Notes"
+    },
+    {
+      "from": "Every run is kept.",
+      "to": "Hide your main balance."
+    },
+    {
+      "from": "Every draft can replay it.",
+      "to": "Spend without leaking your vault."
+    },
+    {
+      "from": "Open a run to see each block's input, output, timing and cost. Before you publish a change, replay last week's events through the draft and compare.",
+      "to": "Keep 99 SOL hidden inside a shielded Vault PDA, fund bots via a 1 SOL Fuel Tank, and settle privately with Gasless QR Cash Notes."
+    },
+    {
+      "from": "Security and compliance",
+      "to": "Open-source verification"
+    },
+    {
+      "from": "Ready for the auditor",
+      "to": "Tested on Solana Agave 4.4"
+    },
+    {
+      "from": "on day one.",
+      "to": "line by line."
+    },
+    {
+      "from": "Audited every year by an independent firm. The latest report is available under NDA.",
+      "to": "Full Depth-9 WOTS+ withdrawal fits in 1,090 bytes (< 1,232 B Solana MTU) at 34,870 CU."
+    },
+    {
+      "from": "ISO 27001",
+      "to": "100 / 100 Exploits"
+    },
+    {
+      "from": "Our information security management system is certified and reviewed each quarter.",
+      "to": "Reproducible suite passes 6/6 Rust tests + 65/65 live attack checks on Agave 4.4.1."
+    },
+    {
+      "from": "Region pinning",
+      "to": "ML-KEM-768 Blinding"
+    },
+    {
+      "from": "Pin a workspace to one of 12 regions in the EU, US or APAC. Runs and traces never leave it.",
+      "to": "Hybrid ML-KEM-768 + X25519 encrypts swap and note intents before relayer submission."
+    },
+    {
+      "from": "SSO and SCIM",
+      "to": "7-Day & 180-Day Recovery"
+    },
+    {
+      "from": "Sign in with Okta, Entra ID or Google. Builders are provisioned and removed from your directory.",
+      "to": "Trustless on-chain recovery via 7-day guardian timelock or 180-day Dead-Man switch."
+    },
+    {
+      "from": "About the platform.",
+      "to": "Product & architecture FAQ."
+    },
+    {
+      "from": "Do I need to write code?",
+      "to": "Is SolTum a separate blockchain or live on Solana?"
+    },
+    {
+      "from": "No. Most workflows are built on the canvas from ready-made blocks. When you need custom logic, a block can hold TypeScript, and everything compiles to readable code either way.",
+      "to": "SolTum runs live on Solana today as open-source Anchor smart contracts, Localhost:8899 firewall, and relayer infrastructure, we are not claiming to be a separate L1 chain today."
+    },
+    {
+      "from": "What happens when an agent hits its spend cap?",
+      "to": "What happens when a trading bot hits its SOL cap?"
+    },
+    {
+      "from": "The run pauses and the named approver gets a message with the cost so far. They can raise the cap for that run or stop it. Nothing is charged above the cap.",
+      "to": "The Solana smart contract rejects the transaction on-chain. Your main 99 SOL Vault stays untouched."
+    },
+    {
+      "from": "How long are traces kept?",
+      "to": "How does SolTum hide my main balance?"
+    },
+    {
+      "from": "Seven days on Starter, 30 days on Team and one year on Enterprise. You can export any trace as JSON before it expires.",
+      "to": "Main funds sit inside a shielded Vault PDA while bots trade a tiny 1 SOL Fuel Tank and payments use unlinked Gasless Cash Notes."
+    },
+    {
+      "from": "Can I run a draft against real data safely?",
+      "to": "How does Localhost:8899 protect Phantom?"
+    },
+    {
+      "from": "Yes. Replay sends past events through the draft with every write action stubbed, then shows a diff against what production did.",
+      "to": "Point Phantom Developer Settings to Localhost:8899 so SolTum simulates every transaction locally and aborts drainers before you sign."
+    },
+    {
+      "from": "Where does Tessel run?",
+      "to": "How can I audit or test SolTum?"
+    },
+    {
+      "from": "In 12 regions across the EU, US and APAC. Each workspace is pinned to one region, and its runs, traces and secrets stay there.",
+      "to": "All Rust contracts and exploit tests are open source. Email help.soltum@gmail.com for direct engineering walkthroughs."
+    },
+    {
+      "from": "Build the first layer today.",
+      "to": "Protect your Solana stack today."
+    },
+    {
+      "from": "stripe.invoice.paid",
+      "to": "phantom.sign_tx"
+    },
+    {
+      "from": "Fetch NetSuite invoice",
+      "to": "Pre-flight :8899 scan"
+    },
+    {
+      "from": "Match line items",
+      "to": "Check 0.25 SOL cap"
+    },
+    {
+      "from": "Flag variance over 2%",
+      "to": "Verify WOTS+ leaf #14"
+    },
+    {
+      "from": "Finance lead approval",
+      "to": "Vault PDA approval"
+    },
+    {
+      "from": "Post journal entry",
+      "to": "Execute 1-tx swap"
+    },
+    {
+      "from": "Notify #finance",
+      "to": "Emit Solscan WS"
+    },
+    {
+      "from": "Free for up to three builders and 10,000 runs a month. Connect a source and ship a workflow this afternoon.",
+      "to": "Open-source quantum vaults, bot Fuel Tanks, and privacy shielding built close to Solana. Email help.soltum@gmail.com."
+    },
+    { "from": "146 connectors.", "to": "Works with Solana tools." },
+    { "from": "Typed from the first event.", "to": "Zero code changes needed." },
+    { "from": "Connect the systems you already pay for. Every connector delivers schema-checked events, keeps its credentials in your region and shows up in the trace of every run it touches.", "to": "Connect Phantom, Maestro, GMGN, Jupiter, and Pump.fun directly to your SolTum Vault. Every bot and app stays inside hard on-chain spend limits." },
+    { "from": "Request a connector", "to": "Request integration" },
+    { "from": "On every plan", "to": "Open Source" },
+    { "from": "CDC on 21 databases", "to": "Localhost:8899 Shield" },
+    { "from": "Under 400 ms", "to": "Pre-flight abort" },
+    { "from": "6 min", "to": "1 click" },
+    { "from": "Median setup", "to": "Bot Fuel Tank" },
+    { "from": "Where most teams start.", "to": "Supported tools & wallets." },
+    { "from": "Seven connectors, one shape.", "to": "Protected by one Vault." },
+    { "from": "7 featured · 146 total", "to": "Wallets · Bots · DEXs" },
+    { "from": "Stream inserts, updates and deletes from any table through logical replication.", "to": "Simulates every click and isolates trading bots from your main 99 SOL Quantum Vault." },
+    { "from": "3 triggers · 4 actions", "to": "0.25 SOL cap · 1-tx bracket" },
+    { "from": "View all connectors →", "to": "See full stack →" },
+    { "from": "All connectors", "to": "Ecosystem" },
+    { "from": "The full shelf", "to": "Every Solana surface" },
+    { "from": "All of them on every plan.", "to": "Works out of the box." },
+    { "from": "146 connectors in total.", "to": "Zero app updates required." },
+    { "from": "Anything with a REST API or webhooks works on day one through the HTTP block. These are the ones with typed, maintained connectors.", "to": "Any Solana dApp works through Localhost:8899, and any sniper bot can run inside a capped Fuel Tank sub-wallet." },
+    { "from": "Databases", "to": "Wallets & RPC" },
+    { "from": "Postgres", "to": "Phantom :8899" },
+    { "from": "MySQL", "to": "Solana Agave 4.4" },
+    { "from": "SQL Server", "to": "Solscan Live" },
+    { "from": "Redis", "to": "Jito Bundles" },
+    { "from": "Finance and payments", "to": "Trading Bots" },
+    { "from": "Stripe", "to": "Maestro Bot" },
+    { "from": "Adyen", "to": "GMGN" },
+    { "from": "Xero", "to": "FOMO" },
+    { "from": "Ramp", "to": "Isolated Fuel Tank" },
+    { "from": "Brex", "to": "Auto-Sweep Profit" },
+    { "from": "CRM and support", "to": "DEXs & Launchpads" },
+    { "from": "Salesforce", "to": "Jupiter v6" },
+    { "from": "Front", "to": "Pump.fun" },
+    { "from": "Slack", "to": "Raydium" },
+    { "from": "Microsoft Teams", "to": "Token-2022 Guard" },
+    { "from": "Gmail", "to": "1-Tx Flash Swap" },
+    { "from": "Warehouse and files", "to": "Privacy & Notes" },
+    { "from": "Amazon S3", "to": "Shielded Vault PDA" },
+    { "from": "Google Drive", "to": "Gasless Cash Notes" },
+    { "from": "Kafka", "to": "ML-KEM-768 Blinding" },
+    { "from": "Identity and IT", "to": "Recovery & Keys" },
+    { "from": "Okta", "to": "WOTS+ 512 Leaves" },
+    { "from": "Entra ID", "to": "Panic Leaf #256" },
+    { "from": "Google Workspace", "to": "7-Day Guardian" },
+    { "from": "Jamf", "to": "180-Day Switch" },
+    { "from": "+ 104 more", "to": "Any Solana dApp" },
+    { "from": "Missing a system?", "to": "Missing a bot or DEX?" },
+    { "from": "Tell us which one.", "to": "Request an integration." },
+    { "from": "We ship four to six new connectors a month, in the order teams ask for them. You will hear from an engineer within two working days.", "to": "Email help.soltum@gmail.com or send your integration request below. We support new Solana routers and bots cleanly." },
+    { "from": "System to connect", "to": "Bot, wallet, or DEX name" },
+    { "from": "What would you build with it?", "to": "Tell us what spend cap or firewall rule you need." },
+    { "from": "Email me when the connector ships.", "to": "Email me when this integration is ready." },
+    { "from": "Connect your first source.", "to": "Protect your first wallet." },
+    { "from": "Free for up to three builders. Pick a connector, paste credentials and watch the first typed event arrive.", "to": "Keep 99 SOL locked inside a hash vault while Phantom and trading bots run inside strict on-chain limits." },
+    { "from": "How Tessel works", "to": "See 4-Layer Stack" },
+    { "from": "Stream every insert, update and delete from Postgres into Tessel as a typed event. Use it to trigger workflows, enrich runs and write results back to your tables.", "to": "Route Phantom or bot transactions through SolTum's Localhost:8899 RPC Firewall before Solana sees them. Every instruction is pre-flight checked for drainers and hard caps." },
+    { "from": "Sync mode", "to": "Firewall mode" },
+    { "from": "p95 380 ms", "to": "Pre-flight sim" },
+    { "from": "What it can do", "to": "What it protects" },
+    { "from": "Most of the time goes into creating the role. Tessel checks each step before you move on.", "to": "Point your wallet RPC to Localhost:8899 and set your SOL cap. SolTum verifies each guard before signing." },
+    { "from": "Query your warehouse inside a workflow and write results back to a staging schema.", "to": "Pair your Phantom :8899 shield with an isolated 1 SOL Maestro/GMGN Fuel Tank and WOTS+ Vault." },
+    { "from": "Connect Postgres on the free plan. Up to three builders and 10,000 runs a month, no card required.", "to": "Open-source quantum vaults and localhost firewall running on Solana today. Email help.soltum@gmail.com." },
+
+    { "from": "We build the foundation.", "to": "We build quantum safety." },
+    { "from": "Our customers build the rest.", "to": "Open source on Solana." },
+    { "from": "Tessel Labs is a small company in Rotterdam and Lisbon. We make the software that runs the work between systems, and we try to make it the least exciting part of your week.", "to": "SolTum is a security engineering company building open-source post-quantum vaults, bot firewalls, and privacy tooling directly on Solana." },
+    { "from": "Founded 2023", "to": "100% Open Source" },
+    { "from": "41 people", "to": "34,870 CU" },
+    { "from": "2 offices", "to": "1,090 B MTU Fit" },
+    { "from": "Series A", "to": "512 WOTS+ Keys" },
+    { "from": "$24M raised", "to": "100 / 100 Blocked" },
+
+    { "from": "Why Tessel exists", "to": "Why SolTum exists" },
+    { "from": "In 2022 a refund script at our last company ran twice and paid out four hundred thousand euros before anyone noticed. Nobody owned it, nothing traced it, and no person had to say yes. Tessel is the platform we wished we had that morning.", "to": "Every standard Solana wallet leaks its Ed25519 public key permanently on the first outbound transaction. Combined with blind wallet drainers and breached sniper bot keys, users lose millions before quantum computers even arrive. SolTum fixes both at the contract layer." },
+
+    { "from": "How we decide", "to": "How we engineer" },
+    { "from": "when nobody is watching.", "to": "for real adversarial conditions." },
+    { "from": "Boring on purpose", "to": "Math over promises" },
+    { "from": "We pick the proven option over the clever one. Postgres, plain TypeScript and small releases every weekday.", "to": "Every spend cap, WOTS+ hash check, and panic freeze runs in open-source Rust on Solana. Our server never holds your private leaves." },
+    { "from": "Show the work", "to": "Show the live proof" },
+    { "from": "Decisions, incidents and roadmaps are written down and shared with the whole company, and with customers where it helps.", "to": "We test every release against 100 real-world exploit vectors on Solana Agave 4.4.1 and publish exact CU and byte footprints." },
+    { "from": "People sign", "to": "Compartmentalize risk" },
+    { "from": "Software can suggest, draft and prepare. Anything that moves money or access waits for a named person.", "to": "Keep 99 SOL locked inside a post-quantum Vault PDA while bots trade an isolated 1 SOL Fuel Tank with hard per-trade caps." },
+    { "from": "Leave the door open", "to": "Zero lock-in" },
+    { "from": "Everything you build exports as readable code. If a customer leaves, their workflows go with them and still run.", "to": "Inspect any address like Solscan, rotate 512-key Merkle roots in one click, or recover trustlessly via 7-day guardian or 180-day switch." },
+
+    { "from": "Four years,", "to": "Three phases," },
+    { "from": "one block at a time.", "to": "built close to Solana." },
+    { "from": "People on the team", "to": "One-time WOTS+ keys per vault" },
+    { "from": "Nationalities", "to": "Live exploits verified & blocked" },
+    { "from": "Teams in production", "to": "Bytes per PQ tx (1,232 B limit)" },
+    { "from": "2023\u2060", "to": "2026 Q1" },
+    { "from": "2024\u2060", "to": "Phase 1" },
+    { "from": "2025\u2060", "to": "Phase 2" },
+    { "from": "2026\u2060", "to": "Phase 3" },
+    { "from": "Three people and a whiteboard", "to": "Solana Quantum Readiness" },
+    { "from": "Maren de Wit and Joost Verhoeven start Tessel Labs in Rotterdam. The first block is a Postgres source with a typed schema.", "to": "Solana post-quantum research highlights Ed25519 key exposure on spent wallets, motivating on-chain hash-based vaults." },
+    { "from": "Tessel 1.0", "to": "SolTum Vault" },
+    { "from": "The first hundred teams", "to": "Live on Solana" },
+    { "from": "Public launch with 38 connectors and 7-day traces. Halden moves its month-end close onto Tessel in the autumn.", "to": "Depth-9 Keccak WOTS+ vaults, editable bot sessions, Localhost:8899 anti-drain proxy, and Gasless Cash Notes." },
+    { "from": "Lisbon and agents", "to": "Hybrid PQ Envelope" },
+    { "from": "A $24M Series A, a second office in Lisbon and the first agent blocks with spend caps. SOC 2 Type II follows in June.", "to": "SOLTUM_WOTS_V2 and ML-KEM-768 + X25519 encrypted intent blinding across relayers and CoW Dark Pool netting." },
+    { "from": "Agents with approvals", "to": "Rollup R&D" },
+    { "from": "Tessel 4.0 ships approvals in Slack. 1,900 teams now run 2.1 billion runs a month across 12 regions, with ISO 27001 in place.", "to": "Researching a dedicated Hash-STARK execution environment to remove L1 packet limits while settling proofs back to Solana." },
+
+    { "from": "We are hiring", "to": "Open Source" },
+    { "from": "Build the boring part with us.", "to": "Audit or build with us." },
+    { "from": "Five open roles in Rotterdam and remote across the EU. Four-day focus weeks, real equity and a team that writes things down.", "to": "Open-source quantum security built close to Solana. Email help.soltum@gmail.com for security walkthroughs or integrations." },
+    { "from": "See open roles", "to": "See 4-Layer Stack" },
+
+    { "from": "Work on the part", "to": "Build the security" },
+    { "from": "that has to work.", "to": "that cannot leak." },
+    { "from": "Tessel runs payroll checks, refunds and month-end closes for 1,900 teams. We are hiring people who like that kind of responsibility and want calm weeks to carry it.", "to": "SolTum is open-source security engineering on Solana. Explore our active research tracks, security bounties, and core Rust specifications." },
+    { "from": "About the company", "to": "About SolTum" },
+    { "from": "5 open roles", "to": "4 Core Modules" },
+    { "from": "3 departments", "to": "34,870 CU Budget" },
+    { "from": "Or remote in the EU", "to": "1,090 B Packet Limit" },
+    { "from": "4 weeks", "to": "100 / 100" },
+    { "from": "From first call to offer", "to": "Exploits tested live" },
+    { "from": "Why here", "to": "Core Tracks" },
+    { "from": "Why work here", "to": "Research & Bounties" },
+    { "from": "Good defaults,", "to": "Six security pillars," },
+    { "from": "for people too.", "to": "built open source." },
+    { "from": "The same rule as the product. Pick sensible defaults, write them down and keep them for everyone.", "to": "Every module is open-source Rust or TypeScript, designed so users never trust a closed server." },
+    { "from": "Remote across the EU", "to": "WOTS+ Rust Verifier" },
+    { "from": "Work from anywhere between Lisbon and Helsinki. Meet the whole team in Rotterdam twice a year, travel paid.", "to": "Keccak-256 hash-only signatures verified natively in 34,870 CU inside 1,090 bytes on Solana." },
+    { "from": "Four-day focus weeks", "to": "Localhost:8899 Firewall" },
+    { "from": "One week in four has no meetings from Monday to Thursday. Friday is for demos and writing up what shipped.", "to": "Pre-flight Solana instruction parser blocking hidden SetAuthority drains and 99% tax traps." },
+    { "from": "€2,000 learning budget", "to": "Bot Fuel Tank Isolation" },
+    { "from": "Every year, for courses, books or conferences. Spend it without asking, then share one thing you learned.", "to": "Keep 99 SOL locked while Maestro, GMGN, or AI agents trade an isolated 1 SOL pocket." },
+    { "from": "Equity for everyone", "to": "Gasless Cash Notes" },
+    { "from": "Every hire gets stock options with a ten-year exercise window. The numbers are in your offer, in writing.", "to": "Unlinked one-time QR bearer claims settled by relayers with 0 SOL gas needed." },
+    { "from": "30 days off", "to": "Panic Leaf #256–511" },
+    { "from": "Plus public holidays where you live. We check in with anyone who has taken fewer than 20 by October.", "to": "Physical coercion defense sending decoy change while freezing and sweeping 99% balance." },
+    { "from": "Hardware you choose", "to": "Phase 3 Rollup R&D" },
+    { "from": "A laptop, monitor and chair of your choice, plus €600 a year for your home office.", "to": "Hash-STARK execution research settling post-quantum proofs back to Solana L1." },
+    { "from": "How we work", "to": "Security Rules" },
+    { "from": "Three habits", "to": "Three security rules" },
+    { "from": "we hire for.", "to": "we ship by." },
+    { "from": "Write first", "to": "Verify on-chain" },
+    { "from": "Proposals start as a two-page doc. Meetings are for the questions the doc could not answer.", "to": "Every spend cap, WOTS+ leaf check, and panic freeze runs in Rust on Solana, never in a private database." },
+    { "from": "Ship small", "to": "Cap every session" },
+    { "from": "We release every weekday behind flags, trace every change and roll back without a post-mortem when needed.", "to": "Trading bots and dApps only touch tiny scoped pockets with hard per-tx and daily limits." },
+    { "from": "Own it", "to": "Prove every exploit" },
+    { "from": "Every service and every customer has one named owner. They decide, and they ask for help early.", "to": "All 100 exploit vectors are tested live against Agave 4.4.1 before release." },
+    { "from": "Open roles", "to": "Core Specs" },
+    { "from": "Five open roles.", "to": "Active specifications." },
+    { "from": "All of them full-time.", "to": "Open-source modules." },
+    { "from": "Updated October 2026", "to": "Updated 2026" },
+    { "from": "No open roles", "to": "No open specs in this track" },
+    { "from": "Nothing open in this team right now.", "to": "All core modules are live in the repository." },
+    { "from": "We still read open applications. Tell us what you would work on and we will keep it on file.", "to": "Email help.soltum@gmail.com with any security PoC, PR, or integration idea." },
+    { "from": "View all roles →", "to": "View all specs →" },
+    { "from": "Hiring process", "to": "Audit & Bounty Flow" },
+    { "from": "Four steps.", "to": "Four steps." },
+    { "from": "About four weeks.", "to": "Direct engineering review." },
+    { "from": "You hear back within five working days at every step, including when the answer is no.", "to": "Submit a vulnerability PoC or Rust PR to help.soltum@gmail.com. Every report gets a direct engineering response." },
+    { "from": "No role that fits", "to": "Found a bug or want" },
+    { "from": "yet?", "to": "to contribute?" },
+    { "from": "Send us a short note about what you want to build. We read every open application and keep it on file for a year.", "to": "Send your PoC, PR link, or security question to help.soltum@gmail.com." },
+    { "from": "Send an open application", "to": "Email SolTum" },
+
+    { "from": "Senior Product Engineer, Runtime", "to": "WOTS+ Vault & Firewall Runtime" },
+    { "from": "Help 2.1 billion runs a month start on time, finish once and leave a clean trace. You will own parts of the engine that executes every Tessel block.", "to": "Inspect the Rust Anchor verifier executing Depth-9 Keccak WOTS+ proofs inside 1,090 bytes and 34,870 CU on Solana Agave 4.4.1." },
+    { "from": "Apply for this role", "to": "Submit Audit / PR" },
+    { "from": "All open roles", "to": "All Core Specs" },
+    { "from": "Rotterdam / Remote EU", "to": "Solana Agave 4.4.1" },
+    { "from": "€85k–€110k", "to": "34,870 CU · 1,090 B" },
+    { "from": "Send us the short version.", "to": "Submit a disclosure or PR." },
+    { "from": "No cover letter needed. A link to your work and a few lines about why this role is enough.", "to": "Share a link to your reproduction, Rust PR, or integration note. You can also email help.soltum@gmail.com directly." },
+    { "from": "LinkedIn or portfolio URL", "to": "GitHub PR or PoC URL" },
+    { "from": "Link to your CV", "to": "Tx signature or repro link" },
+    { "from": "I agree that Tessel Labs keeps my application for 12 months for hiring purposes.", "to": "I agree that SolTum may reply to this technical submission at the email provided." },
+    { "from": "Reply within 5 working days", "to": "Direct email · help.soltum@gmail.com" },
+    { "from": "Other roles", "to": "Related specs" },
+    { "from": "Also hiring", "to": "More modules" },
+    { "from": "Other open roles.", "to": "Other core specifications." },
+    { "from": "Questions first", "to": "Technical walkthrough" },
+    { "from": "Want to talk before you apply?", "to": "Want to review the Rust verifier?" },
+    { "from": "Book 20 minutes with Daan Bakker, who leads Runtime. Bring your questions. Nothing in the call is scored.", "to": "Email help.soltum@gmail.com for a direct technical walkthrough of our WOTS+ verifier and 100-exploit test suite." },
+    { "from": "Book a call", "to": "Email SolTum" },
+    { "from": "Meet the team", "to": "About SolTum" },
+
+    { "from": "How Tessel gets built.", "to": "How SolTum is engineered." },
+    { "from": "Notes from the workshop.", "to": "SolTum Research & Notes." },
+    { "from": "Engineering write-ups, customer stories and field guides. Written by the people who ship the runtime, answer the pages and sit in on month-end close.", "to": "Engineering notes, exploit audits, and post-quantum architecture deep-dives built on Solana." },
+    { "from": "How we trace two billion runs a month", "to": "Fitting post-quantum WOTS+ inside Solana’s 1,232-byte limit" },
+    { "from": "Inside the pipeline that stores inputs, outputs and timings for every block, and opens a 30-day trace in under 200 ms.", "to": "How SolTum compressed Winternitz OTS+ proofs to 1,090 bytes and 34,870 CU using Solana's native sol_keccak256 syscall." },
+    { "from": "September 24, 2026", "to": "2026 · Technical Note" },
+    { "from": "Every post.", "to": "All research notes." },
+    { "from": "Month-end close in two days at Halden", "to": "Keeping 99 SOL locked while bots trade a 1 SOL Fuel Tank" },
+    { "from": "Halden replaced 31 cron jobs with one workspace. Ingrid Valk explains how finance ops cut close from six days to two.", "to": "How isolated sub-wallets, editable per-tx caps, and Localhost:8899 pre-flight checks stop sniper key leaks and blind drainers." },
+    { "from": "September 18, 2026", "to": "2026 · Security Guide" },
+    { "from": "New write-ups land every month. Browse the full archive in the meantime.", "to": "More technical write-ups and exploit audits are published as new modules ship." },
+    { "from": "View all posts →", "to": "View all notes →" },
+    { "from": "Plain text, no tracking.", "to": "Plain text, open source." },
+    { "from": "New posts, monthly.", "to": "Security & release notes." },
+    { "from": "One email a month · Unsubscribe in one click", "to": "Direct updates · help.soltum@gmail.com" },
+
+    { "from": "Maarten de Wit", "to": "SolTum Core Engineering" },
+    { "from": "MW", "to": "ST" },
+    { "from": "Engineering lead, Tracing", "to": "Post-Quantum & Privacy Research" },
+    { "from": "Maarten leads the team that owns traces, replay and the run inspector. Before Tessel he worked on payment ledgers at a Dutch bank, which is where he learned to keep every record.", "to": "Open-source Rust and TypeScript security engineering focused on post-quantum Solana vaults, localhost drainer firewalls, and shielded settlement." },
+    { "from": "More from the blog.", "to": "More engineering notes." },
+    { "from": "Replaying last week before you ship", "to": "Blocking 100 live exploit vectors on Solana Agave 4.4.1" },
+    { "from": "How replay runs a draft workflow against seven days of real events and shows the diff before anything reaches production.", "to": "Walking through fake sysvar checks, leaf replay protection, Token-2022 99% fee guards, and Panic leaf #256-511 coercion defense." },
+    { "from": "August 14, 2026", "to": "2026 · Exploit Audit" },
+    { "from": "LinkedIn", "to": "Mail" }
+  ]
+}

@@ -1,0 +1,7 @@
+import{t as e}from"./rolldown-runtime.Bi-D_2cA.mjs";import{T as t,b as n,l as r,o as i,s as a,y as o}from"./react.DhUAXydu.mjs";import{K as s,O as c,s as l}from"./framer.CyEK5irl.mjs";import{C as u,L as d,O as f,w as p}from"./toplevel-deps.B6ohfYgV.mjs";function m(e){let t=e;for(let e=0;e<3&&t;e++)t=t.parentElement;return t}function h({label:e,hover:t,style:a}){let s=n(null);return o(()=>{let e=m(s.current);if(e)return e.setAttribute(`data-tsl-cell`,t?`hover`:`static`),()=>e.removeAttribute(`data-tsl-cell`)},[t]),/*#__PURE__*/ r(`span`,{ref:s,className:`tsl-coord`,style:a,children:[d(),/*#__PURE__*/ i(`style`,{dangerouslySetInnerHTML:{__html:g}}),e]})}var g;function _(){return(_=e((()=>{a(),t(),s(),u(),g=`
+[data-tsl-cell]{transition:background-color .3s}
+[data-tsl-cell="hover"]:hover{background-color:${p.paper2}!important}
+.tsl-coord{font-family:${f.mono};font-size:9px;line-height:100%;letter-spacing:.06em;font-variation-settings:"wdth" 87.5;color:${p.muted};text-transform:uppercase;white-space:nowrap;transition:color .3s}
+[data-tsl-cell="hover"]:hover .tsl-coord{color:${p.accent}}
+`,h.displayName=`Cell Coord`,c(h,{label:{type:l.String,title:`Label`,defaultValue:`A1`},hover:{type:l.Boolean,title:`Cell hover`,defaultValue:!0,description:`Light grey cell and blue coordinate on hover.`}})})))()}export{_ as n,h as t};
+//# sourceMappingURL=CellCoord.BjUC635-.mjs.map

@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+	<link rel="manifest" href="/manifest.webmanifest">
+	<meta name="theme-color" content="#1322C4">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="SolTum">
+  <title>SolTum — Quantum Vault &amp; Sub-Wallets</title>
+  <link href="/assets/framerusercontent.com/images/NSKdT1WbExu8LF6yFR3tuLMg.png" rel="icon" media="(prefers-color-scheme: light)">
+  <link href="/assets/framerusercontent.com/images/KJEaT4iaBxrg6zhcMisKzDUsYq4.png" rel="icon" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png">
+  <style>
+    @font-face { font-family: "Fraunces"; src: url("/assets/fonts.gstatic.com/s/fraunces/v38/6NUV8FyLNQOQZAnv9awKnugMyM1A.woff2") format("woff2"); font-display: swap; font-style: normal; font-weight: 100 900; }
+    @font-face { font-family: "Inter"; src: url("/assets/fonts.gstatic.com/s/intertight/v9/NGSnv5HMAFg6IuGlBNMjxJEL2VmU3NS7Z2mjDw-qWSRToK8EPg.woff2") format("woff2"); font-display: swap; font-style: normal; font-weight: 100 900; }
+    @font-face { font-family: "Martian Mono"; src: url("/assets/fonts.gstatic.com/s/martianmono/v6/2V0aKIcADoYhV6w87xrTKjsiB6PJZ2Xx8w.woff2") format("woff2"); font-display: swap; font-style: normal; font-weight: 100 900; }
+    :root {
+      --bg-paper: #FFFFFF;
+      --bg-stone: #F5F5F3;
+      --bg-subtle: #ECECE8;
+      --ink-primary: #0B0B0D;
+      --ink-secondary: #47474E;
+      --ink-muted: #767680;
+      --border-hair: rgba(11, 11, 13, 0.1);
+      --border-strong: rgba(11, 11, 13, 0.28);
+      --iso-cobalt: #2337FF;
+      --iso-cobalt-dark: #1322C4;
+      --iso-cobalt-light: #5767FF;
+      --obsidian-bg: #141418;
+      --obsidian-border: #26262E;
+      --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+      --font-sans: "Inter", "Inter Tight", system-ui, -apple-system, sans-serif;
+      --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease-editorial: cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        repeating-linear-gradient(30deg, transparent 0 28px, rgba(11, 11, 13, 0.022) 28px 29px),
+        repeating-linear-gradient(150deg, transparent 0 28px, rgba(11, 11, 13, 0.022) 28px 29px),
+        var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (min-width: 1180px) {
+      html, body { height: 100%; overflow: hidden; }
+    }
+
+    /* 4-ROW LAYOUT: top-nav + hero + 6 ON/OFF pills + bottom (Recent Activity & Sub-Wallet Cards) */
+    .dash-shell {
+      display: grid;
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      height: 100vh;
+      max-height: 100vh;
+      gap: 14px;
+      padding-bottom: 14px;
+    }
+
+    /* MIDDLE 3-COL ZONE: 2x3 PILLS | BREAK-GLASS PANIC + SEND SOL | RESERVED RIGHT */
+    .toggles-zone {
+      padding: 2px 26px;
+      display: grid;
+      grid-template-columns: auto minmax(280px, 1fr) 360px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .mid-action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    /* BREAK-GLASS PANIC BUTTON */
+    .glass-panic-wrap {
+      position: relative;
+      height: 44px;
+      border-radius: 12px;
+      overflow: visible;
+    }
+
+    .glass-panic-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--ink-primary);
+      background: var(--obsidian-bg);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.1s ease;
+    }
+    .glass-panic-btn:active { transform: scale(0.99); }
+
+    /* INTACT FROSTED GLASS COVER */
+    .glass-pane {
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      background:
+        linear-gradient(125deg, rgba(255,255,255,0.92) 0%, rgba(240,242,248,0.82) 48%, rgba(255,255,255,0.94) 100%);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(11,11,13,0.12);
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+    .glass-pane::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(112deg, transparent 22%, rgba(255,255,255,0.85) 36%, transparent 48%);
+      pointer-events: none;
+    }
+    .glass-panic-wrap.is-broken .glass-pane {
+      opacity: 0;
+    }
+
+    /* CRACK LINES SVG OVERLAY */
+    .glass-cracks {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .glass-panic-wrap.is-broken .glass-cracks {
+      opacity: 1;
+    }
+
+    /* FLYING SHARD PARTICLES */
+    .glass-shard {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(11, 11, 13, 0.45);
+      pointer-events: none;
+      z-index: 30;
+      animation: shard-burst 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shard-burst {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(0.35); }
+    }
+
+    /* SEND SOL CARD UNDER GLASS PANIC */
+    .send-card,
+    .flex-card {
+      flex: 1;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .flex-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .flex-key-chip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 245px));
+      gap: 10px 12px;
+    }
+
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.16s ease, transform 0.12s ease;
+    }
+    .feature-pill:hover { border-color: var(--ink-primary); }
+    .feature-pill:active { transform: scale(0.99); }
+
+    /* MICRO-ANIMATED WHITE -> BLUE SLIDER */
+    .sw-track {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      flex: none;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--ink-primary);
+      transition: background 0.24s var(--ease-editorial), border-color 0.24s var(--ease-editorial);
+    }
+    .sw-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      transition: transform 0.26s var(--ease-editorial), background 0.24s var(--ease-editorial);
+    }
+    .feature-pill.is-on {
+      background: var(--bg-paper);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+    .feature-pill.is-on .sw-track {
+      background: var(--iso-cobalt);
+      border-color: var(--iso-cobalt-dark);
+    }
+    .feature-pill.is-on .sw-knob {
+      transform: translateX(18px);
+      background: #FFFFFF;
+    }
+
+    /* TOP BAR */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 26px;
+      border-bottom: 1px solid var(--border-hair);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      line-height: 100%;
+      font-weight: 380;
+      font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
+      letter-spacing: -0.03em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* STRICT MONOCHROME BUTTONS & PILLS (<RULE[user_global]>) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-full { width: 100%; }
+
+    .btn-obsidian {
+      background: var(--obsidian-bg);
+      color: #FFFFFF;
+      border: 1px solid var(--obsidian-border);
+    }
+    .btn-white {
+      background: #FFFFFF;
+      color: #000000;
+      border: 1px solid var(--obsidian-bg);
+    }
+    .btn-sm {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 0.69rem;
+    }
+
+    .mono-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 21px;
+      padding: 0 8px;
+      border-radius: 2px;
+      background: var(--obsidian-bg);
+      border: 1px solid var(--obsidian-border);
+      color: #E4E4E7;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .mono-pill.is-white {
+      background: #FFFFFF;
+      border-color: var(--obsidian-bg);
+      color: #000000;
+    }
+
+    .ws-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-left: 2px;
+    }
+    .ws-mini .live-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+    }
+    @keyframes dot-blink { 50% { opacity: 0.25; } }
+
+    /* CURVED BLUE HERO VAULT BOX */
+    .hero-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 26px;
+      padding: 12px 20px;
+      border-radius: 18px;
+      background: radial-gradient(90% 85% at 15% 15%, var(--iso-cobalt) 0%, var(--iso-cobalt-dark) 100%);
+      color: #FFFFFF;
+      border: 1px solid var(--ink-primary);
+      box-shadow: 0 6px 20px rgba(19, 34, 196, 0.14);
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .mini-cube-wrap {
+      width: 60px;
+      height: 60px;
+      flex: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 11px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    #mini-cube-canvas { width: 100%; height: 100%; display: block; }
+
+    .vault-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .vault-meta-k {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #D9E0FF;
+    }
+
+    .vault-balance {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.4vw, 2.05rem);
+      font-weight: 380;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: #FFFFFF;
+    }
+
+    .vault-keys-row {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .copy-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #D9E0FF;
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      cursor: pointer;
+      transition: color 0.12s ease;
+    }
+    .copy-chip:hover { color: #FFFFFF; }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* COMPACT OPTION D MIDDLE ROW (TIGHT SPACING, ZERO DEAD SPACE) */
+    .option-d-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) 38px minmax(0, 1.05fr) minmax(0, 0.92fr);
+      gap: 18px;
+      padding: 4px 26px;
+      align-items: stretch;
+    }
+
+    .panel-box {
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pane-h {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .pill-tabs {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 0.75fr;
+      gap: 7px;
+    }
+
+    .form-grid-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .input {
+      height: 29px;
+      padding: 0 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--bg-stone);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      width: 100%;
+    }
+    .input:focus {
+      outline: none;
+      border-color: var(--iso-cobalt);
+      background: #FFFFFF;
+    }
+
+    /* ON/OFF TOGGLE ROWS INSIDE TRANSFER & BLOCK */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--obsidian-bg);
+      color: #000000;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .toggle-pill.is-on {
+      background: var(--obsidian-bg);
+      color: #FFFFFF;
+      border-color: var(--obsidian-border);
+    }
+    .toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-line {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* SLIM VERTICAL PANIC BLOCK BAR */
+    .panic-bar {
+      width: 38px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink-primary);
+      background: #FFFFFF;
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+    }
+    .panic-bar:active { transform: scale(0.97); }
+    .panic-bar.is-locked {
+      background: var(--obsidian-bg);
+      color: #FFFFFF;
+      border-color: var(--obsidian-border);
+    }
+    .panic-circle {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      background: rgba(11, 11, 13, 0.08);
+      flex: none;
+    }
+    .panic-bar.is-locked .panic-circle { background: #FFFFFF; }
+    .panic-letters {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .panic-gap { height: 5px; }
+
+    /* RIGHT STACK: FUEL TANK & LIMITS + ADVANCED STRIP */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fuel-box {
+      flex: 1;
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    .fuel-lines {
+      display: grid;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-primary);
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .advanced-bar {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border-hair);
+      padding: 7px 2px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+    .advanced-bar:hover { color: var(--iso-cobalt); }
+
+    /* BOTTOM ROW: RECENT ACTIVITY (LEFT) + 2 STACKED SUB-WALLET CARDS (RIGHT) */
+    .option-d-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) 360px;
+      gap: 14px;
+      padding: 2px 26px 0;
+      min-height: 0;
+    }
+
+    .activity-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 4px 0 0;
+    }
+
+    .pane-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .filter-row { display: flex; align-items: center; gap: 5px; }
+
+    .act-cols {
+      display: grid;
+      grid-template-columns: 132px 110px minmax(0, 1fr) 118px 68px;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .act-scroll {
+      overflow-y: auto;
+      min-height: 0;
+      flex: 1;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .act-scroll::-webkit-scrollbar { display: none; }
+
+    .act-row {
+      display: grid;
+      grid-template-columns: 132px 110px minmax(0, 1fr) 118px 68px;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-hair);
+      font-size: 0.75rem;
+    }
+    .act-row .mono-pill {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      line-height: 21px;
+    }
+
+    .act-pda {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--iso-cobalt);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .act-sum {
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .act-val {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--ink-secondary);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* RIGHT 2-CARD COMPACT SUB-WALLET DECK (OPEN, NO OUTER BOX) */
+    .deck-pane {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      padding: 4px 0 0;
+      gap: 8px;
+    }
+
+    .deck-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 8px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 196px;
+    }
+
+    .flip-slot {
+      position: relative;
+      height: 100%;
+      min-height: 92px;
+      perspective: 1100px;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s var(--ease-editorial);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--ink-primary);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-front {
+      background: radial-gradient(85% 80% at 15% 15%, var(--iso-cobalt) 0%, var(--iso-cobalt-dark) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(19, 34, 196, 0.16);
+    }
+
+    .card-front.is-empty {
+      background: var(--bg-stone);
+      color: var(--ink-secondary);
+      border: 1px dashed var(--border-strong);
+      box-shadow: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .card-back {
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      transform: rotateY(180deg);
+    }
+
+    .card-top, .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .card-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-amount {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .card-sub {
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #D9E0FF;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      cursor: pointer;
+      opacity: 0.92;
+      transition: color 0.12s ease, opacity 0.12s ease;
+    }
+    .card-copy-btn:hover { color: #FFFFFF; opacity: 1; }
+
+    .card-help-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #D9E0FF;
+      opacity: 0.78;
+      cursor: pointer;
+      transition: color 0.12s ease, opacity 0.12s ease;
+    }
+    .card-help-btn:hover { color: #FFFFFF; opacity: 1; }
+
+    /* SLEEK BLUE WALLET-CARD RISK SHIELD POPUP */
+    .deck-pane { position: relative; }
+    .risk-shield-pop {
+      position: absolute;
+      right: 12px;
+      bottom: calc(100% + 8px);
+      width: min(336px, calc(100vw - 40px));
+      z-index: 60;
+      border-radius: 14px;
+      border: 1px solid var(--ink-primary);
+      background: radial-gradient(85% 80% at 15% 15%, var(--iso-cobalt) 0%, var(--iso-cobalt-dark) 100%);
+      color: #FFFFFF;
+      padding: 13px 15px;
+      box-shadow: 0 14px 32px rgba(19, 34, 196, 0.28);
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.18s var(--ease-editorial), transform 0.18s var(--ease-editorial);
+    }
+    .risk-shield-pop.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .risk-shield-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .risk-shield-title {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .risk-shield-close {
+      background: transparent;
+      border: none;
+      color: #D9E0FF;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .risk-shield-close:hover { color: #FFFFFF; }
+    .risk-shield-list {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      gap: 4px;
+      font-size: 0.72rem;
+      line-height: 1.38;
+      color: #E8ECFF;
+    }
+
+    .card-back .input {
+      height: 24px;
+      font-size: 0.64rem;
+      padding: 0 6px;
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0;
+    }
+    .deck-controls .btn-sm {
+      height: 22px;
+      padding: 0 7px;
+      font-size: 0.62rem;
+    }
+
+    .dots { display: flex; gap: 4px; }
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      cursor: pointer;
+    }
+    .dot.is-active { width: 14px; background: var(--iso-cobalt); }
+
+    /* SLIDE-OVER COMMAND DRAWER */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 11, 13, 0.36);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 100;
+      width: min(29rem, 100vw);
+      background: var(--bg-paper);
+      border-left: 1px solid var(--ink-primary);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.32s var(--ease-editorial);
+    }
+    .drawer.is-open { transform: translateX(0); }
+
+    .drawer-section {
+      padding: 12px;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-stone);
+      border-radius: 6px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .drawer-out {
+      padding: 8px 10px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-hair);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--ink-primary);
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 1179px) {
+      .dash-shell { height: auto; max-height: none; }
+      .hero-strip { flex-direction: column; align-items: flex-start; }
+      .toggles-zone { grid-template-columns: 1fr; }
+      .toggles-grid { grid-template-columns: 1fr; }
+      .option-d-top { grid-template-columns: 1fr; }
+      .panic-bar { width: 100%; height: 38px; flex-direction: row; padding: 0 16px; }
+      .panic-letters { flex-direction: row; gap: 3px; }
+      .option-d-bottom { grid-template-columns: 1fr; }
+      .deck-stage { min-height: 190px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dash-shell">
+    <!-- TOP BAR -->
+    <header class="top-nav">
+      <a href="/" class="brand">
+        <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <path d="M11 1.5 19.2 6.25 11 11 2.8 6.25Z" fill="#2337FF" stroke="#0B0B0D" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M2.8 6.25V15.75L11 20.5V11M19.2 6.25V15.75L11 20.5" stroke="#0B0B0D" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">soltum</span>
+      </a>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-white btn-sm" data-open-drawer="create">+ Create Vault</button>
+        <button type="button" class="btn btn-obsidian btn-sm" data-open-drawer="load">Load Wallet</button>
+        <a href="https://x.com/SoltumXYZ" target="_blank" rel="noopener noreferrer" class="btn btn-obsidian btn-sm" aria-label="SolTum on X" title="SolTum on X" style="display:inline-flex;align-items:center;justify-content:center;padding-inline:9px"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="/explore" class="btn btn-white btn-sm">Explorer</a>
+        <a href="/" class="btn btn-white btn-sm">Home</a>
+      </div>
+    </header>
+
+    <!-- CURVED BLUE HERO VAULT BOX -->
+    <section class="hero-strip" aria-label="Vault Overview">
+      <div class="hero-left">
+        <div class="mini-cube-wrap" title="Click to toggle Layer 03 Quantum Block">
+          <canvas id="mini-cube-canvas" aria-hidden="true"></canvas>
+        </div>
+        <div>
+          <div class="vault-meta-row">
+            <span class="vault-meta-k" id="vault-label">QUANTUM VAULT · ACTIVE</span>
+            <span class="mono-pill is-white" id="privacy-balance-pill">BALANCE: HIDDEN IN PRIVACY</span>
+          </div>
+          <h1 class="vault-balance" id="vault-caps-display">0.00 SOL <span style="font-size:0.9rem;color:#D9E0FF;font-family:var(--font-mono)">· 2/tx · 10/day</span></h1>
+          <div class="vault-keys-row">
+            <button type="button" class="copy-chip" id="copy-vault-btn" style="cursor:default;user-select:none">
+              <span id="vault-key-short">Vault: loading…</span>
+              <span>⧉ Copy</span>
+            </button>
+            <button type="button" class="copy-chip" id="copy-root-btn" title="Root key hidden — click to copy full WOTS+ Merkle root">
+              <span id="root-key-masked">Root: ••••••••••••</span>
+              <span>⧉ Copy</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="btn btn-white btn-sm" id="btn-freeze-vault">Freeze Vault</button>
+        <button type="button" class="btn btn-obsidian btn-sm" id="btn-kill-all">Kill All</button>
+        <button type="button" class="btn btn-white btn-sm" data-open-drawer="all">All Controls ▼</button>
+      </div>
+    </section>
+
+    <!-- 6 ON/OFF FEATURE PILLS (2x3) -->
+    <section class="toggles-zone" aria-label="SolTum Privacy and Safety Switches">
+      <div class="toggles-grid">
+        <button type="button" class="feature-pill is-on" id="pill-hide-balance" aria-pressed="true">
+          <span>Hide Balance</span>
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </button>
+        <button type="button" class="feature-pill is-on" id="pill-wots-lock" aria-pressed="true">
+          <span>WOTS+ Lock</span>
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </button>
+        <button type="button" class="feature-pill is-on" id="pill-drainer-guard" aria-pressed="true">
+          <span>Drainer Guard :8899</span>
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </button>
+        <button type="button" class="feature-pill is-on" id="pill-blinded-rpc" aria-pressed="true">
+          <span>Blinded RPC</span>
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </button>
+        <button type="button" class="feature-pill is-on" id="pill-auto-sweep" aria-pressed="true">
+          <span>Auto-Sweep &gt; Cap</span>
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </button>
+        <button type="button" class="feature-pill" id="pill-panic-lock" aria-pressed="false">
+          <span>Panic Lockdown</span>
+          <span class="sw-track"><span class="sw-knob"></span></span>
+        </button>
+      </div>
+      <!-- BREAK-GLASS PANIC + POST-QUANTUM SEND SOL -->
+      <div class="mid-action-stack">
+        <div class="glass-panic-wrap" id="glass-panic-wrap">
+          <button type="button" class="glass-panic-btn" id="glass-panic-btn" title="Break Glass to trigger Emergency Panic Lockdown">
+            <span id="glass-panic-label">PANIC LOCKDOWN ACTIVE · CLICK TO RESET</span>
+          </button>
+          <div class="glass-pane" aria-hidden="true">
+            <span>BREAK GLASS · PANIC LOCKDOWN</span>
+          </div>
+          <svg class="glass-cracks" viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M160 22 L112 4 M160 22 L76 38 M160 22 L212 3 M160 22 L258 40 M160 22 L152 43 M160 22 L182 1 M112 4 L88 18 M212 3 L238 20 M160 22 L24 14 M160 22 L298 16" stroke="rgba(255,255,255,0.62)" stroke-width="1.2" fill="none"/>
+          </svg>
+        </div>
+
+        <div class="send-card">
+          <div class="panel-head">
+            <span class="pane-h">Post-Quantum Send</span>
+            <div class="pill-tabs">
+              <button type="button" class="btn btn-obsidian btn-sm" data-tx-mode="VAULT">WOTS+ SOL</button>
+              <button type="button" class="btn btn-white btn-sm" data-tx-mode="CASH_NOTE">0-Gas Note</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <input class="input" id="tx-recipient" value="11111111111111111111111111111111" placeholder="Recipient Address" aria-label="Recipient Address" />
+            <input class="input" id="tx-amount" type="number" step="0.1" min="0.01" value="0.5" placeholder="SOL" aria-label="Amount SOL" />
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" class="btn btn-obsidian btn-sm" id="btn-send-transfer" style="flex:none;padding:0 16px">Send Now</button>
+            <div class="status-line" id="transfer-status">Ready · WOTS+ Vault &amp; 0-Gas Notes armed.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2-OF-2 KEY-LEAK FLEX + SOLSCAN HIDE MODE (RIGHT COL) -->
+      <div class="flex-card" aria-label="2-of-2 Key-Leak Flex and Solscan Visibility">
+        <div class="panel-head">
+          <span class="pane-h">2-of-2 Flex &amp; Solscan</span>
+          <span class="mono-pill is-white" id="flex-l1-pill">GUARD: ARMED</span>
+        </div>
+
+        <div class="flex-mini-row">
+          <span class="flex-key-chip" id="flex-solscan-view">Solscan: ENCRYPTED ERR</span>
+          <div class="pill-tabs">
+            <button type="button" class="btn btn-obsidian btn-sm" data-privacy-transport="TOKEN_2022_CONFIDENTIAL" title="Encrypted balance hides from Solscan & Maestro">Crypt Err</button>
+            <button type="button" class="btn btn-white btn-sm" data-privacy-transport="OMNIBUS_STEALTH_SWEEP" title="Sweep public key to 0 SOL on Solscan">0 SOL</button>
+          </div>
+        </div>
+
+        <div class="flex-mini-row">
+          <span class="flex-key-chip" id="flex-key1-preview">Key 1: loading…</span>
+          <div class="pill-tabs">
+            <button type="button" class="btn btn-white btn-sm" id="btn-share-key1" title="Copy Member 1 private key flex payload (safe when Frozen)">Share Key 1</button>
+            <button type="button" class="btn btn-obsidian btn-sm" data-sim-attack="TRANSFER">Drain</button>
+            <button type="button" class="btn btn-white btn-sm" data-sim-attack="SWAP">Swap</button>
+            <button type="button" class="btn btn-white btn-sm" data-sim-attack="BURN">Burn</button>
+          </div>
+        </div>
+
+        <div class="status-line" id="flex-validator-status">Publish Key 1 · Toggle Freeze ON to reject direct validator txs.</div>
+      </div>
+    </section>
+
+    <!-- BOTTOM ROW: RECENT ACTIVITY + SUB-WALLET CARDS -->
+    <main class="option-d-bottom">
+      <section class="activity-pane" aria-label="Recent Vault Activity">
+        <div class="pane-top">
+          <span class="pane-h">Recent Activity (Live Solscan Feed)</span>
+          <div class="filter-row">
+            <button type="button" class="btn btn-obsidian btn-sm" data-filter="ALL">All</button>
+            <button type="button" class="btn btn-white btn-sm" data-filter="SWAP">Swaps</button>
+            <button type="button" class="btn btn-white btn-sm" data-filter="BLOCKED">Blocked</button>
+          </div>
+        </div>
+
+        <div class="act-cols">
+          <span>Guard</span>
+          <span>Vault / Session</span>
+          <span>Summary</span>
+          <span style="text-align:right">Value</span>
+          <span style="text-align:right">Time</span>
+        </div>
+        <div class="act-scroll" id="dash-feed"></div>
+      </section>
+
+      <section class="deck-pane" aria-label="Swipeable and Flippable Sub-Wallet Cards">
+        <div class="risk-shield-pop" id="risk-shield-pop" role="dialog" aria-label="Sub-Wallet Risk Shield">
+          <div class="risk-shield-head">
+            <span class="risk-shield-title">Sub-Wallet Risk Shield</span>
+            <button type="button" class="risk-shield-close" id="risk-shield-close" aria-label="Close">✕</button>
+          </div>
+          <ol class="risk-shield-list">
+            <li>Bots and many platforms don't support Vaults yet, so keep only small trade money here.</li>
+            <li>Set your Risk Limit (e.g. 1 SOL).</li>
+            <li>Anything over 1 SOL auto-sweeps back to your Quantum-Safe Vault.</li>
+          </ol>
+        </div>
+
+        <div class="pane-top">
+          <span class="pane-h">Sub-Wallet Cards</span>
+          <button type="button" class="btn btn-white btn-sm" data-open-drawer="session">+ New</button>
+        </div>
+
+        <div class="deck-stage" id="subwallet-deck-stage"></div>
+
+        <div class="deck-controls">
+          <button type="button" class="btn btn-white btn-sm" id="btn-prev-card">← Prev</button>
+          <div class="dots" id="card-dots"></div>
+          <button type="button" class="btn btn-white btn-sm" id="btn-next-card">Next →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SLIDE-OVER COMMAND DRAWER -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="drawer" id="cmd-drawer" aria-label="SolTum Vault & Security Controls">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="pane-h" id="drawer-title">SOLTUM CONTROLS</span>
+      <button type="button" class="btn btn-white btn-sm" id="drawer-close">Close ✕</button>
+    </div>
+    <div id="drawer-content"></div>
+    <div class="drawer-out" id="drawer-log">Ready. Connected to live SolTum API.</div>
+  </aside>
+
+  <script type="module" src="/dashboard.js"></script>
+</body>
+</html>

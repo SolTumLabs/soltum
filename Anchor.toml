@@ -1,0 +1,19 @@
+[toolchain]
+package_manager = "pnpm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+soltum_vault = "HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa"
+
+[programs.devnet]
+soltum_vault = "HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"

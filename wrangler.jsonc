@@ -1,0 +1,12 @@
+{
+  "name": "soltum",
+  "pages_build_output_dir": "apps/web",
+  "compatibility_date": "2026-04-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "services": [
+    {
+      "binding": "SOLTUM_BACKEND",
+      "service": "soltum"
+    }
+  ]
+}

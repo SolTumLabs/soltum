@@ -1,0 +1,2567 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+	<link rel="manifest" href="/manifest.webmanifest">
+	<meta name="theme-color" content="#1322C4">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="SolTum">
+  <title>SolTum — Quantum Bento Cards</title>
+  <link href="/assets/framerusercontent.com/images/NSKdT1WbExu8LF6yFR3tuLMg.png" rel="icon" media="(prefers-color-scheme: light)">
+  <link href="/assets/framerusercontent.com/images/KJEaT4iaBxrg6zhcMisKzDUsYq4.png" rel="icon" media="(prefers-color-scheme: dark)">
+  <link href="/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png" rel="apple-touch-icon">
+  <style>
+    @font-face { font-family: "Fraunces"; src: url("/assets/fonts.gstatic.com/s/fraunces/v38/6NUV8FyLNQOQZAnv9awKnugMyM1A.woff2") format("woff2"); font-display: swap; font-style: normal; font-weight: 100 900; }
+    @font-face { font-family: "Inter Tight"; src: url("/assets/fonts.gstatic.com/s/intertight/v9/NGSnv5HMAFg6IuGlBNMjxJEL2VmU3NS7Z2mjDw-qWSRToK8EPg.woff2") format("woff2"); font-display: swap; font-style: normal; font-weight: 100 900; }
+    @font-face { font-family: "Martian Mono"; src: url("/assets/fonts.gstatic.com/s/martianmono/v6/2V0aKIcADoYhV6w87xrTKjsiB6PJZ2Xx8w.woff2") format("woff2"); font-display: swap; font-style: normal; font-weight: 100 900; }
+
+    :root {
+      --bg-paper: #FFFFFF;
+      --bg-ice: #F4F6FF;
+      --blue-core: #2337FF;
+      --blue-deep: #1322C4;
+      --blue-mid: #4B5CFF;
+      --blue-soft: #8A98FF;
+      --blue-mist: #D9E0FF;
+      --blue-tint: #EEF2FF;
+      --ink: #0B0B0D;
+      --ink-soft: #3E404C;
+      --ink-dim: #767888;
+      --border-hair: rgba(11, 11, 13, 0.09);
+      --border-blue: rgba(35, 55, 255, 0.16);
+      --obsidian: #141418;
+      --obsidian-border: #26262E;
+      --font-serif: "Fraunces", "Iowan Old Style", "Times New Roman", serif;
+      --font-sans: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --mx: 50%;
+      --my: 45%;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* Crisp Pure White Background + Architectural Grid + Soft Center Hub Glow */
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(420px 300px at 52.5% 42%, rgba(35, 55, 255, 0.065) 0%, rgba(147, 162, 255, 0.025) 52%, transparent 76%),
+        repeating-linear-gradient(30deg, transparent 0 32px, rgba(11, 11, 13, 0.024) 32px 33px),
+        repeating-linear-gradient(150deg, transparent 0 32px, rgba(11, 11, 13, 0.024) 32px 33px),
+        #FFFFFF;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      z-index: 2;
+    }
+
+    /* WHITE + ICE-BLUE LIQUID GLASS BLOCK */
+    .lq-block {
+      position: relative;
+      background:
+        radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(238, 242, 255, 0.85) 45%, rgba(226, 232, 255, 0.72) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.13);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -10px 22px rgba(35, 55, 255, 0.045),
+        0 14px 34px rgba(19, 34, 196, 0.075),
+        0 2px 6px rgba(11, 11, 13, 0.04);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .lq-block::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(220px 160px at var(--mx) var(--my), rgba(255, 255, 255, 0.65), transparent 65%);
+      pointer-events: none;
+    }
+
+    .lq-block:hover {
+      border-color: rgba(35, 55, 255, 0.28);
+    }
+
+    /* COBALT BLUE ACCENT BLOCK (matching /dashboard Hero Cobalt style) */
+    .lq-cobalt {
+      position: relative;
+      background: radial-gradient(95% 85% at 15% 10%, #2337FF 0%, #1322C4 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.3),
+        0 16px 36px rgba(19, 34, 196, 0.22);
+      overflow: hidden;
+    }
+
+    .arrow-ne {
+      width: 11px;
+      height: 11px;
+      color: var(--blue-core);
+      flex: none;
+    }
+
+    .q-mark {
+      width: 15px;
+      height: 15px;
+      color: var(--ink-dim);
+      flex: none;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+    .lq-cobalt .arrow-ne { color: var(--blue-mist); }
+
+    /* STRICT MONOCHROME BUTTONS & PILLS (<RULE[user_global]>) */
+    .mono-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+    .mono-btn:active { transform: scale(0.97); }
+    .mono-white { background: #FFFFFF; color: #000000; border: 1px solid #141418; }
+    .mono-dark { background: var(--obsidian); color: #FFFFFF; border: 1px solid var(--obsidian-border); }
+
+    /* ================= 1. TOP BAR ================= */
+    .top-left {
+      position: absolute;
+      left: 2.2%;
+      top: 2.8%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+    }
+
+    .logo-tile {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+    }
+
+    .cat-pill {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+
+    .cat-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue-core);
+    }
+
+    .top-center {
+      position: absolute;
+      left: 52%;
+      top: 2.8%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+    }
+
+    .search-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .nav-shell {
+      height: 38px;
+      padding: 3px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-item {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-dim);
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .nav-item.is-active {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-color: var(--obsidian-border);
+    }
+
+    .top-right {
+      position: absolute;
+      right: 2.2%;
+      top: 3%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 6;
+    }
+
+    /* ================= 2. LEFT HERO TITLE ================= */
+    .hero-copy {
+      position: absolute;
+      left: 2.8%;
+      top: 17%;
+      z-index: 4;
+    }
+
+    .hero-h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 3.2vw, 2.75rem);
+      font-weight: 380;
+      font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .hero-h1 span { color: var(--blue-core); }
+
+    .hero-sub {
+      margin: 10px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+    }
+
+    /* ================= 3. 4-ICON MODE SWITCHER + 3D VISA CARD DECK ================= */
+    .hr-cluster {
+      position: absolute;
+      left: 6.5%;
+      top: 39.5%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 6;
+    }
+
+    .visa-deck-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 214px;
+    }
+
+    .visa-head-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
+    }
+
+    .visa-deck-title {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+
+    .visa-head-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-ctrl-btn {
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.6rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      outline: none;
+      transition: transform 0.12s ease;
+    }
+    .mini-ctrl-btn:active { transform: scale(0.96); }
+    .mini-ctrl-white { background: #FFFFFF; color: #000000; border: 1px solid #141418; }
+    .mini-ctrl-dark { background: var(--obsidian); color: #FFFFFF; border: 1px solid var(--obsidian-border); }
+
+    /* 3D FLIP VISA CARD SLOT (SMALL & MINIMAL) */
+    .visa-slot {
+      width: 214px;
+      height: 122px;
+      perspective: 1100px;
+    }
+
+    .visa-flip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    .visa-flip.is-flipped { transform: rotateY(180deg); }
+
+    .visa-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .visa-front {
+      background:
+        radial-gradient(95% 85% at 14% 12%, #2337FF 0%, #1322C4 100%);
+      border: 1px solid #0B0B0D;
+      color: #FFFFFF;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.34),
+        0 14px 32px rgba(19, 34, 196, 0.24);
+    }
+
+    .visa-back {
+      background: #FFFFFF;
+      border: 1px solid #141418;
+      color: var(--ink);
+      transform: rotateY(180deg);
+      box-shadow: 0 12px 26px rgba(11, 11, 13, 0.12);
+    }
+
+    .visa-top, .visa-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .visa-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #D9E0FF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .visa-back .visa-label { color: var(--ink); font-weight: 600; }
+
+    /* BLENDED NO-BG FLIP & COPY BUTTONS INSIDE CARD */
+    .blend-btn {
+      background: transparent;
+      border: none;
+      padding: 2px 4px;
+      color: rgba(255, 255, 255, 0.88);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      opacity: 0.88;
+      transition: opacity 0.14s ease, transform 0.12s ease;
+    }
+    .blend-btn:hover { opacity: 1; }
+    .blend-btn:active { transform: scale(0.95); }
+    .visa-back .blend-btn { color: var(--ink); }
+
+    .visa-mid {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .visa-amt {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+    }
+
+    .visa-sub {
+      font-family: var(--font-mono);
+      font-size: 0.5rem;
+      color: #D9E0FF;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .visa-chip {
+      width: 22px;
+      height: 15px;
+      border-radius: 3.5px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.06));
+      flex: none;
+    }
+
+    .visa-edit-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(11, 11, 13, 0.22);
+      background: #F6F7FB;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      outline: none;
+    }
+    .visa-edit-input:focus { border-color: var(--blue-core); }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 44px);
+      gap: 7px;
+    }
+
+    .tool-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 11, 13, 0.16);
+      box-shadow: 0 6px 16px rgba(19, 34, 196, 0.06);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+    .tool-tile:hover { border-color: #141418; }
+    .tool-tile:active { transform: scale(0.95); }
+    .tool-tile.is-active {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-color: var(--obsidian-border);
+      box-shadow: 0 8px 20px rgba(11, 11, 13, 0.18);
+    }
+
+    .card-hr {
+      width: 226px;
+      height: 124px;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-name { font-size: 0.8rem; font-weight: 500; line-height: 1.2; color: var(--ink-soft); }
+    .lq-cobalt .card-name { color: var(--blue-mist); }
+    .card-ft { display: flex; align-items: flex-end; justify-content: space-between; }
+    .unit-col { display: flex; flex-direction: column; gap: 3px; font-family: var(--font-mono); font-size: 0.62rem; color: var(--blue-core); text-transform: uppercase; }
+    .lq-cobalt .unit-col { color: var(--blue-mist); }
+    .num-light { font-family: var(--font-serif); font-size: 1.95rem; font-weight: 400; line-height: 0.92; letter-spacing: -0.025em; color: var(--ink); }
+    .lq-cobalt .num-light { color: #FFFFFF; }
+
+    /* ================= 4. CENTER RETICLE & LATTICE SCAN ================= */
+    .scan-overlay {
+      position: absolute;
+      left: 52.5%;
+      top: 40%;
+      transform: translate(-50%, -50%);
+      width: 280px;
+      height: 260px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .ret-h {
+      position: absolute;
+      left: -34px;
+      right: -24px;
+      top: 38%;
+      height: 1px;
+      background: rgba(35, 55, 255, 0.18);
+    }
+    .ret-v {
+      position: absolute;
+      top: -38px;
+      bottom: -24px;
+      left: 34%;
+      width: 1px;
+      background: rgba(35, 55, 255, 0.18);
+    }
+
+    .dot-zone {
+      position: absolute;
+      left: 34%;
+      top: 38%;
+      width: 164px;
+      height: 152px;
+      border: 1px solid rgba(35, 55, 255, 0.28);
+      background:
+        radial-gradient(circle, rgba(35, 55, 255, 0.24) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.94) 0%, rgba(236, 240, 255, 0.72) 100%);
+      background-size: 7px 7px, 100% 100%;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      box-shadow:
+        0 0 0 8px rgba(35, 55, 255, 0.035),
+        0 16px 38px rgba(35, 55, 255, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .hub-rings {
+      position: absolute;
+      inset: -18px;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .scanned-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--obsidian);
+      border: 1px solid var(--obsidian-border);
+      box-shadow: 0 8px 18px rgba(11, 11, 13, 0.16);
+    }
+
+    .corner-orb {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(35, 55, 255, 0.35);
+      color: var(--blue-core);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(35, 55, 255, 0.12);
+    }
+    .corner-orb.tr { top: -11px; right: -11px; }
+    .corner-orb.bl { bottom: -11px; left: -11px; }
+
+    .hemo-note {
+      position: absolute;
+      left: calc(34% + 158px + 28px);
+      top: calc(38% + 100px);
+      border-left: 2px solid var(--blue-core);
+      padding-left: 9px;
+      white-space: nowrap;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .hemo-note small {
+      display: block;
+      font-family: var(--font-mono);
+      color: var(--blue-core);
+      font-size: 0.63rem;
+      font-weight: 500;
+    }
+
+    /* ================= 5. RIGHT STACK (MINIMAL SMALL BLOCKS) ================= */
+    .card-resp {
+      position: absolute;
+      right: 19.5%;
+      top: 14.5%;
+      width: 184px;
+      height: 120px;
+      perspective: 1100px;
+      z-index: 6;
+      cursor: pointer;
+    }
+
+    .resp-flip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    .resp-flip.is-flipped { transform: rotateY(180deg); }
+
+    .resp-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .resp-back {
+      transform: rotateY(180deg);
+    }
+    .resp-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .resp-num-input {
+      width: 100%;
+      min-width: 0;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(11, 11, 13, 0.2);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .resp-num-input:focus { border-color: var(--blue-core); }
+
+    .card-rppg {
+      position: absolute;
+      right: 2.2%;
+      top: 14.5%;
+      width: 210px;
+      height: 224px;
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 6;
+    }
+
+    .rppg-top { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 500; line-height: 1.2; color: var(--ink-soft); }
+    .rppg-sq { width: 18px; height: 18px; border-radius: 5px; background: var(--blue-tint); border: 1px solid rgba(35,55,255,0.22); color: var(--blue-core); display: grid; place-items: center; }
+    .rppg-cap { font-family: var(--font-mono); font-size: 0.58rem; color: var(--ink-dim); text-transform: uppercase; margin-top: 2px; }
+    .rppg-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .alloc-wrap { display: flex; flex-direction: column; gap: 6px; margin-top: auto; margin-bottom: 14px; }
+    .alloc-labels { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.58rem; color: var(--ink-dim); }
+    .alloc-labels strong { color: var(--ink); font-weight: 600; }
+    .alloc-bar { height: 7px; border-radius: 999px; background: var(--blue-tint); overflow: hidden; display: flex; gap: 2px; padding: 1px; border: 1px solid rgba(35, 55, 255, 0.14); }
+    .alloc-fill-main { height: 100%; border-radius: 999px; background: var(--blue-core); transition: width 0.25s ease; }
+    .alloc-fill-sub { height: 100%; border-radius: 999px; background: #93A2FF; transition: width 0.25s ease; }
+    .rppg-k { font-family: var(--font-mono); font-size: 0.58rem; color: var(--ink-dim); text-transform: uppercase; margin-bottom: 2px; }
+    .rppg-v { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 400; line-height: 1; color: var(--blue-core); }
+    .rppg-v small { font-family: var(--font-mono); font-size: 0.56rem; color: var(--ink-dim); margin-left: 2px; }
+
+    .card-temp-edge {
+      position: absolute;
+      right: 2.2%;
+      top: 44.5%;
+      width: 210px;
+      height: 102px;
+      perspective: 1100px;
+      z-index: 5;
+      cursor: pointer;
+    }
+
+    /* ================= 6. TIMELINE ================= */
+    .timeline-strip {
+      position: absolute;
+      left: 30.5%;
+      right: 20%;
+      bottom: 226px;
+      z-index: 5;
+    }
+
+    .tl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--ink-dim);
+      margin-bottom: 6px;
+    }
+    .tl-time { color: var(--blue-core); font-weight: 600; }
+    .tl-rail { display: flex; align-items: center; gap: 4px; }
+    .tl-dots { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, rgba(35, 55, 255, 0.22) 0 2px, transparent 2px 6px); }
+    .tl-seg { height: 3.5px; width: 16px; border-radius: 999px; background: var(--blue-core); }
+    .tl-seg.sm { width: 5px; background: var(--blue-soft); }
+    .tl-seg.lg { width: 28px; }
+
+    /* ================= 7. BOTTOM MINIMAL DECK ================= */
+    .card-stress {
+      position: absolute;
+      left: 2.2%;
+      bottom: 14px;
+      width: 26%;
+      height: 198px;
+      border-radius: 22px;
+      padding: 15px 17px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 6;
+    }
+
+    .row-title { display: flex; align-items: center; justify-content: space-between; }
+    .title-ico { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+    .dots-3 { color: var(--blue-soft); font-size: 0.85rem; letter-spacing: 0.14em; }
+
+    /* SLEEK SWAP & TRANSFER CARD */
+    .tx-tabs { display: inline-flex; gap: 4px; background: rgba(11,11,13,0.05); padding: 3px; border-radius: 999px; }
+    .tx-tab {
+      height: 24px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tx-tab.is-active {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-color: var(--obsidian-border);
+    }
+
+    .tx-body { display: flex; flex-direction: column; gap: 7px; }
+    .tx-row-box {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(35, 55, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tx-in {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .tx-tag {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: var(--blue-core);
+      white-space: nowrap;
+      flex: none;
+    }
+    .tx-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tx-status {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--ink-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-fitness {
+      position: absolute;
+      left: 29.2%;
+      bottom: 14px;
+      width: 25.4%;
+      height: 174px;
+      border-radius: 20px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 6;
+    }
+
+    /* SLEEK MINI TERMINAL LOG (.card-fitness) */
+    .term-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+    .term-tabs { display: inline-flex; gap: 3px; }
+    .term-tab {
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(11,11,13,0.14);
+      background: #FFFFFF;
+      color: #000000;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .term-tab.is-active {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-color: var(--obsidian-border);
+    }
+    .term-screen {
+      flex: 1;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(35, 55, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 10px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(35, 55, 255, 0.28) transparent;
+    }
+    .term-screen::-webkit-scrollbar { width: 4px; }
+    .term-screen::-webkit-scrollbar-track { background: transparent; }
+    .term-screen::-webkit-scrollbar-thumb {
+      background: rgba(35, 55, 255, 0.28);
+      border-radius: 999px;
+    }
+    .term-line {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(35, 55, 255, 0.06);
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      line-height: 1.45;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .term-line:last-child { border-bottom: none; }
+    .term-line:hover { color: var(--blue-core); }
+    .term-src { color: var(--blue-core); font-weight: 600; flex: none; }
+    .term-msg { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+    .term-val { color: var(--ink-dim); flex: none; }
+
+    .mid-bottom-stack {
+      position: absolute;
+      left: 55.6%;
+      bottom: 14px;
+      width: 25.4%;
+      height: 192px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 6;
+    }
+
+    .mini-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      height: 120px;
+    }
+
+    .card-cog {
+      border-radius: 20px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cog-dots { display: flex; gap: 5px; }
+    .cd { width: 6px; height: 6px; border-radius: 50%; border: 1px solid rgba(35,55,255,0.35); }
+    .cd.on { background: var(--blue-core); border-color: var(--blue-core); }
+
+    .card-gfi {
+      border-radius: 20px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gfi-col { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+    .gfi-val { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 400; line-height: 1; color: #FFFFFF; }
+    .gfi-lbl { font-family: var(--font-mono); font-size: 0.58rem; color: var(--blue-mist); text-transform: uppercase; }
+
+    .card-bottom-peek {
+      flex: 1;
+      border-radius: 18px;
+      padding: 0 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      color: var(--ink-soft);
+    }
+
+    /* RIGHT CONTROLS PANEL (VAULT SWITCHES) */
+    .card-analytic {
+      position: absolute;
+      right: 2.2%;
+      bottom: 14px;
+      width: 15.8%;
+      min-width: 210px;
+      height: 222px;
+      border-radius: 22px;
+      padding: 15px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 7;
+    }
+
+    .ana-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .ana-row {
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 11, 13, 0.14);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    /* Switch pill (White -> Cobalt Blue when ON) */
+    .sw-track {
+      position: relative;
+      width: 32px;
+      height: 17px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.4px solid #141418;
+      flex: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .sw-knob {
+      position: absolute;
+      top: 1.5px;
+      left: 1.5px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #141418;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .ana-row.is-on .sw-track {
+      background: var(--blue-core);
+      border-color: var(--blue-core);
+    }
+    .ana-row.is-on .sw-knob {
+      transform: translateX(15px);
+      background: #FFFFFF;
+    }
+
+    @media (max-width: 1120px) {
+      html, body { overflow: auto; }
+      .viewport { height: auto; min-height: 100vh; padding: 16px; }
+      .stage { display: flex; flex-direction: column; gap: 12px; }
+      .stage > * { position: static !important; transform: none !important; width: 100% !important; height: auto !important; }
+      .scan-overlay { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport" id="liquid-viewport">
+    <div class="stage">
+      <!-- TOP LEFT -->
+      <div class="top-left">
+        <a href="/" class="lq-block logo-tile" aria-label="SolTum Home">
+          <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <path d="M11 1.5 19.2 6.25 11 11 2.8 6.25Z" fill="#2337FF" stroke="#0B0B0D" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M2.8 6.25V15.75L11 20.5V11M19.2 6.25V15.75L11 20.5" stroke="#0B0B0D" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <div class="lq-block cat-pill">
+          <span class="cat-dot"></span>
+          <span><span style="color:var(--ink-dim)">Wallet -</span> <strong id="cat-mode-label" style="color:var(--ink)">My Wallet</strong></span>
+        </div>
+      </div>
+
+      <!-- TOP CENTER -->
+      <nav class="top-center" aria-label="SolTum Block Modes">
+        <a href="https://x.com/SoltumXYZ" target="_blank" rel="noopener noreferrer" class="lq-block search-orb" aria-label="SolTum on X" title="SolTum on X"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="/explore" class="lq-block search-orb" aria-label="Open Explorer">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <circle cx="7" cy="7" r="4.7"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/>
+          </svg>
+        </a>
+        <div class="lq-block nav-shell">
+          <button type="button" class="nav-item is-active" data-mode-tab="0">My Wallet</button>
+          <button type="button" class="nav-item" data-mode-tab="1">Freeze Lock</button>
+          <button type="button" class="nav-item" data-mode-tab="2">Trading Bots</button>
+          <button type="button" class="nav-item" data-mode-tab="3">Daily Limits</button>
+          <button type="button" class="nav-item" data-mode-tab="4">Shield Chain</button>
+        </div>
+      </nav>
+
+      <!-- TOP RIGHT LINKS -->
+      <div class="top-right">
+        <a href="/explore" class="mono-btn mono-white">Explorer</a>
+        <a href="/dashboard" class="mono-btn mono-dark">Dashboard ↗</a>
+      </div>
+
+      <!-- HERO TITLE -->
+      <div class="hero-copy">
+        <h1 class="hero-h1" id="hero-title">Smart Vault<br><span>overview</span></h1>
+        <p class="hero-sub" id="hero-sub">PRIVATE ON SOLSCAN · PROTECTED BALANCE</p>
+      </div>
+
+      <!-- 4 ICONS SWITCH WHOLE CARD DECK + PRIMARY METRIC CARD -->
+      <div class="hr-cluster">
+        <div class="tool-grid" role="group" aria-label="Switch telemetry mode">
+          <button type="button" class="tool-tile is-active" data-mode-idx="0" title="Normal Overview & Hide Balance">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="3.5" y="2.5" width="9" height="11" rx="2"/><path d="M6 2.5h4M5.8 6.5h4.4M5.8 9h3"/>
+            </svg>
+          </button>
+          <button type="button" class="tool-tile" data-mode-idx="1" title="WOTS+ Post-Quantum Proofs">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35">
+              <path d="M8 13.4S2.2 9.7 2.2 5.6A3.2 3.2 0 0 1 8 3.7a3.2 3.2 0 0 1 5.8 1.9C13.8 9.7 8 13.4 8 13.4Z"/>
+              <path d="M4.8 7.5h1.5l.8-1.6 1.3 2.8.8-1.2h1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="tool-tile" data-mode-idx="2" title="2-of-2 Key-Leak Freeze Flex">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M4 11.5a5.5 5.5 0 1 1 8 0M6 9.8a2.8 2.8 0 1 1 4 0"/>
+              <circle cx="8" cy="8.2" r="1" fill="currentColor"/>
+            </svg>
+          </button>
+          <button type="button" class="tool-tile" data-mode-idx="3" title="Sub-Wallet Caps & Drainer Guard">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3">
+              <path d="M4.5 2.5v11M8 2.5v11M11.5 2.5v11" stroke-linecap="round"/>
+              <circle cx="4.5" cy="5.5" r="1.3" fill="currentColor"/>
+              <circle cx="8" cy="10.5" r="1.3" fill="currentColor"/>
+              <circle cx="11.5" cy="6.5" r="1.3" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="visa-deck-wrap">
+          <div class="visa-head-bar">
+            <span class="visa-deck-title" id="visa-counter">1 / 2</span>
+            <div class="visa-head-btns">
+              <button type="button" class="mini-ctrl-btn mini-ctrl-white" id="btn-visa-new">+ New</button>
+              <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-visa-next">Next →</button>
+            </div>
+          </div>
+
+          <div class="visa-slot">
+            <div class="visa-flip" id="visa-flip-el">
+              <!-- FRONT OF COBALT SUB-WALLET CARD -->
+              <div class="visa-face visa-front">
+                <div class="visa-top">
+                  <span class="visa-label" id="c1-label">MAESTRO BOT</span>
+                  <button type="button" class="blend-btn" id="btn-visa-flip-front" title="Flip">↻ Flip</button>
+                </div>
+
+                <div class="visa-mid">
+                  <div class="visa-amt" id="c1-val">1.0 SOL</div>
+                  <div class="visa-chip" aria-hidden="true"></div>
+                </div>
+
+                <div class="visa-foot">
+                  <button type="button" class="blend-btn" id="btn-visa-copy" style="padding-left:0;white-space:nowrap">
+                    <span id="visa-addr-short">7NcpN…GVbh</span>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                  </button>
+                  <span class="visa-sub" id="visa-status-foot" style="margin:0;white-space:nowrap">Sub Wallet</span>
+                </div>
+              </div>
+
+              <!-- BACK OF VISA CARD -->
+              <div class="visa-face visa-back">
+                <div class="visa-top">
+                  <span class="visa-label" id="visa-back-title">EDIT VAULT</span>
+                  <button type="button" class="blend-btn" id="btn-visa-flip-back">↻ Front</button>
+                </div>
+
+                <input class="visa-edit-input" id="visa-edit-cap" type="number" step="0.1" min="0.1" value="10.0" placeholder="Cap SOL" aria-label="Edit Card Cap SOL" />
+
+                <div class="visa-foot">
+                  <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-visa-save">Save</button>
+                  <button type="button" class="mini-ctrl-btn mini-ctrl-white" id="btn-visa-pause">Pause</button>
+                  <button type="button" class="mini-ctrl-btn mini-ctrl-white" id="btn-visa-next-back">Next →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER RETICLE -->
+      <div class="scan-overlay" aria-hidden="true">
+        <div class="ret-h"></div>
+        <div class="ret-v"></div>
+        <div class="dot-zone" id="center-hub-box">
+          <svg class="hub-rings" viewBox="0 0 200 188" fill="none" aria-hidden="true">
+            <rect x="6" y="6" width="188" height="176" rx="22" stroke="rgba(35,55,255,0.14)" stroke-dasharray="4 5"/>
+            <circle cx="100" cy="94" r="56" stroke="rgba(35,55,255,0.22)" stroke-width="1"/>
+            <circle cx="100" cy="94" r="76" stroke="rgba(35,55,255,0.10)" stroke-dasharray="2 6"/>
+          </svg>
+          <span class="corner-orb tr"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 10 10 2M4 2H10v6"/></svg></span>
+          <span class="scanned-badge" id="center-badge">Shielded: 100%</span>
+          <span class="corner-orb bl"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 2 2 10M8 10H2V4"/></svg></span>
+        </div>
+        <div class="hemo-note">
+          <span id="hemo-title">Solscan View</span>
+          <small id="hemo-sub">Encrypted · 0.00 SOL</small>
+        </div>
+      </div>
+
+      <!-- RIGHT STACK -->
+      <div class="card-resp" id="card-resp-slot">
+        <div class="resp-flip" id="resp-flip-el">
+          <div class="lq-block resp-face">
+            <div class="card-hd" style="align-items:center">
+              <span class="card-name" id="c2-label" style="white-space:nowrap">Daily Limit</span>
+              <svg class="q-mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.2"/>
+                <path d="M6.4 6.2a1.7 1.7 0 0 1 3.3.5c0 1.1-1.6 1.4-1.6 2.3" stroke-linecap="round"/>
+                <circle cx="8.1" cy="11.4" r="0.65" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="card-ft">
+              <div class="unit-col"><span id="c2-unit">SOL / DAY</span></div>
+              <span class="num-light" id="c2-val">10</span>
+            </div>
+          </div>
+
+          <div class="lq-block resp-face resp-back">
+            <div class="card-hd" style="align-items:center">
+              <span class="card-name" id="c2-back-label" style="white-space:nowrap">Daily Limit</span>
+              <svg class="q-mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.2"/>
+                <path d="M6.4 6.2a1.7 1.7 0 0 1 3.3.5c0 1.1-1.6 1.4-1.6 2.3" stroke-linecap="round"/>
+                <circle cx="8.1" cy="11.4" r="0.65" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="resp-edit-row" id="resp-limit-edit-wrap">
+              <input class="resp-num-input" id="resp-edit-val" type="number" step="0.1" min="0" value="10" aria-label="Edit Daily Limit" />
+              <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-resp-save">Save</button>
+            </div>
+            <div class="resp-edit-row" id="resp-chain-edit-wrap" style="display:none;justify-content:space-between;">
+              <button type="button" class="mini-ctrl-btn mini-ctrl-white" id="btn-card-anchor-note">+ Note</button>
+              <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-card-settle-epoch">Settle STARK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lq-block card-rppg">
+        <div class="rppg-top">
+          <span class="card-name" id="c3-title">Vault Balance</span>
+        </div>
+
+        <div class="alloc-wrap">
+          <div class="alloc-labels">
+            <span id="alloc-l">Vault <strong>0.0</strong></span>
+            <span id="alloc-r">Sub Wallet <strong>1.0</strong></span>
+          </div>
+          <div class="alloc-bar" aria-hidden="true">
+            <span class="alloc-fill-main" id="alloc-bar-a" style="width:90%"></span>
+            <span class="alloc-fill-sub" id="alloc-bar-b" style="width:10%"></span>
+          </div>
+        </div>
+
+        <div class="rppg-nums">
+          <div>
+            <div class="rppg-k" id="c3-k1">Balance</div>
+            <div class="rppg-v" id="c3-v1">0.0<small>SOL</small></div>
+          </div>
+          <div>
+            <div class="rppg-k" id="c3-k2">Solscan</div>
+            <div class="rppg-v" id="c3-v2">0.00<small>SOL</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-temp-edge" id="card-pertx-slot">
+        <div class="resp-flip" id="pertx-flip-el">
+          <div class="lq-block resp-face">
+            <div class="card-hd" style="align-items:center">
+              <span class="card-name" id="c4-label" style="white-space:nowrap">Per-Tx Cap</span>
+              <svg class="arrow-ne" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M2 10 10 2M4 2H10v6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="card-ft">
+              <div class="unit-col"><span id="c4-unit">SOL MAX/TX</span></div>
+              <span class="num-light" id="c4-val">2.0</span>
+            </div>
+          </div>
+
+          <div class="lq-block resp-face resp-back">
+            <div class="card-hd" style="align-items:center">
+              <span class="card-name" id="c4-back-label" style="white-space:nowrap">Per-Tx Cap</span>
+              <svg class="arrow-ne" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.35"><path d="M2 10 10 2M4 2H10v6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="resp-edit-row" id="pertx-limit-edit-wrap">
+              <input class="resp-num-input" id="pertx-edit-val" type="number" step="0.1" min="0.05" value="2.0" aria-label="Edit Per-Tx Cap SOL" />
+              <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-pertx-save">Save</button>
+            </div>
+            <div class="resp-edit-row" id="pertx-chain-edit-wrap" style="display:none;justify-content:space-between;">
+              <span style="font-family:var(--font-mono);font-size:0.56rem;color:var(--ink-dim)" id="card-zk-status-tag">0-LEAK ZK</span>
+              <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-card-zk-exit">ZK Exit ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="timeline-strip">
+        <div class="tl-head">
+          <span>Activity</span>
+          <span class="tl-time" id="tl-mid">VAULT: 0.0 SOL · SOLSCAN: 0.00 SOL</span>
+          <span>Live &nbsp; <strong style="color:var(--ink)">1x</strong></span>
+        </div>
+        <div class="tl-rail">
+          <span class="tl-seg sm"></span>
+          <span class="tl-seg"></span>
+          <span class="tl-dots"></span>
+          <span class="tl-seg lg"></span>
+          <span class="tl-dots"></span>
+        </div>
+      </div>
+
+      <!-- BOTTOM MINIMAL DECK -->
+      <div class="lq-block card-stress" aria-label="Swap and Transfer">
+        <div class="row-title">
+          <div class="tx-tabs" role="tablist">
+            <button type="button" class="tx-tab is-active" id="tab-swap-btn">Swap</button>
+            <button type="button" class="tx-tab" id="tab-send-btn">Transfer</button>
+            <button type="button" class="tx-tab" id="tab-shield-btn">Shield</button>
+          </div>
+          <span class="tx-tag" id="tx-bal-chip">0.0 SOL</span>
+        </div>
+
+        <!-- SWAP VIEW -->
+        <div class="tx-body" id="tx-pane-swap">
+          <div class="tx-row-box">
+            <input class="tx-in" id="swap-amt-in" type="number" step="0.1" min="0.01" value="0.5" aria-label="Swap SOL amount" />
+            <span class="tx-tag">SOL → USDC</span>
+          </div>
+          <div class="tx-row-box">
+            <input class="tx-in" id="swap-quote-out" type="text" value="—" readonly aria-label="Estimated USDC" />
+            <span class="tx-tag" style="color:var(--ink-dim)">0-GAS</span>
+          </div>
+        </div>
+
+        <!-- TRANSFER VIEW -->
+        <div class="tx-body" id="tx-pane-send" style="display:none">
+          <div class="tx-row-box">
+            <input class="tx-in" id="send-addr-in" type="text" placeholder="Recipient address…" aria-label="Recipient Solana address" />
+            <span class="tx-tag" style="color:var(--ink-dim)">TO</span>
+          </div>
+          <div class="tx-row-box">
+            <input class="tx-in" id="send-amt-in" type="number" step="0.1" min="0.01" value="0.5" aria-label="Send SOL amount" />
+            <span class="tx-tag">SOL</span>
+          </div>
+        </div>
+
+        <!-- SHIELDED ZK POOL VIEW -->
+        <div class="tx-body" id="tx-pane-shield" style="display:none">
+          <div class="tx-row-box">
+            <input class="tx-in" id="shield-amt-in" type="number" step="0.1" min="0.05" value="0.5" aria-label="Shield SOL amount" />
+            <button type="button" class="mini-ctrl-btn mini-ctrl-white" id="btn-shield-action-mode" style="height:22px;padding:0 9px">Shield In</button>
+          </div>
+          <div class="tx-row-box">
+            <input class="tx-in" id="shield-stealth-in" type="text" placeholder="Auto 0-SOL stealth key…" aria-label="Optional stealth exit recipient" />
+            <span class="tx-tag" style="color:var(--ink-dim)">ZK-STARK</span>
+          </div>
+        </div>
+
+        <div class="tx-foot">
+          <span class="tx-status" id="tx-card-status">Ready · Private</span>
+          <button type="button" class="mono-btn mono-dark" id="btn-tx-exec" style="height:28px;padding:0 13px;font-size:0.7rem">Swap ↗</button>
+        </div>
+      </div>
+
+      <div class="lq-block card-fitness" aria-label="Live Solscan and SolTum Activity">
+        <div class="term-head">
+          <span class="title-ico" style="font-size:0.78rem">
+            <span id="term-ws-dot" style="width:6px;height:6px;border-radius:50%;background:var(--blue-core);display:inline-block"></span>
+            <span>Activity</span>
+          </span>
+        </div>
+        <div class="term-screen" id="term-feed-screen">
+          <div class="term-line"><span class="term-src">[INIT]</span><span class="term-msg">Connecting Solscan RPC + SolTum WS…</span></div>
+        </div>
+      </div>
+
+      <div class="mid-bottom-stack">
+        <div class="mini-pair">
+          <div class="lq-block card-cog">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:0.58rem;color:var(--ink-dim);text-transform:uppercase;margin-bottom:4px" id="c7-k">Wallet Lock</div>
+              <div style="font-size:0.88rem;font-weight:600;color:var(--ink)" id="c7-v">Ready</div>
+            </div>
+            <div class="cog-dots">
+              <span class="cd"></span><span class="cd on"></span><span class="cd on"></span><span class="cd on"></span><span class="cd"></span><span class="cd"></span>
+            </div>
+          </div>
+
+          <div class="lq-cobalt card-gfi">
+            <div class="gfi-col">
+              <span class="gfi-val" id="c8-val">100</span>
+              <span class="gfi-lbl" id="c8-unit">% SAFE</span>
+            </div>
+            <svg width="68" height="68" viewBox="0 0 80 80" fill="none" stroke="rgba(255,255,255,0.52)" stroke-width="1.15">
+              <circle cx="42" cy="42" r="32"/><circle cx="38" cy="39" r="25"/><circle cx="34" cy="36" r="18"/><circle cx="30" cy="33" r="11"/><circle cx="27" cy="30" r="5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="lq-block card-bottom-peek" id="card-sweep-bar" style="cursor:pointer" title="Sweep all sub-wallet balances back to Main Vault">
+          <span id="peek-text">Sweep All Sub-Wallets</span>
+          <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-sweep-all">Sweep All ↗</button>
+        </div>
+      </div>
+
+      <div class="lq-block card-analytic">
+        <div class="title-ico" style="font-size:0.82rem">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2337FF" stroke-width="1.35"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6h12M6 6v7.5"/></svg>
+          <span>Quick Switches</span>
+        </div>
+        <div class="ana-list">
+          <button type="button" class="ana-row is-on" id="sw-hide-bal">
+            <span>Hide Balance</span>
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </button>
+          <button type="button" class="ana-row" id="sw-freeze">
+            <span>Freeze Wallet</span>
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </button>
+          <button type="button" class="ana-row is-on" id="sw-wots">
+            <span>PQ Guard</span>
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/pq-stark.js"></script>
+  <script>
+    const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+    function toBase58(bytes) {
+      let digits = [0];
+      for (let i = 0; i < bytes.length; i++) {
+        let carry = bytes[i];
+        for (let j = 0; j < digits.length; j++) {
+          carry += digits[j] << 8;
+          digits[j] = carry % 58;
+          carry = (carry / 58) | 0;
+        }
+        while (carry > 0) {
+          digits.push(carry % 58);
+          carry = (carry / 58) | 0;
+        }
+      }
+      let out = "";
+      for (let k = 0; k < bytes.length && bytes[k] === 0; k++) out += "1";
+      for (let q = digits.length - 1; q >= 0; q--) out += BASE58_ALPHABET[digits[q]];
+      return out;
+    }
+
+    function base64UrlToBytes(b64u) {
+      const b64 = b64u.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64u.length + 3) % 4);
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function idbGetKey(key) {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open("soltum_signer_idb_v1", 1);
+          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("keys")) req.result.createObjectStore("keys"); };
+          req.onsuccess = () => {
+            const tx = req.result.transaction("keys", "readonly");
+            const g = tx.objectStore("keys").get(key);
+            g.onsuccess = () => resolve(g.result || null);
+            g.onerror = () => resolve(null);
+          };
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+    async function idbPutKey(key, val) {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open("soltum_signer_idb_v1", 1);
+          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("keys")) req.result.createObjectStore("keys"); };
+          req.onsuccess = () => {
+            const tx = req.result.transaction("keys", "readwrite");
+            tx.objectStore("keys").put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          };
+          req.onerror = () => resolve(false);
+        } catch { resolve(false); }
+      });
+    }
+
+    async function getOwnerSigner() {
+      const STORAGE_KEY = "soltum_owner_jwk_v1";
+      let privateKey = null;
+      let pubB58 = null;
+
+      // 1. Prefer non-extractable Ed25519 CryptoKey in IndexedDB (XSS/extension cannot export private JWK)
+      const idbRec = await idbGetKey("owner_ed25519");
+      if (idbRec?.privateKey && idbRec?.pubB58) {
+        privateKey = idbRec.privateKey;
+        pubB58 = idbRec.pubB58;
+      } else {
+        // Migrate legacy localStorage entry if present, else generate fresh non-extractable keypair
+        let stored = null;
+        try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch {}
+        if (stored?.priv && stored?.pubB58) {
+          privateKey = await crypto.subtle.importKey("jwk", stored.priv, "Ed25519", false, ["sign"]);
+          pubB58 = stored.pubB58;
+          if (await idbPutKey("owner_ed25519", { privateKey, pubB58 })) {
+            try { localStorage.removeItem(STORAGE_KEY); } catch {}
+          }
+        } else {
+          const kp = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
+          const pub = await crypto.subtle.exportKey("jwk", kp.publicKey);
+          pubB58 = toBase58(base64UrlToBytes(pub.x));
+          privateKey = kp.privateKey;
+          await idbPutKey("owner_ed25519", { privateKey, pubB58 });
+        }
+      }
+      return {
+        owner: pubB58,
+        async signAuth(action) {
+          const timestampMs = Date.now();
+          const msg = new TextEncoder().encode(`SOLTUM_AUTH_V1:${action}:${pubB58}:${timestampMs}`);
+          const sigBuf = await crypto.subtle.sign("Ed25519", privateKey, msg);
+          return { timestampMs, signatureBase58: toBase58(new Uint8Array(sigBuf)) };
+        },
+      };
+    }
+
+    async function generateRandomPubkeyB58() {
+      const kp = await crypto.subtle.generateKey("Ed25519", true, ["sign", "verify"]);
+      const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+      return toBase58(base64UrlToBytes(pubJwk.x));
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    let signer = null;
+    let currentVault = null;
+    let sessions = [];
+    let activeMode = 0;
+    let visaIdx = 0;
+    let solUsdPrice = null;
+    let mainnetSlot = null;
+    let txTabMode = "SWAP";
+    let shieldSubMode = "IN";
+    let chainStatus = null;
+    let lastShieldedNote = null;
+    let chainOpQueue = Promise.resolve();
+    function withChainLock(fn) {
+      const next = chainOpQueue.then(fn, fn);
+      chainOpQueue = next.catch(() => {});
+      return next;
+    }
+    let termLines = [];
+
+    function toB64(u8) {
+      let bin = "";
+      for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]);
+      return btoa(bin);
+    }
+
+    function decodeBase58(str) {
+      let num = 0n;
+      for (const ch of str) {
+        const idx = BASE58_ALPHABET.indexOf(ch);
+        if (idx < 0) throw new Error("Invalid base58");
+        num = num * 58n + BigInt(idx);
+      }
+      const bytes = [];
+      while (num > 0n) { bytes.unshift(Number(num & 0xffn)); num >>= 8n; }
+      for (const ch of str) { if (ch === "1") bytes.unshift(0); else break; }
+      while (bytes.length < 32) bytes.unshift(0);
+      return new Uint8Array(bytes.slice(bytes.length - 32));
+    }
+
+    function randomFelt4() {
+      const b = new Uint8Array(32);
+      crypto.getRandomValues(b);
+      return window.SolTumPqStark.bytes32ToFelts(b);
+    }
+
+    function getAllocStats() {
+      const grandTotal = Number(currentVault?.vaultBalanceSol ?? 0);
+      const subTotal = Number(
+        sessions
+          .filter((s) => s.isActive)
+          .reduce((sum, s) => sum + Number(s.allocatedSol ?? 0), 0)
+          .toFixed(2)
+      );
+      const mainVaultSol = Math.max(0, Number((grandTotal - subTotal).toFixed(2)));
+      const vaultPct = grandTotal > 0 ? Math.round((mainVaultSol / grandTotal) * 100) : 100;
+      const subPct = Math.max(0, 100 - vaultPct);
+      return { grandTotal, subTotal, mainVaultSol, vaultPct, subPct };
+    }
+
+    function renderAllFromRealState() {
+      if (!currentVault) return;
+      const v = currentVault;
+      const { grandTotal, subTotal, mainVaultSol, vaultPct, subPct } = getAllocStats();
+      const hideBalOn = !!v.balanceHiddenOnSolscan;
+      const freezeOn = !!v.isFrozen;
+      const wotsOn = !!v.requireWotsWithdraw;
+      const activeSessions = sessions.filter((s) => s.isActive);
+      const spentToday = Number(v.dailySpentSol || 0);
+      const leftToday = Math.max(0, Number(((v.dailyLimitSol || 0) - spentToday).toFixed(2)));
+
+      // Quick Switches
+      $("sw-hide-bal").classList.toggle("is-on", hideBalOn);
+      $("sw-freeze").classList.toggle("is-on", freezeOn);
+      $("sw-wots").classList.toggle("is-on", wotsOn);
+
+      // Mode text updates driven 100% by real API / mainnet data
+      const stChain = chainStatus || { epochId: 1, globalSetSize: 0, spentNullifierCount: 0, rootHistorySize: 0, totalShieldedSol: 0, shieldedPoolPda: "11111111111111111111111111111111" };
+      const modeHeaders = [
+        { cat: "My Wallet", title: "Smart Vault<br><span>overview</span>", sub: mainnetSlot ? `MAINNET SLOT #${mainnetSlot.toLocaleString()} · LIVE` : "SOLANA VAULT · LIVE API" },
+        { cat: "Freeze Lock", title: "Freeze Lock<br><span>key-leak safe</span>", sub: freezeOn ? "WALLET FROZEN · TRANSFERS BLOCKED" : "SHARE KEY 1 · TOGGLE FREEZE TO LOCK" },
+        { cat: "Trading Bots", title: "Sniper Bots<br><span>safe caps</span>", sub: `${activeSessions.length} ACTIVE SUB-WALLET SESSION(S)` },
+        { cat: "Daily Limits", title: "Spending<br><span>daily rules</span>", sub: `DAILY LIMIT: ${Number(v.dailyLimitSol).toFixed(1)} SOL · PER-TX: ${Number(v.globalMaxPerTxSol).toFixed(1)} SOL` },
+        { cat: "Shield Chain", title: "SolTum Chain<br><span>quantum proof</span>", sub: `EPOCH #${stChain.epochId} · ${stChain.globalSetSize} NOTES · ZERO ADMIN KEYS` },
+      ];
+      const mh = modeHeaders[activeMode] || modeHeaders[0];
+      $("cat-mode-label").textContent = mh.cat;
+      $("hero-title").innerHTML = mh.title;
+      $("hero-sub").textContent = mh.sub;
+
+      // Toggle flip-back controls cleanly between Limit Edit (Modes 0..3) and Chain Controls (Mode 4)
+      const isChainMode = activeMode === 4;
+      if ($("resp-limit-edit-wrap")) $("resp-limit-edit-wrap").style.display = isChainMode ? "none" : "flex";
+      if ($("resp-chain-edit-wrap")) $("resp-chain-edit-wrap").style.display = isChainMode ? "flex" : "none";
+      if ($("pertx-limit-edit-wrap")) $("pertx-limit-edit-wrap").style.display = isChainMode ? "none" : "flex";
+      if ($("pertx-chain-edit-wrap")) $("pertx-chain-edit-wrap").style.display = isChainMode ? "flex" : "none";
+
+      // Center Reticle & Solscan Callout
+      if (isChainMode) {
+        $("center-badge").textContent = "Zero-Leak ZK";
+        $("hemo-title").textContent = "FRI-STARK Pool";
+        $("hemo-sub").textContent = "Commitment & Leaf Hidden";
+      } else {
+        $("center-badge").textContent = hideBalOn ? "Hidden: ON" : `Public: ${grandTotal.toFixed(1)} SOL`;
+        $("hemo-title").textContent = "Solscan View";
+        $("hemo-sub").textContent = hideBalOn ? "0.00 SOL · Hidden" : `${grandTotal.toFixed(1)} SOL · Visible`;
+      }
+
+      // Right Cards (driven by mode + real vault/chain values)
+      if (isChainMode) {
+        const notes = Number(stChain.globalSetSize || 0);
+        const roots = Number(stChain.rootHistorySize || 0);
+        const rootPct = Math.min(100, Math.round((roots / 32) * 100));
+        $("c2-label").textContent = "Epoch Cut";
+        $("c2-back-label").textContent = "Epoch Action";
+        $("c2-unit").textContent = "EPOCH · TAP EDIT";
+        $("c2-val").textContent = `#${stChain.epochId}`;
+        $("c3-title").textContent = "Poseidon2 Tree";
+        $("alloc-l").innerHTML = `Notes <strong>${notes}</strong>`;
+        $("alloc-r").innerHTML = `Roots <strong>${roots}/32</strong>`;
+        $("alloc-bar-a").style.width = `${Math.max(10, rootPct)}%`;
+        $("alloc-bar-b").style.width = `${100 - Math.max(10, rootPct)}%`;
+        $("c3-k1").textContent = "Shielded";
+        $("c3-v1").innerHTML = `${Number(stChain.totalShieldedSol || 0).toFixed(1)}<small>SOL</small>`;
+        $("c3-k2").textContent = "Tree Notes";
+        $("c3-v2").innerHTML = `${notes}<small>UTXO</small>`;
+        $("c4-label").textContent = "Nullifiers";
+        if ($("c4-back-label")) $("c4-back-label").textContent = "Zero-Leak Exit";
+        $("c4-unit").textContent = "SPENT · TAP EXIT";
+        $("c4-val").textContent = String(stChain.spentNullifierCount ?? 0);
+      } else if (activeMode === 0) {
+        $("c2-label").textContent = "Daily Limit";
+        $("c2-back-label").textContent = "Daily Limit";
+        $("c2-unit").textContent = "SOL / DAY";
+        $("c2-val").textContent = String(Number(v.dailyLimitSol).toFixed(1).replace(/\.0$/, ""));
+        $("c3-title").textContent = "Vault Balance";
+        $("alloc-l").innerHTML = `Vault <strong>${mainVaultSol.toFixed(1)}</strong>`;
+        $("alloc-r").innerHTML = `Sub Wallet <strong>${subTotal.toFixed(1)}</strong>`;
+        $("alloc-bar-a").style.width = `${vaultPct}%`;
+        $("alloc-bar-b").style.width = `${subPct}%`;
+        $("c3-k1").textContent = "Balance";
+        $("c3-v1").innerHTML = `${grandTotal.toFixed(1)}<small>SOL</small>`;
+        $("c3-k2").textContent = "Solscan";
+        $("c3-v2").innerHTML = hideBalOn ? '0.00<small>SOL</small>' : `${grandTotal.toFixed(1)}<small>SOL</small>`;
+        $("c4-label").textContent = "Per-Tx Cap";
+        $("c4-unit").textContent = "SOL MAX/TX";
+        $("c4-val").textContent = String(Number(v.globalMaxPerTxSol).toFixed(1));
+      } else if (activeMode === 1) {
+        $("c2-label").textContent = "Lock State";
+        $("c2-back-label").textContent = "Lock State";
+        $("c2-unit").textContent = "STOLEN ON LEAK";
+        $("c2-val").textContent = freezeOn ? "0.00" : "LOCK";
+        $("c3-title").textContent = "Freeze Guard";
+        $("alloc-l").innerHTML = `Vault <strong>${grandTotal.toFixed(1)}</strong>`;
+        $("alloc-r").innerHTML = `At Risk <strong>${freezeOn ? "0.0" : grandTotal.toFixed(1)}</strong>`;
+        $("alloc-bar-a").style.width = freezeOn ? "100%" : "0%";
+        $("alloc-bar-b").style.width = freezeOn ? "0%" : "100%";
+        $("c3-k1").textContent = "Protected";
+        $("c3-v1").innerHTML = `${grandTotal.toFixed(1)}<small>SOL</small>`;
+        $("c3-k2").textContent = "Risk";
+        $("c3-v2").innerHTML = freezeOn ? '0.00<small>SOL</small>' : `${grandTotal.toFixed(1)}<small>SOL</small>`;
+        $("c4-label").textContent = "Vault Lock";
+        $("c4-unit").textContent = "POLICY";
+        $("c4-val").textContent = freezeOn ? "FROZEN" : "OPEN";
+      } else if (activeMode === 2) {
+        const cap0 = activeSessions[0]?.maxPerTxSol ?? v.globalMaxPerTxSol;
+        $("c2-label").textContent = "Per Trade";
+        $("c2-back-label").textContent = "Per Trade";
+        $("c2-unit").textContent = "SOL / SWAP";
+        $("c2-val").textContent = String(Number(cap0));
+        $("c3-title").textContent = "Bot Budget";
+        $("alloc-l").innerHTML = `Vault <strong>${mainVaultSol.toFixed(1)}</strong>`;
+        $("alloc-r").innerHTML = `Bots <strong>${subTotal.toFixed(1)}</strong>`;
+        $("alloc-bar-a").style.width = `${vaultPct}%`;
+        $("alloc-bar-b").style.width = `${subPct}%`;
+        $("c3-k1").textContent = "Bot Alloc";
+        $("c3-v1").innerHTML = `${subTotal.toFixed(1)}<small>SOL</small>`;
+        $("c3-k2").textContent = "Main Vault";
+        $("c3-v2").innerHTML = `${mainVaultSol.toFixed(1)}<small>SOL</small>`;
+        $("c4-label").textContent = "Sessions";
+        $("c4-unit").textContent = "ACTIVE BOTS";
+        $("c4-val").textContent = String(activeSessions.length);
+      } else {
+        const usedPct = v.dailyLimitSol > 0 ? Math.min(100, Math.round((spentToday / v.dailyLimitSol) * 100)) : 0;
+        $("c2-label").textContent = "Daily Limit";
+        $("c2-back-label").textContent = "Daily Limit";
+        $("c2-unit").textContent = "SOL / DAY";
+        $("c2-val").textContent = String(Number(v.dailyLimitSol).toFixed(1).replace(/\.0$/, ""));
+        $("c3-title").textContent = "Today Spend";
+        $("alloc-l").innerHTML = `Left <strong>${leftToday.toFixed(1)}</strong>`;
+        $("alloc-r").innerHTML = `Spent <strong>${spentToday.toFixed(1)}</strong>`;
+        $("alloc-bar-a").style.width = `${100 - usedPct}%`;
+        $("alloc-bar-b").style.width = `${usedPct}%`;
+        $("c3-k1").textContent = "Spent";
+        $("c3-v1").innerHTML = `${spentToday.toFixed(2)}<small>SOL</small>`;
+        $("c3-k2").textContent = "Left";
+        $("c3-v2").innerHTML = `${leftToday.toFixed(2)}<small>SOL</small>`;
+        if ($("c4-back-label")) $("c4-back-label").textContent = "Per-Tx Cap";
+        $("c4-label").textContent = "SOL Price";
+        $("c4-unit").textContent = "LIVE USD";
+        $("c4-val").textContent = solUsdPrice ? `$${solUsdPrice.toFixed(0)}` : "—";
+      }
+
+      $("resp-edit-val").value = String(v.dailyLimitSol);
+      if ($("pertx-edit-val") && document.activeElement !== $("pertx-edit-val")) {
+        $("pertx-edit-val").value = String(v.globalMaxPerTxSol);
+      }
+
+      // Timeline + Bottom Pair
+      if (activeMode === 4) {
+        const stC = chainStatus || { epochId: 1, globalSetSize: 0 };
+        $("tl-mid").textContent = `GOLDILOCKS FRI-STARK · EPOCH #${stC.epochId} · ${stC.globalSetSize} NOTES`;
+        $("c7-k").textContent = "Quantum Math";
+        $("c7-v").textContent = "Goldilocks";
+        $("c8-val").textContent = "0";
+        $("c8-unit").textContent = "% LINKED";
+        $("peek-text").textContent = `EPOCH #${stC.epochId} · MIX >= 2 DUMMIES`;
+        if ($("btn-sweep-all")) $("btn-sweep-all").textContent = "Settle STARK ↗";
+      } else {
+        $("tl-mid").textContent = mainnetSlot
+          ? `MAINNET #${mainnetSlot.toLocaleString()} · VAULT ${grandTotal.toFixed(1)} SOL`
+          : `VAULT: ${grandTotal.toFixed(1)} SOL · SOLSCAN: ${hideBalOn ? "0.00" : grandTotal.toFixed(1)} SOL`;
+        $("c7-k").textContent = "Wallet Lock";
+        $("c7-v").textContent = freezeOn ? "FROZEN" : "Active";
+        $("c8-val").textContent = freezeOn ? "0" : String(vaultPct);
+        $("c8-unit").textContent = freezeOn ? "SOL DRAINED" : "% IN VAULT";
+
+        // Sweep Bar
+        $("peek-text").textContent = subTotal > 0
+          ? `SWEEP ${subTotal.toFixed(2)} SOL → VAULT`
+          : "ALL FUNDS IN MAIN VAULT";
+        if ($("btn-sweep-all")) $("btn-sweep-all").textContent = "Sweep All ↗";
+      }
+
+      // Swap & Send Status + Live Quote
+      $("tx-bal-chip").textContent = activeMode === 4 && chainStatus
+        ? `${Number(chainStatus.totalShieldedSol || 0).toFixed(2)} SOL`
+        : `${grandTotal.toFixed(2)} SOL`;
+      const swapAmt = Number($("swap-amt-in").value) || 0;
+      $("swap-quote-out").value = solUsdPrice ? (swapAmt * solUsdPrice).toFixed(2) : "—";
+      if (freezeOn && txTabMode !== "SHIELD") $("tx-card-status").textContent = "Blocked · Frozen";
+      else if ($("tx-card-status").textContent.includes("Frozen")) $("tx-card-status").textContent = "Ready · Private";
+
+      // Sub-Wallet Visa Card
+      if (!activeSessions.length) {
+        $("visa-counter").textContent = "0 / 0";
+        $("c1-label").textContent = "NO SUB-WALLET";
+        $("c1-val").textContent = "0.0 SOL";
+        $("visa-status-foot").textContent = "Click + New";
+        $("visa-addr-short").textContent = "Empty";
+      } else {
+        visaIdx = ((visaIdx % activeSessions.length) + activeSessions.length) % activeSessions.length;
+        const s = activeSessions[visaIdx];
+        const keyStr = s.sessionPubkey || s.sessionPda;
+        $("visa-counter").textContent = `${visaIdx + 1} / ${activeSessions.length}`;
+        $("c1-label").textContent = s.appLabel;
+        $("c1-val").textContent = `${Number(s.allocatedSol ?? 0).toFixed(2)} SOL`;
+        $("visa-status-foot").textContent = s.isPaused ? "Paused" : "Sub Wallet";
+        $("visa-addr-short").textContent = `${keyStr.slice(0, 5)}…${keyStr.slice(-4)}`;
+        $("visa-back-title").textContent = `EDIT · ${s.appLabel}`;
+        $("visa-edit-cap").value = String(s.dailyLimitSol);
+        $("btn-visa-pause").textContent = s.isPaused ? "Resume" : "Pause";
+      }
+
+      document.querySelectorAll("[data-mode-idx]").forEach((el) => {
+        el.classList.toggle("is-active", Number(el.dataset.modeIdx) === activeMode);
+      });
+      document.querySelectorAll("[data-mode-tab]").forEach((el) => {
+        el.classList.toggle("is-active", Number(el.dataset.modeTab) === activeMode);
+      });
+    }
+
+    function escTerm(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeTermHref(raw) {
+      const u = String(raw ?? "").trim();
+      if (/^https:\/\//i.test(u) || /^\/[^/]/.test(u)) return escTerm(u);
+      return "/explore";
+    }
+
+    function renderTermFeed() {
+      const screen = $("term-feed-screen");
+      if (!screen) return;
+      const list = termLines.slice(0, 24);
+      if (!list.length) {
+        screen.innerHTML = `<div class="term-line"><span class="term-src">[LIVE]</span><span class="term-msg">No activity yet — run a swap, send, freeze, or sweep</span></div>`;
+        return;
+      }
+      screen.innerHTML = list
+        .map(
+          (r) => `<a class="term-line" href="${safeTermHref(r.href)}"><span class="term-src">[${escTerm(r.src)}]</span><span class="term-msg">${escTerm(r.msg)}</span><span class="term-val">${escTerm(r.val)}</span></a>`
+        )
+        .join("");
+    }
+
+    function mergeTermLines(incoming) {
+      const seen = new Set();
+      const combined = [];
+      for (const item of [...incoming, ...termLines]) {
+        const key = `${item.src}:${item.id}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          combined.push(item);
+        }
+      }
+      combined.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      termLines = combined.slice(0, 40);
+      renderTermFeed();
+    }
+
+    async function loadChainState() {
+      try {
+        const res = await fetch("/api/chain/status");
+        if (res.ok) {
+          chainStatus = await res.json();
+          renderAllFromRealState();
+        }
+      } catch {}
+    }
+
+    async function _anchorCardNoteUnlocked(amountSol = 0.5) {
+      const pq = window.SolTumPqStark;
+      if (!pq) throw new Error("STARK prover not loaded");
+      const spendSecret = randomFelt4();
+      const notePk = pq.deriveNotePk(spendSecret);
+      const bRaw = randomFelt4();
+      const blinding = [bRaw[0], bRaw[1], bRaw[2]];
+      const amountLamports = BigInt(Math.round(amountSol * 1_000_000_000));
+      const commHex = pq.bytesToHex(pq.feltsToBytes32(pq.deriveUtxoCommitment(notePk, amountLamports, blinding)));
+      const notePkHex = pq.bytesToHex(pq.feltsToBytes32(notePk));
+      const res = await fetch("/api/chain/deposit-shielded", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          notePkHex,
+          blinding: blinding.map((x) => x.toString()),
+          commitmentHex: commHex,
+          amountSol,
+          cleanOrigin: true,
+        }),
+      });
+      const dep = await res.json();
+      if (!res.ok) throw new Error(dep.error || "Shield deposit failed");
+      const note = {
+        spendSecret,
+        blinding,
+        amountSol,
+        amountLamports,
+        leafIndex: dep.leafIndex,
+        stateRoot: dep.stateRoot,
+        siblings: dep.poseidonSiblings.map((f) => f.map((s) => BigInt(s))),
+        poolPda: dep.shieldedPoolPda,
+      };
+      lastShieldedNote = note;
+      await Promise.all([loadChainState(), loadMainnetAndFeed()]);
+      return note;
+    }
+
+    function anchorCardNote(amountSol = 0.5) {
+      return withChainLock(() => _anchorCardNoteUnlocked(amountSol));
+    }
+
+    function settleCardEpoch() {
+      return withChainLock(async () => {
+        const pq = window.SolTumPqStark;
+        if (!pq) throw new Error("STARK prover not loaded");
+        const n = lastShieldedNote || (await _anchorCardNoteUnlocked(0.5));
+        const outputs = [
+          { notePk: pq.deriveNotePk(randomFelt4()), amountLamports: n.amountLamports, blinding: [1n, 2n, 3n], isDummy: 0 },
+          { notePk: pq.deriveNotePk(randomFelt4()), amountLamports: 0n, blinding: [4n, 5n, 6n], isDummy: 0 },
+          { notePk: pq.deriveNotePk(randomFelt4()), amountLamports: 0n, blinding: [7n, 8n, 9n], isDummy: 1 },
+          { notePk: pq.deriveNotePk(randomFelt4()), amountLamports: 0n, blinding: [10n, 11n, 12n], isDummy: 1 },
+        ].map((o) => ({
+          ...o,
+          commHex: pq.bytesToHex(pq.feltsToBytes32(pq.deriveUtxoCommitment(o.notePk, o.amountLamports, o.blinding))),
+        }));
+        outputs.sort((a, b) => (a.commHex < b.commHex ? -1 : 1));
+        const nullHex = pq.bytesToHex(pq.feltsToBytes32(pq.deriveNullifier(n.spendSecret, BigInt(n.leafIndex))));
+        const zeroSibs = pq.poseidon2ZeroHashes().slice(0, 20).map((b) => pq.bytes32ToFelts(b));
+        const batchPub = {
+          inputStateRoot: pq.hexToBytes32(n.stateRoot),
+          activeFlags: [1, 0],
+          nullifiers: [pq.hexToBytes32(nullHex), new Uint8Array(32)],
+          outputCommitments: outputs.map((o) => pq.hexToBytes32(o.commHex)),
+          dummyMask: outputs.map((o) => o.isDummy),
+        };
+        const batchWit = {
+          inputs: [
+            { spendSecret: n.spendSecret, amountLamports: n.amountLamports, blinding: n.blinding, leafIndex: BigInt(n.leafIndex), siblings: n.siblings },
+            { spendSecret: [0n, 0n, 0n, 0n], amountLamports: 0n, blinding: [0n, 0n, 0n], leafIndex: 0n, siblings: zeroSibs },
+          ],
+          outputs: outputs.map((o) => ({ notePk: o.notePk, amountLamports: o.amountLamports, blinding: o.blinding })),
+        };
+        const blindSeed = new Uint8Array(32);
+        crypto.getRandomValues(blindSeed);
+        const proofBytes = pq.proveBatchStark(batchPub, batchWit, blindSeed);
+        const res = await fetch("/api/chain/settle-epoch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            inputStateRoot: n.stateRoot,
+            activeFlags: [1, 0],
+            nullifiers: [nullHex, "00".repeat(32)],
+            outputCommitments: outputs.map((o) => o.commHex),
+            dummyMask: batchPub.dummyMask,
+            starkProofBase64: toB64(proofBytes),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Epoch settle rejected");
+        lastShieldedNote = null;
+        await Promise.all([loadChainState(), loadMainnetAndFeed()]);
+        return data;
+      });
+    }
+
+    function runCardZkExit(customDest, amountSol = 0.5) {
+      return withChainLock(async () => {
+        const pq = window.SolTumPqStark;
+        if (!pq) throw new Error("STARK prover not loaded");
+        const n = lastShieldedNote || (await _anchorCardNoteUnlocked(amountSol));
+        const shared = new Uint8Array(32);
+        crypto.getRandomValues(shared);
+        const stealthDest = customDest || toBase58(pq.deriveStealthSeed(shared, 0));
+        const nullHex = pq.bytesToHex(pq.feltsToBytes32(pq.deriveNullifier(n.spendSecret, BigInt(n.leafIndex))));
+        const recBind = pq.computeRecipientBinding(
+          decodeBase58(n.poolPda || chainStatus?.shieldedPoolPda || "11111111111111111111111111111111"),
+          decodeBase58(stealthDest),
+          n.amountLamports,
+          0n
+        );
+        const blindSeed = new Uint8Array(32);
+        crypto.getRandomValues(blindSeed);
+        const proofBytes = pq.proveWithdrawStark(
+          { stateRoot: pq.hexToBytes32(n.stateRoot), nullifier: pq.hexToBytes32(nullHex), recipientBinding: recBind, amountLamports: n.amountLamports },
+          { spendSecret: n.spendSecret, blinding: n.blinding, leafIndex: BigInt(n.leafIndex), siblings: n.siblings },
+          blindSeed
+        );
+        const res = await fetch("/api/chain/withdraw-shielded", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            stateRoot: n.stateRoot,
+            nullifier: nullHex,
+            recipient: stealthDest,
+            amountSol: n.amountSol,
+            starkProofBase64: toB64(proofBytes),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "ZK Exit rejected");
+        lastShieldedNote = null;
+        await Promise.all([loadChainState(), loadMainnetAndFeed()]);
+        return { ...data, stealthDest };
+      });
+    }
+
+    async function loadMainnetAndFeed() {
+      loadChainState();
+      try {
+        const res = await fetch("/api/explorer/feed?limit=15");
+        if (res.ok) {
+          const data = await res.json();
+          mergeTermLines(
+            (data.events || []).map((ev) => ({
+              id: ev.id || ev.timestamp,
+              src: "SOLTUM",
+              msg: ev.summary || ev.type,
+              val: ev.amountDisplay || ev.securityBadge || "",
+              href: ev.vaultPda && ev.vaultPda !== "SHIELDED" ? `/scan/${encodeURIComponent(ev.vaultPda)}` : "/explore",
+              ts: new Date(ev.timestamp || Date.now()).getTime(),
+            }))
+          );
+        }
+      } catch {}
+
+      try {
+        const mRes = await fetch("/api/explorer/mainnet");
+        if (mRes.ok) {
+          const m = await mRes.json();
+          if (typeof m.slot === "number") mainnetSlot = m.slot;
+          if (typeof m.solUsdPrice === "number") solUsdPrice = m.solUsdPrice;
+          if (Array.isArray(m.transactions) && m.transactions.length) {
+            mergeTermLines(
+              m.transactions.map((t) => ({
+                id: t.signature,
+                src: "SOLSCAN",
+                msg: `tx ${t.signature.slice(0, 8)}…${t.signature.slice(-4)}`,
+                val: t.slot ? `#${t.slot}` : "FINAL",
+                href: `/scan/${encodeURIComponent(m.address)}`,
+                ts: t.blockTime ? t.blockTime * 1000 : Date.now(),
+              }))
+            );
+          }
+        }
+      } catch {}
+
+      if (!solUsdPrice) {
+        try {
+          const cb = await fetch("https://api.coinbase.com/v2/prices/SOL-USD/spot");
+          if (cb.ok) {
+            const cj = await cb.json();
+            const v = Number(cj?.data?.amount);
+            if (Number.isFinite(v) && v > 0) solUsdPrice = v;
+          }
+        } catch {}
+      }
+
+      if (!mainnetSlot) {
+        for (const rpcUrl of ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"]) {
+          try {
+            const rpcCall = (method, params) =>
+              fetch(rpcUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+              }).then((r) => r.json());
+            const [sRes, txRes] = await Promise.all([
+              rpcCall("getSlot", []),
+              rpcCall("getSignaturesForAddress", ["So11111111111111111111111111111111111111112", { limit: 8 }]),
+            ]);
+            if (typeof sRes?.result === "number") mainnetSlot = sRes.result;
+            if (Array.isArray(txRes?.result) && txRes.result.length) {
+              mergeTermLines(
+                txRes.result.map((t) => ({
+                  id: t.signature,
+                  src: "SOLSCAN",
+                  msg: `tx ${String(t.signature).slice(0, 8)}…${String(t.signature).slice(-4)}`,
+                  val: t.slot ? `#${t.slot}` : "FINAL",
+                  href: "/scan/So11111111111111111111111111111111111111112",
+                  ts: t.blockTime ? t.blockTime * 1000 : Date.now(),
+                }))
+              );
+            }
+            if (mainnetSlot) break;
+          } catch {}
+        }
+      }
+
+      renderAllFromRealState();
+    }
+
+    async function reloadVault() {
+      if (!signer) return false;
+      const rAuth = await signer.signAuth("VAULT_READ");
+      const res = await fetch(`/api/vault/${encodeURIComponent(signer.owner)}`, {
+        headers: {
+          "x-soltum-owner": signer.owner,
+          "x-soltum-ts": String(rAuth.timestampMs),
+          "x-soltum-sig": rAuth.signatureBase58,
+        },
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data.vault) return false;
+      currentVault = data.vault;
+      sessions = data.sessions || [];
+      renderAllFromRealState();
+      return true;
+    }
+
+    async function ensureOwnerVault() {
+      if (await reloadVault()) return;
+      const cAuth = await signer.signAuth("VAULT_CREATE");
+      const vRes = await fetch("/api/vault/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner: signer.owner,
+          auth: cAuth,
+          globalMaxPerTxSol: 2,
+          hourlyLimitSol: 3,
+          dailyLimitSol: 10,
+          balanceHiddenOnSolscan: true,
+        }),
+      });
+      if (vRes.ok) {
+        const vd = await vRes.json();
+        currentVault = vd.vault;
+        for (const [label, maxTx, day] of [["MAESTRO BOT", 0.25, 0.5], ["GMGN BOT", 0.5, 0.5]]) {
+          const sAuth = await signer.signAuth("SESSION_CREATE");
+          const pub = await generateRandomPubkeyB58();
+          await fetch("/api/sessions/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              owner: signer.owner,
+              auth: sAuth,
+              sessionPubkey: pub,
+              appLabel: label,
+              swapOnly: true,
+              maxPerTxSol: maxTx,
+              hourlyLimitSol: day,
+              dailyLimitSol: day,
+            }),
+          });
+        }
+        await reloadVault();
+      }
+    }
+
+    function connectWebSocket() {
+      try {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        const ws = new WebSocket(`${proto}//${location.host}/ws/live`);
+        ws.addEventListener("open", () => {
+          const d = $("term-ws-dot");
+          if (d) d.style.background = "#2337FF";
+        });
+        ws.addEventListener("message", (m) => {
+          try {
+            const p = JSON.parse(m.data);
+            const evs = p.type === "SNAPSHOT" ? p.events || [] : p.type === "EVENT" && p.event ? [p.event] : [];
+            if (evs.length) {
+              mergeTermLines(
+                evs.map((ev) => ({
+                  id: ev.id || ev.timestamp,
+                  src: "SOLTUM",
+                  msg: ev.summary || ev.type,
+                  val: ev.amountDisplay || ev.securityBadge || "",
+                  href: ev.vaultPda && ev.vaultPda !== "SHIELDED" ? `/scan/${encodeURIComponent(ev.vaultPda)}` : "/explore",
+                  ts: new Date(ev.timestamp || Date.now()).getTime(),
+                }))
+              );
+            }
+          } catch {}
+        });
+      } catch {}
+    }
+
+    // Mode tabs & icons
+    document.querySelectorAll("[data-mode-idx]").forEach((el) => {
+      el.addEventListener("click", () => { activeMode = Number(el.dataset.modeIdx); renderAllFromRealState(); });
+    });
+    document.querySelectorAll("[data-mode-tab]").forEach((el) => {
+      el.addEventListener("click", () => { activeMode = Number(el.dataset.modeTab); renderAllFromRealState(); });
+    });
+
+    // Daily Limit Flip + Real API PATCH /api/vault/limits
+    const respSlot = $("card-resp-slot");
+    const respFlip = $("resp-flip-el");
+    const respInput = $("resp-edit-val");
+    respSlot?.addEventListener("click", (e) => {
+      if (e.target.closest("input, button")) return;
+      const flipped = respFlip.classList.toggle("is-flipped");
+      if (flipped) setTimeout(() => respInput?.focus(), 180);
+    });
+    respInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("btn-resp-save")?.click(); }
+    });
+    $("btn-resp-save")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!currentVault || !signer) return;
+      const dailyLimitSol = Number(respInput.value);
+      if (Number.isNaN(dailyLimitSol) || dailyLimitSol <= 0) return;
+      const prev = currentVault.dailyLimitSol;
+      currentVault.dailyLimitSol = dailyLimitSol;
+      respFlip.classList.remove("is-flipped");
+      renderAllFromRealState();
+
+      const auth = await signer.signAuth("VAULT_LIMITS");
+      const res = await fetch("/api/vault/limits", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner: signer.owner,
+          auth,
+          globalMaxPerTxSol: Math.min(currentVault.globalMaxPerTxSol, dailyLimitSol),
+          hourlyLimitSol: Math.max(currentVault.globalMaxPerTxSol, Number((dailyLimitSol / 2).toFixed(2))),
+          dailyLimitSol,
+        }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.vault) currentVault = d.vault;
+      } else {
+        currentVault.dailyLimitSol = prev;
+      }
+      renderAllFromRealState();
+    });
+
+    // Per-Tx Cap Flip + Real API PATCH /api/vault/limits
+    const pertxSlot = $("card-pertx-slot");
+    const pertxFlip = $("pertx-flip-el");
+    const pertxInput = $("pertx-edit-val");
+    pertxSlot?.addEventListener("click", (e) => {
+      if (e.target.closest("input, button")) return;
+      const flipped = pertxFlip.classList.toggle("is-flipped");
+      if (flipped) setTimeout(() => pertxInput?.focus(), 180);
+    });
+    pertxInput?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("btn-pertx-save")?.click(); }
+    });
+    $("btn-pertx-save")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (!currentVault || !signer) return;
+      const globalMaxPerTxSol = Number(pertxInput.value);
+      if (Number.isNaN(globalMaxPerTxSol) || globalMaxPerTxSol <= 0) return;
+      const prevTx = currentVault.globalMaxPerTxSol;
+      const nextDaily = Math.max(currentVault.dailyLimitSol, globalMaxPerTxSol);
+      currentVault.globalMaxPerTxSol = globalMaxPerTxSol;
+      currentVault.dailyLimitSol = nextDaily;
+      pertxFlip.classList.remove("is-flipped");
+      renderAllFromRealState();
+
+      const auth = await signer.signAuth("VAULT_LIMITS");
+      const res = await fetch("/api/vault/limits", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner: signer.owner,
+          auth,
+          globalMaxPerTxSol,
+          hourlyLimitSol: Math.max(globalMaxPerTxSol, currentVault.hourlyLimitSol || 3),
+          dailyLimitSol: nextDaily,
+        }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.vault) currentVault = d.vault;
+      } else {
+        currentVault.globalMaxPerTxSol = prevTx;
+      }
+      renderAllFromRealState();
+    });
+
+    // Sub-Wallet Visa Card Deck + Real Session APIs
+    $("btn-visa-flip-front").addEventListener("click", () => $("visa-flip-el").classList.add("is-flipped"));
+    $("btn-visa-flip-back").addEventListener("click", () => $("visa-flip-el").classList.remove("is-flipped"));
+    const cycleVisaNext = () => {
+      $("visa-flip-el").classList.remove("is-flipped");
+      const active = sessions.filter((s) => s.isActive);
+      if (active.length) visaIdx = (visaIdx + 1) % active.length;
+      renderAllFromRealState();
+    };
+    $("btn-visa-next").addEventListener("click", cycleVisaNext);
+    $("btn-visa-next-back").addEventListener("click", cycleVisaNext);
+
+    $("btn-visa-new").addEventListener("click", async () => {
+      if (!signer) return;
+      const activeCount = sessions.filter((s) => s.isActive).length + 1;
+      const pub = await generateRandomPubkeyB58();
+      const auth = await signer.signAuth("SESSION_CREATE");
+      const res = await fetch("/api/sessions/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner: signer.owner,
+          auth,
+          sessionPubkey: pub,
+          appLabel: `SUB-WALLET #${activeCount}`,
+          swapOnly: true,
+          maxPerTxSol: 0.25,
+          hourlyLimitSol: 0.5,
+          dailyLimitSol: 0.5,
+        }),
+      });
+      if (res.ok) {
+        await reloadVault();
+        const active = sessions.filter((s) => s.isActive);
+        visaIdx = Math.max(0, active.length - 1);
+        renderAllFromRealState();
+      }
+    });
+
+    $("btn-visa-save").addEventListener("click", async () => {
+      const active = sessions.filter((s) => s.isActive);
+      const s = active[visaIdx];
+      if (!s || !signer) return;
+      const nextDaily = Number($("visa-edit-cap").value);
+      if (!(nextDaily > 0)) return;
+      const auth = await signer.signAuth(`SESSION_UPDATE:${s.sessionPda}`);
+      const res = await fetch(`/api/sessions/${encodeURIComponent(s.sessionPda)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner: signer.owner, auth, maxPerTxSol: nextDaily, dailyLimitSol: nextDaily }),
+      });
+      $("visa-flip-el").classList.remove("is-flipped");
+      if (res.ok) await reloadVault();
+    });
+
+    $("btn-visa-pause").addEventListener("click", async () => {
+      const active = sessions.filter((s) => s.isActive);
+      const s = active[visaIdx];
+      if (!s || !signer) return;
+      const auth = await signer.signAuth(`SESSION_UPDATE:${s.sessionPda}`);
+      const res = await fetch(`/api/sessions/${encodeURIComponent(s.sessionPda)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner: signer.owner, auth, isPaused: !s.isPaused }),
+      });
+      if (res.ok) await reloadVault();
+    });
+
+    $("btn-visa-copy").addEventListener("click", (e) => {
+      e.preventDefault();
+    });
+
+    // Real Sweep All (POST /api/sessions/sweep-all)
+    async function runSweepAll() {
+      if (!signer || !currentVault) return;
+      $("peek-text").textContent = "SWEEPING…";
+      const auth = await signer.signAuth("SESSIONS_SWEEP_ALL");
+      const res = await fetch("/api/sessions/sweep-all", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner: signer.owner, auth }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        if (data.vault) currentVault = data.vault;
+        if (data.sessions) sessions = data.sessions;
+        renderAllFromRealState();
+        $("peek-text").textContent = data.sweptSol > 0
+          ? `SWEPT +${Number(data.sweptSol).toFixed(2)} SOL → VAULT`
+          : "ALL FUNDS IN MAIN VAULT";
+      } else {
+        $("peek-text").textContent = data.error || "SWEEP FAILED";
+      }
+    }
+    $("btn-sweep-all")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (activeMode === 4) {
+        $("peek-text").textContent = "PROVING BATCH STARK…";
+        try {
+          const r = await settleCardEpoch();
+          $("peek-text").textContent = `SETTLED EPOCH #${r.batch.epochId}`;
+        } catch (err) {
+          $("peek-text").textContent = err.message;
+        }
+        return;
+      }
+      runSweepAll();
+    });
+    $("card-sweep-bar")?.addEventListener("click", async () => {
+      if (activeMode === 4) {
+        $("peek-text").textContent = "PROVING BATCH STARK…";
+        try {
+          const r = await settleCardEpoch();
+          $("peek-text").textContent = `SETTLED EPOCH #${r.batch.epochId}`;
+        } catch (err) {
+          $("peek-text").textContent = err.message;
+        }
+        return;
+      }
+      runSweepAll();
+    });
+
+    $("btn-card-anchor-note")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      respFlip.classList.remove("is-flipped");
+      $("peek-text").textContent = "ANCHORING SHIELDED NOTE…";
+      try {
+        await anchorCardNote(0.5);
+      } catch (err) {
+        $("peek-text").textContent = err.message;
+      }
+    });
+
+    $("btn-card-settle-epoch")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      respFlip.classList.remove("is-flipped");
+      $("peek-text").textContent = "PROVING BATCH STARK…";
+      try {
+        const r = await settleCardEpoch();
+        $("peek-text").textContent = `SETTLED EPOCH #${r.batch.epochId}`;
+      } catch (err) {
+        $("peek-text").textContent = err.message;
+      }
+    });
+
+    $("btn-card-zk-exit")?.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      pertxFlip.classList.remove("is-flipped");
+      if ($("card-zk-status-tag")) $("card-zk-status-tag").textContent = "PROVING…";
+      $("peek-text").textContent = "PROVING ZERO-LEAK ZK EXIT…";
+      try {
+        const r = await runCardZkExit(null, 0.5);
+        $("peek-text").textContent = `ZK EXIT OK → ${r.stealthDest.slice(0, 6)}…`;
+        if ($("card-zk-status-tag")) $("card-zk-status-tag").textContent = "0-LEAK ZK";
+      } catch (err) {
+        $("peek-text").textContent = err.message;
+      }
+    });
+
+    // Real Swap, Transfer & Zero-Leak Shield (POST /api/vault/transfer & /api/chain/*)
+    const syncTxMode = (next) => {
+      txTabMode = next;
+      $("tab-swap-btn").classList.toggle("is-active", next === "SWAP");
+      $("tab-send-btn").classList.toggle("is-active", next === "SEND");
+      $("tab-shield-btn").classList.toggle("is-active", next === "SHIELD");
+      $("tx-pane-swap").style.display = next === "SWAP" ? "flex" : "none";
+      $("tx-pane-send").style.display = next === "SEND" ? "flex" : "none";
+      $("tx-pane-shield").style.display = next === "SHIELD" ? "flex" : "none";
+      $("btn-tx-exec").textContent = next === "SWAP" ? "Swap ↗" : next === "SEND" ? "Send ↗" : (shieldSubMode === "IN" ? "Shield ↗" : "ZK Exit ↗");
+      if (next === "SHIELD") $("tx-card-status").textContent = shieldSubMode === "IN" ? "Poseidon2 Commitment" : "Zero-Leak FRI-STARK";
+      else $("tx-card-status").textContent = "Ready · Private";
+    };
+    $("tab-swap-btn")?.addEventListener("click", () => syncTxMode("SWAP"));
+    $("tab-send-btn")?.addEventListener("click", () => syncTxMode("SEND"));
+    $("tab-shield-btn")?.addEventListener("click", () => syncTxMode("SHIELD"));
+    $("btn-shield-action-mode")?.addEventListener("click", () => {
+      shieldSubMode = shieldSubMode === "IN" ? "EXIT" : "IN";
+      $("btn-shield-action-mode").textContent = shieldSubMode === "IN" ? "Shield In" : "ZK Exit";
+      syncTxMode("SHIELD");
+    });
+    $("swap-amt-in")?.addEventListener("input", () => renderAllFromRealState());
+
+    $("btn-tx-exec")?.addEventListener("click", async () => {
+      const txBtn = $("btn-tx-exec");
+      if (txBtn?.disabled) return;
+      if (txTabMode === "SHIELD") {
+        const amt = Number($("shield-amt-in").value) || 0.5;
+        if (amt <= 0) { $("tx-card-status").textContent = "Enter valid SOL amount"; return; }
+        const actionSnapshot = shieldSubMode;
+        if (txBtn) txBtn.disabled = true;
+        try {
+          if (actionSnapshot === "IN") {
+            $("tx-card-status").textContent = "Anchoring UTXO…";
+            const n = await anchorCardNote(amt);
+            $("tx-card-status").textContent = `Anchored Leaf #${n.leafIndex}`;
+          } else {
+            $("tx-card-status").textContent = "Proving FRI-STARK…";
+            await new Promise((r) => setTimeout(r, 20));
+            const custom = ($("shield-stealth-in").value || "").trim() || null;
+            const out = await runCardZkExit(custom, amt);
+            $("tx-card-status").textContent = `ZK Exit → ${out.stealthDest.slice(0, 6)}…`;
+          }
+        } catch (err) {
+          $("tx-card-status").textContent = err.message || "STARK error";
+        } finally {
+          if (txBtn) txBtn.disabled = false;
+        }
+        return;
+      }
+      if (!signer || !currentVault) return;
+      const isSwap = txTabMode === "SWAP";
+      const amountSol = Number(isSwap ? $("swap-amt-in").value : $("send-amt-in").value);
+      const recipient = isSwap
+        ? "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
+        : ($("send-addr-in").value || "").trim();
+      if (!recipient || !amountSol || amountSol <= 0) {
+        $("tx-card-status").textContent = "Enter valid amount & address";
+        return;
+      }
+      $("tx-card-status").textContent = isSwap ? "Swapping…" : "Sending…";
+      const auth = await signer.signAuth("VAULT_TRANSFER");
+      const res = await fetch("/api/vault/transfer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner: signer.owner,
+          auth,
+          recipient,
+          amountSol,
+          mode: isSwap ? "SWAP" : "VAULT",
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.vault) {
+        currentVault = data.vault;
+        renderAllFromRealState();
+        $("tx-card-status").textContent = data.summary;
+      } else {
+        $("tx-card-status").textContent = data.error || "Blocked by Vault Guard";
+      }
+    });
+
+    // Real Quick Switches (PATCH /api/vault/settings + POST /api/vault/freeze)
+    $("sw-hide-bal").addEventListener("click", async () => {
+      if (!currentVault || !signer) return;
+      const next = !currentVault.balanceHiddenOnSolscan;
+      currentVault.balanceHiddenOnSolscan = next;
+      renderAllFromRealState();
+      const auth = await signer.signAuth("VAULT_SETTINGS");
+      const res = await fetch("/api/vault/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner: signer.owner, auth, balanceHiddenOnSolscan: next }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.vault) { currentVault = d.vault; renderAllFromRealState(); }
+      }
+    });
+
+    $("sw-freeze").addEventListener("click", async () => {
+      if (!currentVault || !signer) return;
+      const next = !currentVault.isFrozen;
+      currentVault.isFrozen = next;
+      renderAllFromRealState();
+      const auth = await signer.signAuth(next ? "VAULT_FREEZE" : "VAULT_UNFREEZE");
+      const res = await fetch("/api/vault/freeze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner: signer.owner, auth, freeze: next }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.vault) { currentVault = d.vault; renderAllFromRealState(); }
+      }
+    });
+
+    $("sw-wots").addEventListener("click", async () => {
+      if (!currentVault || !signer) return;
+      const next = !currentVault.requireWotsWithdraw;
+      currentVault.requireWotsWithdraw = next;
+      renderAllFromRealState();
+      const auth = await signer.signAuth("VAULT_SETTINGS");
+      const res = await fetch("/api/vault/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner: signer.owner, auth, requireWotsWithdraw: next }),
+      });
+      if (res.ok) {
+        const d = await res.json();
+        if (d.vault) { currentVault = d.vault; renderAllFromRealState(); }
+      }
+    });
+
+    const vp = document.getElementById("liquid-viewport");
+    window.addEventListener("pointermove", (e) => {
+      if (!vp) return;
+      vp.style.setProperty("--mx", ((e.clientX / window.innerWidth) * 100).toFixed(1) + "%");
+      vp.style.setProperty("--my", ((e.clientY / window.innerHeight) * 100).toFixed(1) + "%");
+    });
+
+    (async function bootCards() {
+      signer = await getOwnerSigner();
+      connectWebSocket();
+      await Promise.all([ensureOwnerVault(), loadMainnetAndFeed()]);
+    })();
+  </script>
+</body>
+</html>

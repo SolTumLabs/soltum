@@ -1,0 +1,15 @@
+{
+  "name": "soltum-monorepo",
+  "private": true,
+  "version": "3.0.0",
+  "description": "SolTum Post-Quantum Shielded Chain Layer on Solana",
+  "scripts": {
+    "build:sbf": "cargo build-sbf --manifest-path programs/soltum-vault/Cargo.toml",
+    "test:rust": "cargo test --manifest-path programs/soltum-vault/Cargo.toml",
+    "test:api": "npm --prefix apps/api test",
+    "test": "npm run test:rust && npm run test:api",
+    "deploy": "bash ./deploy.sh devnet",
+    "deploy:web": "bash ./deploy.sh devnet --web-only --skip-tests",
+    "deploy:mainnet": "bash ./deploy.sh mainnet-beta --sync-program-id"
+  }
+}
