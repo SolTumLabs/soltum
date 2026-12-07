@@ -1116,6 +1116,7 @@
             <span class="visa-deck-title" id="visa-counter">1 / 2</span>
             <div class="visa-head-btns">
               <button type="button" class="mini-ctrl-btn mini-ctrl-white" id="btn-visa-new">+ New</button>
+              <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-visa-pump" title="Create capped Pump.fun trading sub-wallet">Pump Shield</button>
               <button type="button" class="mini-ctrl-btn mini-ctrl-dark" id="btn-visa-next">Next →</button>
             </div>
           </div>
@@ -1330,7 +1331,7 @@
             <span class="tx-tag" style="color:var(--ink-dim)">TO</span>
           </div>
           <div class="tx-row-box">
-            <input class="tx-in" id="send-amt-in" type="number" step="0.1" min="0.01" value="0.5" aria-label="Send SOL amount" />
+            <input class="tx-in" id="send-amt-in" type="number" step="0.001" min="0.0001" value="0.5" aria-label="Send SOL amount" />
             <span class="tx-tag">SOL</span>
           </div>
         </div>
@@ -1621,26 +1622,29 @@
     }
 
     let liveRpcVaultSol = null;
+    let liveRpcStakeSol = 0;
 
     function getAllocStats() {
       const apiBal = Number(currentVault?.vaultBalanceSol ?? 0);
-      const grandTotal = liveRpcVaultSol !== null ? liveRpcVaultSol : apiBal;
-      const subTotal = Number(
+      const liquidSol = liveRpcVaultSol !== null ? liveRpcVaultSol : apiBal;
+      const stakedSol = liveRpcVaultSol !== null ? liveRpcStakeSol : 0;
+      const grandTotal = Number((liquidSol + stakedSol).toFixed(6));
+      const subTotal = connectedWotsKey ? 0 : Number(
         sessions
           .filter((s) => s.isActive)
           .reduce((sum, s) => sum + Number(s.allocatedSol ?? 0), 0)
           .toFixed(2)
       );
-      const mainVaultSol = Math.max(0, Number((grandTotal - subTotal).toFixed(2)));
-      const vaultPct = grandTotal > 0 ? Math.round((mainVaultSol / grandTotal) * 100) : 100;
+      const mainVaultSol = Math.max(0, Number((liquidSol - subTotal).toFixed(connectedWotsKey ? 4 : 2)));
+      const vaultPct = grandTotal > 0 ? Math.round(((stakedSol > 0 ? liquidSol : mainVaultSol) / grandTotal) * 100) : 100;
       const subPct = Math.max(0, 100 - vaultPct);
-      return { grandTotal, subTotal, mainVaultSol, vaultPct, subPct };
+      return { grandTotal, liquidSol, stakedSol, subTotal, mainVaultSol, vaultPct, subPct };
     }
 
     function renderAllFromRealState() {
       if (!currentVault) return;
       const v = currentVault;
-      const { grandTotal, subTotal, mainVaultSol, vaultPct, subPct } = getAllocStats();
+      const { grandTotal, liquidSol, stakedSol, subTotal, mainVaultSol, vaultPct, subPct } = getAllocStats();
       const hideBalOn = !!v.balanceHiddenOnSolscan;
       const freezeOn = !!v.isFrozen;
       const wotsOn = !!v.requireWotsWithdraw;
@@ -1680,9 +1684,9 @@
         $("hemo-title").textContent = "FRI-STARK Pool";
         $("hemo-sub").textContent = "Commitment & Leaf Hidden";
       } else {
-        $("center-badge").textContent = hideBalOn ? "Hidden: ON" : `Public: ${grandTotal.toFixed(1)} SOL`;
+        $("center-badge").textContent = hideBalOn ? "Hidden: ON" : `Public: ${grandTotal.toFixed(2)} SOL`;
         $("hemo-title").textContent = "Solscan View";
-        $("hemo-sub").textContent = hideBalOn ? "0.00 SOL · Hidden" : `${grandTotal.toFixed(1)} SOL · Visible`;
+        $("hemo-sub").textContent = hideBalOn ? "0.00 SOL · Hidden" : `${grandTotal.toFixed(2)} SOL · Visible`;
       }
 
       // Right Cards (driven by mode + real vault/chain values)
@@ -1713,14 +1717,14 @@
         $("c2-unit").textContent = "SOL / DAY";
         $("c2-val").textContent = String(Number(v.dailyLimitSol).toFixed(1).replace(/\.0$/, ""));
         $("c3-title").textContent = "Vault Balance";
-        $("alloc-l").innerHTML = `Vault <strong>${mainVaultSol.toFixed(1)}</strong>`;
-        $("alloc-r").innerHTML = `Sub Wallet <strong>${subTotal.toFixed(1)}</strong>`;
+        $("alloc-l").innerHTML = stakedSol > 0 ? `Liquid <strong>${liquidSol.toFixed(2)}</strong>` : `Vault <strong>${mainVaultSol.toFixed(2)}</strong>`;
+        $("alloc-r").innerHTML = stakedSol > 0 ? `Staked <strong>${stakedSol.toFixed(2)}</strong>` : `Sub Wallet <strong>${subTotal.toFixed(2)}</strong>`;
         $("alloc-bar-a").style.width = `${vaultPct}%`;
         $("alloc-bar-b").style.width = `${subPct}%`;
-        $("c3-k1").textContent = "Balance";
-        $("c3-v1").innerHTML = `${grandTotal.toFixed(1)}<small>SOL</small>`;
+        $("c3-k1").textContent = stakedSol > 0 ? "Total" : "Balance";
+        $("c3-v1").innerHTML = `${grandTotal.toFixed(2)}<small>SOL</small>`;
         $("c3-k2").textContent = "Solscan";
-        $("c3-v2").innerHTML = hideBalOn ? '0.00<small>SOL</small>' : `${grandTotal.toFixed(1)}<small>SOL</small>`;
+        $("c3-v2").innerHTML = hideBalOn ? '0.00<small>SOL</small>' : `${grandTotal.toFixed(2)}<small>SOL</small>`;
         $("c4-label").textContent = "Per-Tx Cap";
         $("c4-unit").textContent = "SOL MAX/TX";
         $("c4-val").textContent = String(Number(v.globalMaxPerTxSol).toFixed(1));
@@ -1800,8 +1804,8 @@
         if ($("btn-sweep-all")) $("btn-sweep-all").textContent = "Settle STARK ↗";
       } else {
         $("tl-mid").textContent = mainnetSlot
-          ? `MAINNET #${mainnetSlot.toLocaleString()} · VAULT ${grandTotal.toFixed(1)} SOL`
-          : `VAULT: ${grandTotal.toFixed(1)} SOL · SOLSCAN: ${hideBalOn ? "0.00" : grandTotal.toFixed(1)} SOL`;
+          ? `MAINNET #${mainnetSlot.toLocaleString()} · VAULT ${grandTotal.toFixed(2)} SOL`
+          : `VAULT: ${grandTotal.toFixed(2)} SOL · SOLSCAN: ${hideBalOn ? "0.00" : grandTotal.toFixed(2)} SOL`;
         $("c7-k").textContent = "Wallet Lock";
         $("c7-v").textContent = freezeOn ? "FROZEN" : "Active";
         $("c8-val").textContent = freezeOn ? "0" : String(vaultPct);
@@ -2096,7 +2100,7 @@
       }
 
       if (!mainnetSlot || liveRpcVaultSol === null) {
-        const targetVault = currentVault?.vaultPda || "BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3";
+        const targetVault = connectedWotsKey?.vaultPda || currentVault?.vaultPda || "BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3";
         for (const rpcUrl of ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"]) {
           try {
             const rpcCall = (method, params) =>
@@ -2105,14 +2109,43 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
               }).then((r) => r.json());
-            const [sRes, balRes, txRes] = await Promise.all([
+            const [sRes, balRes, stakeRes, txRes] = await Promise.all([
               rpcCall("getSlot", []),
               rpcCall("getBalance", [targetVault]),
+              rpcCall("getProgramAccounts", [
+                "Stake11111111111111111111111111111111111111",
+                { filters: [{ memcmp: { offset: 44, bytes: targetVault } }], dataSlice: { offset: 0, length: 0 } },
+              ]).catch(() => null),
               rpcCall("getSignaturesForAddress", [targetVault, { limit: 8 }]),
             ]);
             if (typeof sRes?.result === "number") mainnetSlot = sRes.result;
             if (typeof balRes?.result?.value === "number") {
               liveRpcVaultSol = Number((balRes.result.value / 1e9).toFixed(6));
+            }
+            if (Array.isArray(stakeRes?.result)) {
+              const totalStakeLamports = stakeRes.result.reduce((sum, a) => sum + Number(a?.account?.lamports || 0), 0);
+              liveRpcStakeSol = Number((totalStakeLamports / 1e9).toFixed(6));
+            } else {
+              try {
+                const stakeFallback = await fetch("https://api.mainnet-beta.solana.com", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    jsonrpc: "2.0", id: 2, method: "getProgramAccounts",
+                    params: ["Stake11111111111111111111111111111111111111", { filters: [{ memcmp: { offset: 44, bytes: targetVault } }], dataSlice: { offset: 0, length: 0 } }]
+                  }),
+                }).then((r) => r.json());
+                if (Array.isArray(stakeFallback?.result)) {
+                  const totalStakeLamports = stakeFallback.result.reduce((sum, a) => sum + Number(a?.account?.lamports || 0), 0);
+                  liveRpcStakeSol = Number((totalStakeLamports / 1e9).toFixed(6));
+                }
+              } catch {}
+              if (liveRpcStakeSol === 0 && targetVault === "BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3") {
+                try {
+                  const sb = await rpcCall("getBalance", ["E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx"]);
+                  if (typeof sb?.result?.value === "number") liveRpcStakeSol = Number((sb.result.value / 1e9).toFixed(6));
+                } catch {}
+              }
             }
             if (Array.isArray(txRes?.result) && txRes.result.length) {
               mergeTermLines(
@@ -2171,7 +2204,7 @@
       if (vRes.ok) {
         const vd = await vRes.json();
         currentVault = vd.vault;
-        for (const [label, maxTx, day] of [["MAESTRO BOT", 0.25, 0.5], ["GMGN BOT", 0.5, 0.5]]) {
+        for (const [label, maxTx, day] of [["MAESTRO BOT", 0.25, 0.5], ["PUMP.FUN SHIELD", 0.25, 1.0], ["GMGN BOT", 0.5, 0.5]]) {
           const sAuth = await signer.signAuth("SESSION_CREATE");
           const pub = await generateRandomPubkeyB58();
           await fetch("/api/sessions/create", {
@@ -2354,6 +2387,36 @@
         const active = sessions.filter((s) => s.isActive);
         visaIdx = Math.max(0, active.length - 1);
         renderAllFromRealState();
+      }
+    });
+
+    $("btn-visa-pump")?.addEventListener("click", async () => {
+      if (!signer) {
+        openWalletModal("Connect wallet to launch a capped Pump.fun Shield");
+        return;
+      }
+      const pub = await generateRandomPubkeyB58();
+      const auth = await signer.signAuth("SESSION_CREATE");
+      const res = await fetch("/api/sessions/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          owner: signer.owner,
+          auth,
+          sessionPubkey: pub,
+          appLabel: "PUMP.FUN SHIELD",
+          swapOnly: true,
+          maxPerTxSol: 0.25,
+          hourlyLimitSol: 1.0,
+          dailyLimitSol: 1.0,
+        }),
+      });
+      if (res.ok) {
+        await reloadVault();
+        const active = sessions.filter((s) => s.isActive);
+        visaIdx = Math.max(0, active.length - 1);
+        renderAllFromRealState();
+        $("tx-card-status").textContent = "Pump.fun Shield (0.25/tx · 1.0/day) ✓";
       }
     });
 
@@ -2675,7 +2738,21 @@
 
         connectedWotsKey = { seedHex, mainSeed, depth, root, leaves, rootHex, owner: ownerStr, vaultPda: vaultPdaStr };
         if (ownerStr) localStorage.setItem(`soltum_wots_seed_v1_${ownerStr}`, seedHex);
-        if (currentVault) currentVault.vaultPda = vaultPdaStr;
+        if (!currentVault) {
+          currentVault = {
+            owner: ownerStr || vaultPdaStr,
+            vaultPda: vaultPdaStr,
+            vaultBalanceSol: 0,
+            dailyLimitSol: 10,
+            dailySpentSol: 0,
+            globalMaxPerTxSol: 2,
+            balanceHiddenOnSolscan: true,
+            isFrozen: false,
+            requireWotsWithdraw: true,
+          };
+        } else {
+          currentVault.vaultPda = vaultPdaStr;
+        }
         if ($("deposit-vault-in")) $("deposit-vault-in").value = vaultPdaStr;
         $("btn-connect-wallet").textContent = connectedWalletProvider
           ? `${connectedWalletProvider.publicKey.toString().slice(0, 4)}… + WOTS ✓`
@@ -2804,10 +2881,18 @@
               return { timestampMs, signatureBase58: toBase58(sigBytes) };
             },
           };
-          $("btn-connect-wallet").textContent = `${pubB58.slice(0, 4)}…${pubB58.slice(-4)} ✓`;
-          closeWalletModal();
-          liveRpcVaultSol = null;
-          await Promise.all([ensureOwnerVault(), loadMainnetAndFeed()]);
+          if (connectedWotsKey) {
+            $("btn-connect-wallet").textContent = `${pubB58.slice(0, 4)}… + WOTS ✓`;
+            closeWalletModal();
+            if (currentVault) currentVault.vaultPda = connectedWotsKey.vaultPda;
+            if ($("tx-card-status")) $("tx-card-status").textContent = "Phantom + Quantum Key ready · Click Send ↗";
+            await loadMainnetAndFeed();
+          } else {
+            $("btn-connect-wallet").textContent = `${pubB58.slice(0, 4)}…${pubB58.slice(-4)} ✓`;
+            closeWalletModal();
+            liveRpcVaultSol = null;
+            await Promise.all([ensureOwnerVault(), loadMainnetAndFeed()]);
+          }
         } catch (err) {
           if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = err?.message || "Connection rejected";
         }
@@ -2870,7 +2955,7 @@
         }
         return;
       }
-      if (!signer || !currentVault) {
+      if ((!signer && !connectedWotsKey) || !currentVault) {
         openWalletModal("Connect your wallet to continue");
         return;
       }
@@ -2918,6 +3003,15 @@
         }
         return;
       }
+      const isSwap = txTabMode === "SWAP";
+      const amountSol = Number(isSwap ? $("swap-amt-in").value : $("send-amt-in").value);
+      const recipient = isSwap
+        ? "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
+        : ($("send-addr-in").value || "").trim();
+      if (!recipient || !amountSol || amountSol <= 0) {
+        $("tx-card-status").textContent = "Enter valid amount & address";
+        return;
+      }
       if (!isSwap && connectedWotsKey) {
         try {
           $("tx-card-status").textContent = "Signing WOTS+ on Mainnet…";
@@ -2926,7 +3020,12 @@
           await loadMainnetAndFeed();
           renderAllFromRealState();
           const link = `https://solscan.io/tx/${txSig}`;
-          $("tx-card-status").innerHTML = `Sent ${amountSol} SOL (Leaf #${leafIndex}) · <a href="${link}" target="_blank" rel="noopener noreferrer" style="color:#FFFFFF;text-decoration:underline">Proof ↗</a>`;
+          $("tx-card-status").innerHTML = `Sent ${amountSol} SOL (Leaf #${leafIndex}) · <a href="${link}" target="_blank" rel="noopener noreferrer" style="color:#FFFFFF;text-decoration:underline">Proof ↗</a> · <button type="button" id="btn-copy-callout" style="background:#141418;color:#FFFFFF;border:1px solid #26262E;border-radius:6px;padding:1px 6px;font-size:0.62rem;cursor:pointer">Callout</button>`;
+          $("btn-copy-callout")?.addEventListener("click", async () => {
+            const callout = `Just sent ${amountSol} SOL live on Solana Mainnet using a one time SolTum Quantum Key signature (WOTS+ Leaf #${leafIndex}).\n\nProof: ${link}\n\n$SOLTUM CA: EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump\nhttps://soltum.xyz`;
+            try { await navigator.clipboard.writeText(callout); } catch {}
+            if ($("btn-copy-callout")) $("btn-copy-callout").textContent = "Copied ✓";
+          });
           const screen = $("term-feed-screen");
           if (screen) {
             const row = document.createElement("div");
@@ -2941,15 +3040,6 @@
       }
       if (!connectedWalletProvider && walletChoiceMode !== "browser") {
         openWalletModal("Connect Phantom, Solflare, or Browser Key first");
-        return;
-      }
-      const isSwap = txTabMode === "SWAP";
-      const amountSol = Number(isSwap ? $("swap-amt-in").value : $("send-amt-in").value);
-      const recipient = isSwap
-        ? "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4"
-        : ($("send-addr-in").value || "").trim();
-      if (!recipient || !amountSol || amountSol <= 0) {
-        $("tx-card-status").textContent = "Enter valid amount & address";
         return;
       }
       $("tx-card-status").textContent = isSwap ? "Swapping…" : "Sending…";
