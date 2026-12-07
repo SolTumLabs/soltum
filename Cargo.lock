@@ -1383,6 +1383,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "soltum-devnet"
+version = "0.1.0"
+dependencies = [
+ "anchor-lang",
+]
+
+[[package]]
 name = "soltum-vault"
 version = "0.1.0"
 dependencies = [

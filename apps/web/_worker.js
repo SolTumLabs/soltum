@@ -9,6 +9,7 @@ const SLASH_REDIRECTS = new Set([
   "/dashboard/",
   "/face/",
   "/cards/",
+  "/docs/",
 ]);
 
 const SPA_PREFIXES = ["/pricing", "/product", "/integrations", "/about", "/careers", "/blog"];
@@ -62,6 +63,7 @@ export default {
     }
 
     if (p === "/cards") return serveAssetHtml(env, url, "/cards.html");
+    if (p === "/docs") return serveAssetHtml(env, url, "/docs/index.html");
     if (p === "/explore") return serveAssetHtml(env, url, "/explore.html");
     if (p === "/dashboard") return serveAssetHtml(env, url, "/dashboard.html");
     if (p === "/face") return serveAssetHtml(env, url, "/face.html");

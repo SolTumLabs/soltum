@@ -1070,6 +1070,7 @@
 
       <!-- TOP RIGHT LINKS -->
       <div class="top-right">
+        <button type="button" class="mono-btn mono-white" id="btn-connect-wallet">Connect Wallet</button>
         <a href="/explore" class="mono-btn mono-white">Explorer</a>
         <a href="/dashboard" class="mono-btn mono-dark">Dashboard ↗</a>
       </div>
@@ -1304,6 +1305,7 @@
           <div class="tx-tabs" role="tablist">
             <button type="button" class="tx-tab is-active" id="tab-swap-btn">Swap</button>
             <button type="button" class="tx-tab" id="tab-send-btn">Transfer</button>
+            <button type="button" class="tx-tab" id="tab-deposit-btn">Deposit</button>
             <button type="button" class="tx-tab" id="tab-shield-btn">Shield</button>
           </div>
           <span class="tx-tag" id="tx-bal-chip">0.0 SOL</span>
@@ -1329,6 +1331,18 @@
           </div>
           <div class="tx-row-box">
             <input class="tx-in" id="send-amt-in" type="number" step="0.1" min="0.01" value="0.5" aria-label="Send SOL amount" />
+            <span class="tx-tag">SOL</span>
+          </div>
+        </div>
+
+        <!-- DEPOSIT VIEW -->
+        <div class="tx-body" id="tx-pane-deposit" style="display:none">
+          <div class="tx-row-box">
+            <input class="tx-in" id="deposit-vault-in" type="text" readonly value="Connecting Vault PDA…" aria-label="Vault PDA address" />
+            <button type="button" class="mini-ctrl-btn mini-ctrl-white" id="btn-backup-wots" style="height:22px;padding:0 9px" title="Required: save your personal WOTS backup key">Save Key</button>
+          </div>
+          <div class="tx-row-box">
+            <input class="tx-in" id="deposit-amt-in" type="number" step="0.1" min="0.01" value="0.5" aria-label="Deposit SOL amount" />
             <span class="tx-tag">SOL</span>
           </div>
         </div>
@@ -1415,6 +1429,40 @@
     </div>
   </div>
 
+  <!-- WALLET CONNECT MODAL (Pure Monochrome) -->
+  <div id="wallet-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(11,11,13,0.72);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px">
+    <div style="width:100%;max-width:360px;background:#141418;border:1px solid #26262E;border-radius:18px;padding:20px;color:#FFFFFF;font-family:var(--font-sans)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <span style="font-family:var(--font-mono);font-size:0.78rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Connect Solana Wallet</span>
+        <button type="button" id="btn-close-wallet-modal" style="background:#141418;border:1px solid #26262E;color:#FFFFFF;border-radius:8px;padding:4px 10px;font-family:var(--font-mono);font-size:0.72rem;cursor:pointer">✕</button>
+      </div>
+      <div id="wots-import-pane" style="display:none;gap:10px">
+        <div style="font-family:var(--font-mono);font-size:0.68rem;color:#A1A1AA;line-height:1.45">Paste your WOTS+ backup JSON (`soltum-wots-backup.json` or `challenge-wots.json`) or 64-hex seed to sign on-chain transfers directly.</div>
+        <textarea id="wots-import-input" rows="4" placeholder='{"vaultOwner":"...","mainSeedHex":"..."}' style="width:100%;box-sizing:border-box;background:#0B0B0D;border:1px solid #26262E;border-radius:10px;padding:10px;color:#FFFFFF;font-family:var(--font-mono);font-size:0.7rem;resize:vertical"></textarea>
+        <input id="wots-import-vault" type="text" placeholder="Optional Vault PDA or Owner pubkey (auto-read from JSON)" style="width:100%;box-sizing:border-box;background:#0B0B0D;border:1px solid #26262E;border-radius:10px;padding:8px 10px;color:#FFFFFF;font-family:var(--font-mono);font-size:0.7rem" />
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="flex:1;display:inline-flex;align-items:center;justify-content:center;height:36px;background:#141418;border:1px solid #26262E;border-radius:10px;color:#E4E4E7;font-family:var(--font-mono);font-size:0.7rem;cursor:pointer">
+            Upload .json
+            <input id="wots-import-file" type="file" accept=".json,application/json" style="display:none" />
+          </label>
+          <button type="button" id="btn-back-wots-import" class="mono-btn mono-dark" style="height:36px;padding:0 12px">Back</button>
+          <button type="button" id="btn-confirm-wots-import" class="mono-btn mono-white" style="height:36px;padding:0 14px">Connect Key</button>
+        </div>
+      </div>
+      <div style="display:grid;gap:8px" id="wallet-options-list">
+        <button type="button" class="mono-btn mono-white" data-wallet="phantom" style="width:100%;justify-content:space-between;height:40px;padding:0 14px"><span>Phantom</span><span id="w-st-phantom" style="font-size:0.65rem;opacity:0.7">Connect</span></button>
+        <button type="button" class="mono-btn mono-dark" data-wallet="solflare" style="width:100%;justify-content:space-between;height:40px;padding:0 14px"><span>Solflare</span><span id="w-st-solflare" style="font-size:0.65rem;opacity:0.7">Connect</span></button>
+        <button type="button" class="mono-btn mono-dark" data-wallet="backpack" style="width:100%;justify-content:space-between;height:40px;padding:0 14px"><span>Backpack</span><span id="w-st-backpack" style="font-size:0.65rem;opacity:0.7">Connect</span></button>
+        <button type="button" class="mono-btn mono-dark" data-wallet="trust" style="width:100%;justify-content:space-between;height:40px;padding:0 14px"><span>Trust Wallet</span><span id="w-st-trust" style="font-size:0.65rem;opacity:0.7">Connect</span></button>
+        <button type="button" class="mono-btn mono-dark" data-wallet="browser" style="width:100%;justify-content:space-between;height:40px;padding:0 14px"><span>Browser Key (No Extension)</span><span style="font-size:0.65rem;opacity:0.7">Safari/Web</span></button>
+        <button type="button" class="mono-btn mono-dark" data-wallet="wots" style="width:100%;justify-content:space-between;height:40px;padding:0 14px"><span>Quantum Key (WOTS+ Seed)</span><span style="font-size:0.65rem;opacity:0.7">Direct Send</span></button>
+      </div>
+      <div id="wallet-modal-msg" style="margin-top:12px;font-family:var(--font-mono);font-size:0.68rem;color:#A1A1AA;min-height:16px"></div>
+    </div>
+  </div>
+
+  <script src="/solana-tx.js"></script>
+  <script src="/wots-browser.js"></script>
   <script src="/pq-stark.js"></script>
   <script>
     const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -1526,6 +1574,8 @@
     const $ = (id) => document.getElementById(id);
 
     let signer = null;
+    let connectedWalletProvider = null;
+    let walletChoiceMode = null;
     let currentVault = null;
     let sessions = [];
     let activeMode = 0;
@@ -1570,8 +1620,11 @@
       return window.SolTumPqStark.bytes32ToFelts(b);
     }
 
+    let liveRpcVaultSol = null;
+
     function getAllocStats() {
-      const grandTotal = Number(currentVault?.vaultBalanceSol ?? 0);
+      const apiBal = Number(currentVault?.vaultBalanceSol ?? 0);
+      const grandTotal = liveRpcVaultSol !== null ? liveRpcVaultSol : apiBal;
       const subTotal = Number(
         sessions
           .filter((s) => s.isActive)
@@ -1728,6 +1781,9 @@
       }
 
       $("resp-edit-val").value = String(v.dailyLimitSol);
+      if ($("deposit-vault-in") && v.vaultPda) {
+        $("deposit-vault-in").value = v.vaultPda;
+      }
       if ($("pertx-edit-val") && document.activeElement !== $("pertx-edit-val")) {
         $("pertx-edit-val").value = String(v.globalMaxPerTxSol);
       }
@@ -2039,7 +2095,8 @@
         } catch {}
       }
 
-      if (!mainnetSlot) {
+      if (!mainnetSlot || liveRpcVaultSol === null) {
+        const targetVault = currentVault?.vaultPda || "BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3";
         for (const rpcUrl of ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"]) {
           try {
             const rpcCall = (method, params) =>
@@ -2048,11 +2105,15 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
               }).then((r) => r.json());
-            const [sRes, txRes] = await Promise.all([
+            const [sRes, balRes, txRes] = await Promise.all([
               rpcCall("getSlot", []),
-              rpcCall("getSignaturesForAddress", ["So11111111111111111111111111111111111111112", { limit: 8 }]),
+              rpcCall("getBalance", [targetVault]),
+              rpcCall("getSignaturesForAddress", [targetVault, { limit: 8 }]),
             ]);
             if (typeof sRes?.result === "number") mainnetSlot = sRes.result;
+            if (typeof balRes?.result?.value === "number") {
+              liveRpcVaultSol = Number((balRes.result.value / 1e9).toFixed(6));
+            }
             if (Array.isArray(txRes?.result) && txRes.result.length) {
               mergeTermLines(
                 txRes.result.map((t) => ({
@@ -2060,7 +2121,7 @@
                   src: "SOLSCAN",
                   msg: `tx ${String(t.signature).slice(0, 8)}…${String(t.signature).slice(-4)}`,
                   val: t.slot ? `#${t.slot}` : "FINAL",
-                  href: "/scan/So11111111111111111111111111111111111111112",
+                  href: `/scan/${encodeURIComponent(targetVault)}`,
                   ts: t.blockTime ? t.blockTime * 1000 : Date.now(),
                 }))
               );
@@ -2421,21 +2482,364 @@
       txTabMode = next;
       $("tab-swap-btn").classList.toggle("is-active", next === "SWAP");
       $("tab-send-btn").classList.toggle("is-active", next === "SEND");
+      $("tab-deposit-btn")?.classList.toggle("is-active", next === "DEPOSIT");
       $("tab-shield-btn").classList.toggle("is-active", next === "SHIELD");
       $("tx-pane-swap").style.display = next === "SWAP" ? "flex" : "none";
       $("tx-pane-send").style.display = next === "SEND" ? "flex" : "none";
+      if ($("tx-pane-deposit")) $("tx-pane-deposit").style.display = next === "DEPOSIT" ? "flex" : "none";
       $("tx-pane-shield").style.display = next === "SHIELD" ? "flex" : "none";
-      $("btn-tx-exec").textContent = next === "SWAP" ? "Swap ↗" : next === "SEND" ? "Send ↗" : (shieldSubMode === "IN" ? "Shield ↗" : "ZK Exit ↗");
+      $("btn-tx-exec").textContent = next === "SWAP" ? "Swap ↗" : next === "SEND" ? "Send ↗" : next === "DEPOSIT" ? "Deposit ↗" : (shieldSubMode === "IN" ? "Shield ↗" : "ZK Exit ↗");
       if (next === "SHIELD") $("tx-card-status").textContent = shieldSubMode === "IN" ? "Poseidon2 Commitment" : "Zero-Leak FRI-STARK";
+      else if (next === "DEPOSIT") $("tx-card-status").textContent = "1:1 soltumSOL Receipt";
       else $("tx-card-status").textContent = "Ready · Private";
     };
     $("tab-swap-btn")?.addEventListener("click", () => syncTxMode("SWAP"));
     $("tab-send-btn")?.addEventListener("click", () => syncTxMode("SEND"));
+    $("tab-deposit-btn")?.addEventListener("click", () => syncTxMode("DEPOSIT"));
     $("tab-shield-btn")?.addEventListener("click", () => syncTxMode("SHIELD"));
     $("btn-shield-action-mode")?.addEventListener("click", () => {
       shieldSubMode = shieldSubMode === "IN" ? "EXIT" : "IN";
       $("btn-shield-action-mode").textContent = shieldSubMode === "IN" ? "Shield In" : "ZK Exit";
       syncTxMode("SHIELD");
+    });
+    const SOLTUM_PROGRAM_ID_STR = "HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa";
+
+    function detectWalletProvider(kind) {
+      if (kind === "phantom") return window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);
+      if (kind === "solflare") return window.solflare?.isSolflare ? window.solflare : window.solflare || null;
+      if (kind === "backpack") return window.backpack?.solana || window.backpack || null;
+      if (kind === "trust") return window.trustwallet?.solana || (window.solana?.isTrust ? window.solana : null);
+      return null;
+    }
+
+    function openWalletModal(msg) {
+      const m = $("wallet-modal");
+      if (!m) return;
+      if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = msg || "";
+      ["phantom", "solflare", "backpack", "trust"].forEach((k) => {
+        const el = $("w-st-" + k);
+        if (el) el.textContent = detectWalletProvider(k) ? "Detected ✓" : "Open App ↗";
+      });
+      m.style.display = "flex";
+    }
+
+    function closeWalletModal() {
+      const m = $("wallet-modal");
+      if (m) m.style.display = "none";
+    }
+
+    $("btn-connect-wallet")?.addEventListener("click", () => openWalletModal("Choose a wallet (Chrome, Safari & Mobile supported)"));
+    $("btn-close-wallet-modal")?.addEventListener("click", closeWalletModal);
+    $("wallet-modal")?.addEventListener("click", (e) => { if (e.target === $("wallet-modal")) closeWalletModal(); });
+
+    async function anchorDiscBrowser(ixName) {
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`global:${ixName}`));
+      return new Uint8Array(h).slice(0, 8);
+    }
+
+    async function sendWalletDepositOnChain(provider, amountSol) {
+      const W3 = window.SolTumWeb3;
+      if (!W3) throw new Error("Solana Web3 bundle not loaded");
+      const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = W3;
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID_STR);
+      const ownerPub = new PublicKey(provider.publicKey.toString());
+      const [vaultPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_vault"), ownerPub.toBytes()], progId);
+      const conn = new Connection("https://solana-rpc.publicnode.com", "confirmed");
+
+      const tx = new Transaction();
+      const info = await conn.getAccountInfo(vaultPda);
+      if (!info) {
+        const sKey = `soltum_wots_seed_v1_${ownerPub.toBase58()}`;
+        let seedHex = localStorage.getItem(sKey) || "";
+        if (!seedHex || !/^[0-9a-fA-F]{64}$/.test(seedHex)) {
+          const raw = new Uint8Array(32);
+          crypto.getRandomValues(raw);
+          seedHex = Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join("");
+          localStorage.setItem(sKey, seedHex);
+        }
+        let rootBytes;
+        if (window.SolTumWots?.buildDualSubtreeRoot) {
+          const seedBytes = Uint8Array.from(seedHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
+          rootBytes = window.SolTumWots.buildDualSubtreeRoot(seedBytes, undefined, 10).root;
+        } else {
+          rootBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`SOLTUM_WOTS_ROOT:${seedHex}`)));
+        }
+        const initDisc = await anchorDiscBrowser("initialize_vault");
+        const initBuf = new Uint8Array(8 + 32 + 32 + 32 + 8 + 1 + 1 + 8 + 8 + 8);
+        initBuf.set(initDisc, 0);
+        initBuf.set(rootBytes, 8);
+        const dv = new DataView(initBuf.buffer);
+        dv.setBigInt64(104, 0n, true);
+        initBuf[112] = 1; // require_wots_withdraw
+        initBuf[113] = 1; // require_wots_for_policy_edits
+        dv.setBigUint64(114, 10_000_000_000n, true);
+        dv.setBigUint64(122, 50_000_000_000n, true);
+        dv.setBigUint64(130, 100_000_000_000n, true);
+        tx.add(new TransactionInstruction({
+          programId: progId,
+          keys: [
+            { pubkey: ownerPub, isSigner: true, isWritable: true },
+            { pubkey: vaultPda, isSigner: false, isWritable: true },
+            { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          ],
+          data: initBuf,
+        }));
+      }
+      const depDisc = await anchorDiscBrowser("deposit_sol");
+      const depBuf = new Uint8Array(16);
+      depBuf.set(depDisc, 0);
+      new DataView(depBuf.buffer).setBigUint64(8, BigInt(Math.round(amountSol * 1_000_000_000)), true);
+      tx.add(new TransactionInstruction({
+        programId: progId,
+        keys: [
+          { pubkey: ownerPub, isSigner: true, isWritable: true },
+          { pubkey: vaultPda, isSigner: false, isWritable: true },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+        ],
+        data: depBuf,
+      }));
+
+      const { blockhash } = await conn.getLatestBlockhash("confirmed");
+      tx.feePayer = ownerPub;
+      tx.recentBlockhash = blockhash;
+      if (typeof provider.signAndSendTransaction === "function") {
+        const res = await provider.signAndSendTransaction(tx);
+        return res?.signature || res;
+      }
+      const signed = await provider.signTransaction(tx);
+      return await conn.sendRawTransaction(signed.serialize());
+    }
+
+    let connectedWotsKey = null;
+
+    function hexToBytes(hex) {
+      const clean = (hex || "").replace(/^0x/, "").trim();
+      if (!/^[0-9a-fA-F]{64}$/.test(clean)) throw new Error("Invalid 64-hex WOTS+ seed");
+      return Uint8Array.from(clean.match(/.{2}/g).map((b) => parseInt(b, 16)));
+    }
+
+    function showWotsImportPane(show) {
+      if ($("wallet-options-list")) $("wallet-options-list").style.display = show ? "none" : "grid";
+      if ($("wots-import-pane")) $("wots-import-pane").style.display = show ? "grid" : "none";
+      if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = "";
+    }
+
+    $("btn-back-wots-import")?.addEventListener("click", () => showWotsImportPane(false));
+    $("wots-import-file")?.addEventListener("change", async (e) => {
+      const f = e.target?.files?.[0];
+      if (!f) return;
+      $("wots-import-input").value = await f.text();
+    });
+
+    $("btn-confirm-wots-import")?.addEventListener("click", async () => {
+      try {
+        const raw = ($("wots-import-input")?.value || "").trim();
+        const overrideTarget = ($("wots-import-vault")?.value || "").trim();
+        if (!raw) throw new Error("Paste your WOTS+ JSON or 64-hex seed first");
+        let parsed = null;
+        if (raw.startsWith("{")) parsed = JSON.parse(raw);
+        const seedHex = (parsed ? (parsed.mainSeedHex || parsed.wotsSeedHex || parsed.seedHex || "") : raw).replace(/^0x/, "").trim();
+        const mainSeed = hexToBytes(seedHex);
+        const depth = Number(parsed?.depth || 10);
+        const ownerStr = overrideTarget || parsed?.vaultOwner || parsed?.owner || signer?.owner || "";
+        const W3 = window.SolTumWeb3;
+        const WOTS = window.SolTumWots;
+        if (!W3 || !WOTS) throw new Error("WOTS/Web3 bundle not loaded");
+        const { PublicKey, Connection } = W3;
+        const progId = new PublicKey(SOLTUM_PROGRAM_ID_STR);
+
+        let vaultPdaStr = parsed?.vaultPda || "";
+        if (overrideTarget && !parsed?.vaultPda) {
+          const conn = new Connection("https://solana-rpc.publicnode.com", "confirmed");
+          const cand = new PublicKey(overrideTarget);
+          const info = await conn.getAccountInfo(cand);
+          if (info && info.owner.toBase58() === SOLTUM_PROGRAM_ID_STR) {
+            vaultPdaStr = cand.toBase58();
+          } else {
+            const [pda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_vault"), cand.toBytes()], progId);
+            vaultPdaStr = pda.toBase58();
+          }
+        } else if (!vaultPdaStr && ownerStr) {
+          const ownerPub = new PublicKey(ownerStr);
+          const [pda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_vault"), ownerPub.toBytes()], progId);
+          vaultPdaStr = pda.toBase58();
+        }
+        if (!vaultPdaStr) throw new Error("Enter the Vault PDA or Owner pubkey");
+
+        if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = "Computing WOTS+ Merkle tree…";
+        const { root, leaves } = WOTS.buildDualSubtreeRoot(mainSeed, undefined, depth);
+        const rootHex = Array.from(root, (b) => b.toString(16).padStart(2, "0")).join("");
+        if (parsed?.wotsRootHex && parsed.wotsRootHex.replace(/^0x/, "").toLowerCase() !== rootHex.toLowerCase()) {
+          throw new Error("Seed does not match wotsRootHex in JSON");
+        }
+
+        connectedWotsKey = { seedHex, mainSeed, depth, root, leaves, rootHex, owner: ownerStr, vaultPda: vaultPdaStr };
+        if (ownerStr) localStorage.setItem(`soltum_wots_seed_v1_${ownerStr}`, seedHex);
+        if (currentVault) currentVault.vaultPda = vaultPdaStr;
+        if ($("deposit-vault-in")) $("deposit-vault-in").value = vaultPdaStr;
+        $("btn-connect-wallet").textContent = connectedWalletProvider
+          ? `${connectedWalletProvider.publicKey.toString().slice(0, 4)}… + WOTS ✓`
+          : `WOTS+ ${vaultPdaStr.slice(0, 4)}…${vaultPdaStr.slice(-4)} ✓`;
+        showWotsImportPane(false);
+        closeWalletModal();
+        liveRpcVaultSol = null;
+        await loadMainnetAndFeed();
+        renderAllFromRealState();
+        $("tx-card-status").textContent = "Quantum Key connected · Ready to Send ↗";
+      } catch (err) {
+        if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = err?.message || "Invalid Quantum Key";
+      }
+    });
+
+    async function sendWotsOnChain(recipientStr, amountSol) {
+      const W3 = window.SolTumWeb3;
+      const WOTS = window.SolTumWots;
+      if (!W3 || !WOTS) throw new Error("WOTS/Web3 bundle not loaded");
+      if (!connectedWotsKey) throw new Error("Connect your Quantum Key (WOTS+ Seed) first");
+      if (!connectedWalletProvider) {
+        openWalletModal("Connect Phantom/Solflare to pay ~0.000005 SOL tx fee");
+        throw new Error("Connect Phantom/Solflare as fee payer");
+      }
+      const { Connection, PublicKey, Transaction, TransactionInstruction } = W3;
+      const conn = new Connection("https://solana-rpc.publicnode.com", "confirmed");
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID_STR);
+      const vaultPub = new PublicKey(connectedWotsKey.vaultPda);
+      const recipientPub = new PublicKey(recipientStr);
+      const feePayerPub = new PublicKey(connectedWalletProvider.publicKey.toString());
+
+      const info = await conn.getAccountInfo(vaultPub);
+      if (!info || !info.data || info.data.length < 323) throw new Error("Vault PDA not found on Mainnet");
+      const dv = new DataView(info.data.buffer, info.data.byteOffset, info.data.byteLength);
+      let leafIndex = -1;
+      for (let i = 0; i < 512; i++) {
+        const word = dv.getBigUint64(195 + Math.floor(i / 64) * 8, true);
+        if ((word & (1n << BigInt(i % 64))) === 0n) { leafIndex = i; break; }
+      }
+      if (leafIndex < 0) throw new Error("All 512 WOTS+ leaves spent");
+
+      const amountLamports = BigInt(Math.round(amountSol * 1_000_000_000));
+      const expiryUnix = BigInt(Math.floor(Date.now() / 1000) + 600);
+      const digest = WOTS.computeWithdrawDigest(vaultPub.toBytes(), recipientPub.toBytes(), amountLamports, leafIndex, expiryUnix);
+      const { secretChains } = WOTS.deriveWotsLeaf(connectedWotsKey.mainSeed, leafIndex);
+      const sig = WOTS.signWots(secretChains, digest);
+      const proof = WOTS.buildMerkleProof(connectedWotsKey.leaves, leafIndex);
+
+      const disc = await anchorDiscBrowser("withdraw_wots");
+      const proofBytes = proof.length * 32;
+      const data = new Uint8Array(8 + 8 + 2 + 8 + 4 + sig.length + proofBytes);
+      const dataDv = new DataView(data.buffer);
+      data.set(disc, 0);
+      dataDv.setBigUint64(8, amountLamports, true);
+      dataDv.setUint16(16, leafIndex, true);
+      dataDv.setBigInt64(18, expiryUnix, true);
+      dataDv.setUint32(26, sig.length, true);
+      data.set(sig, 30);
+      let off = 30 + sig.length;
+      for (const p of proof) { data.set(p, off); off += 32; }
+
+      const tx = new Transaction().add(new TransactionInstruction({
+        programId: progId,
+        keys: [
+          { pubkey: vaultPub, isSigner: false, isWritable: true },
+          { pubkey: recipientPub, isSigner: false, isWritable: true },
+        ],
+        data,
+      }));
+      const { blockhash } = await conn.getLatestBlockhash("confirmed");
+      tx.feePayer = feePayerPub;
+      tx.recentBlockhash = blockhash;
+
+      let txSig;
+      if (typeof connectedWalletProvider.signAndSendTransaction === "function") {
+        const res = await connectedWalletProvider.signAndSendTransaction(tx);
+        txSig = res?.signature || res;
+      } else {
+        const signed = await connectedWalletProvider.signTransaction(tx);
+        txSig = await conn.sendRawTransaction(signed.serialize());
+      }
+      return { txSig, leafIndex };
+    }
+
+    document.querySelectorAll("[data-wallet]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const kind = btn.dataset.wallet;
+        if (kind === "wots") {
+          showWotsImportPane(true);
+          return;
+        }
+        if (kind === "browser") {
+          walletChoiceMode = "browser";
+          connectedWalletProvider = null;
+          signer = await getOwnerSigner();
+          $("btn-connect-wallet").textContent = `${signer.owner.slice(0, 4)}…${signer.owner.slice(-4)} (Web)`;
+          closeWalletModal();
+          await Promise.all([ensureOwnerVault(), loadMainnetAndFeed()]);
+          return;
+        }
+        const provider = detectWalletProvider(kind);
+        if (!provider) {
+          const url = encodeURIComponent(window.location.href);
+          const ref = encodeURIComponent(window.location.origin);
+          if (kind === "phantom") window.open(`https://phantom.app/ul/browse/${url}?ref=${ref}`, "_blank");
+          else if (kind === "solflare") window.open(`https://solflare.com/ul/v1/browse/${url}?ref=${ref}`, "_blank");
+          else if (kind === "trust") window.open(`https://link.trustwallet.com/open_url?coin_id=501&url=${url}`, "_blank");
+          else window.open("https://backpack.app/downloads", "_blank");
+          if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = `Opening ${kind} app / install page…`;
+          return;
+        }
+        try {
+          if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = `Confirm connection in ${kind}…`;
+          await provider.connect();
+          const pubB58 = provider.publicKey.toString();
+          connectedWalletProvider = provider;
+          walletChoiceMode = kind;
+          signer = {
+            owner: pubB58,
+            isExternal: true,
+            async signAuth(action) {
+              const timestampMs = Date.now();
+              const msg = new TextEncoder().encode(`SOLTUM_AUTH_V1:${action}:${pubB58}:${timestampMs}`);
+              const res = await provider.signMessage(msg, "utf8");
+              const sigBytes = res?.signature ? new Uint8Array(res.signature) : new Uint8Array(res);
+              return { timestampMs, signatureBase58: toBase58(sigBytes) };
+            },
+          };
+          $("btn-connect-wallet").textContent = `${pubB58.slice(0, 4)}…${pubB58.slice(-4)} ✓`;
+          closeWalletModal();
+          liveRpcVaultSol = null;
+          await Promise.all([ensureOwnerVault(), loadMainnetAndFeed()]);
+        } catch (err) {
+          if ($("wallet-modal-msg")) $("wallet-modal-msg").textContent = err?.message || "Connection rejected";
+        }
+      });
+    });
+
+    $("btn-backup-wots")?.addEventListener("click", async () => {
+      if (!signer) return;
+      const sKey = `soltum_wots_seed_v1_${signer.owner}`;
+      let seedHex = localStorage.getItem(sKey);
+      if (!seedHex) {
+        const raw = new Uint8Array(32);
+        crypto.getRandomValues(raw);
+        seedHex = Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem(sKey, seedHex);
+      }
+      const backupPayload = JSON.stringify({
+        owner: signer.owner,
+        vaultPda: currentVault?.vaultPda || "",
+        wotsSeedHex: seedHex,
+        createdAt: new Date().toISOString(),
+      }, null, 2);
+      try { await navigator.clipboard.writeText(backupPayload); } catch {}
+      const blob = new Blob([backupPayload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `soltum-wots-backup-${signer.owner.slice(0, 6)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      localStorage.setItem(`soltum_wots_backed_up_${signer.owner}`, "1");
+      $("btn-backup-wots").textContent = "Saved ✓";
+      $("tx-card-status").textContent = "WOTS key backed up · Ready to deposit";
     });
     $("swap-amt-in")?.addEventListener("input", () => renderAllFromRealState());
 
@@ -2466,7 +2870,79 @@
         }
         return;
       }
-      if (!signer || !currentVault) return;
+      if (!signer || !currentVault) {
+        openWalletModal("Connect your wallet to continue");
+        return;
+      }
+      if (txTabMode === "DEPOSIT") {
+        if (!connectedWalletProvider && walletChoiceMode !== "browser") {
+          openWalletModal("Connect Phantom, Solflare, or Browser Key to deposit");
+          return;
+        }
+        const bKey = `soltum_wots_backed_up_${signer.owner}`;
+        if (localStorage.getItem(bKey) !== "1") {
+          $("tx-card-status").textContent = "Click 'Save Key' first (required)!";
+          return;
+        }
+        const amountSol = Number($("deposit-amt-in")?.value || 0);
+        if (!amountSol || amountSol <= 0) {
+          $("tx-card-status").textContent = "Enter valid SOL amount";
+          return;
+        }
+        if (connectedWalletProvider) {
+          try {
+            $("tx-card-status").textContent = "Approve in wallet popup…";
+            const sig = await sendWalletDepositOnChain(connectedWalletProvider, amountSol);
+            $("tx-card-status").textContent = `On-chain Deposit ✓ ${String(sig).slice(0, 6)}…`;
+          } catch (err) {
+            $("tx-card-status").textContent = err?.message || "Wallet rejected";
+            return;
+          }
+        }
+        $("tx-card-status").textContent = "Syncing Vault…";
+        const auth = await signer.signAuth("VAULT_DEPOSIT");
+        const res = await fetch("/api/vault/deposit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ owner: signer.owner, auth, amountSol }),
+        });
+        const data = await res.json();
+        if (res.ok && data.vault) {
+          currentVault = data.vault;
+          liveRpcVaultSol = null;
+          await loadMainnetAndFeed();
+          renderAllFromRealState();
+          $("tx-card-status").textContent = `Deposited +${amountSol} SOL ✓`;
+        } else {
+          $("tx-card-status").textContent = data.error || "Deposit failed";
+        }
+        return;
+      }
+      if (!isSwap && connectedWotsKey) {
+        try {
+          $("tx-card-status").textContent = "Signing WOTS+ on Mainnet…";
+          const { txSig, leafIndex } = await sendWotsOnChain(recipient, amountSol);
+          liveRpcVaultSol = null;
+          await loadMainnetAndFeed();
+          renderAllFromRealState();
+          const link = `https://solscan.io/tx/${txSig}`;
+          $("tx-card-status").innerHTML = `Sent ${amountSol} SOL (Leaf #${leafIndex}) · <a href="${link}" target="_blank" rel="noopener noreferrer" style="color:#FFFFFF;text-decoration:underline">Proof ↗</a>`;
+          const screen = $("term-feed-screen");
+          if (screen) {
+            const row = document.createElement("div");
+            row.className = "term-line";
+            row.innerHTML = `<span class="term-src">[WOTS+]</span><span class="term-msg">Sent ${amountSol} SOL (Leaf #${leafIndex}) · <a href="${link}" target="_blank" rel="noopener noreferrer" style="color:#E4E4E7;text-decoration:underline">${txSig.slice(0, 12)}… ↗</a></span>`;
+            screen.prepend(row);
+          }
+        } catch (err) {
+          $("tx-card-status").textContent = err?.message || "WOTS+ Send failed";
+        }
+        return;
+      }
+      if (!connectedWalletProvider && walletChoiceMode !== "browser") {
+        openWalletModal("Connect Phantom, Solflare, or Browser Key first");
+        return;
+      }
       const isSwap = txTabMode === "SWAP";
       const amountSol = Number(isSwap ? $("swap-amt-in").value : $("send-amt-in").value);
       const recipient = isSwap

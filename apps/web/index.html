@@ -183,6 +183,85 @@ a[href*="lemonsqueezy"] { display: none !important; }
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
 #soltum-hero-flow .shf-btn-obsidian:hover { transform: translateY(-1px); border-color: #FFFFFF; }
+#soltum-hero-flow .shf-ca-wrap {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+#soltum-hero-flow .shf-ca-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 5px 6px 5px 14px;
+  background: #141418;
+  border: 1px solid #26262E;
+  border-radius: 999px;
+  color: #FFFFFF;
+}
+#soltum-hero-flow .shf-ca-label {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #A1A1AA;
+  flex-shrink: 0;
+}
+#soltum-hero-flow .shf-ca-addr {
+  font-family: "Martian Mono", ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 360px;
+  user-select: all;
+}
+#soltum-hero-flow .shf-ca-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#soltum-hero-flow .shf-ca-copy {
+  height: 30px;
+  padding: 0 12px;
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid #141418;
+  border-radius: 999px;
+  font-family: "Inter", "Inter Tight", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease;
+}
+#soltum-hero-flow .shf-ca-copy:hover { transform: translateY(-1px); }
+#soltum-hero-flow .shf-ca-pump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  background: #141418;
+  color: #E4E4E7;
+  border: 1px solid #26262E;
+  border-radius: 999px;
+  font-family: "Inter", "Inter Tight", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.16s ease;
+}
+#soltum-hero-flow .shf-ca-pump:hover { border-color: #FFFFFF; color: #FFFFFF; }
 #soltum-hero-flow .shf-proof {
   margin-top: 20px;
   font-family: "Martian Mono", ui-monospace, monospace;
@@ -389,6 +468,28 @@ a[href*="lemonsqueezy"] { display: none !important; }
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
+  #soltum-hero-flow .shf-ca-wrap {
+    margin-top: 10px !important;
+  }
+  #soltum-hero-flow .shf-ca-box {
+    width: 100% !important;
+    max-width: 344px !important;
+    padding: 5px 5px 5px 10px !important;
+    gap: 6px !important;
+  }
+  #soltum-hero-flow .shf-ca-label {
+    font-size: 9px !important;
+  }
+  #soltum-hero-flow .shf-ca-addr {
+    font-size: 10px !important;
+    max-width: 132px !important;
+  }
+  #soltum-hero-flow .shf-ca-copy,
+  #soltum-hero-flow .shf-ca-pump {
+    height: 26px !important;
+    padding: 0 9px !important;
+    font-size: 10px !important;
+  }
   #soltum-hero-flow .shf-proof {
     margin-top: 10px !important;
     font-size: 9px !important;
@@ -571,8 +672,55 @@ a[href*="lemonsqueezy"] { display: none !important; }
       <a class="shf-btn-white" data-shf="btn1" href="#soltum-cube-hero">See 4-Layer Architecture</a>
       <a class="shf-btn-obsidian" data-shf="btn2" href="#stack">Inspect Live Stack</a>
     </div>
+    <div class="shf-ca-wrap" aria-label="SolTum Token Contract Address">
+      <div class="shf-ca-box">
+        <span class="shf-ca-label">CA</span>
+        <button type="button" class="shf-ca-addr" data-ca="EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump" title="Click to copy contract address">EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump</button>
+        <div class="shf-ca-actions">
+          <button type="button" class="shf-ca-copy" data-ca="EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump">Copy</button>
+          <a class="shf-ca-pump" href="https://pump.fun/coin/EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump" target="_blank" rel="noopener noreferrer">Pump.fun ↗</a>
+        </div>
+      </div>
+    </div>
     <p class="shf-proof" data-shf="proof">1,090 B post-quantum proof · 34,870 CU on Solana · Expanding to SolTum Chain</p>
   </div>
+  <script>
+    (function(){
+      var ca = 'EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump';
+      var timer = null;
+      function copyCa(){
+        var copyBtn = document.querySelector('#soltum-hero-flow .shf-ca-copy');
+        function done(){
+          if (!copyBtn) return;
+          copyBtn.textContent = 'Copied ✓';
+          clearTimeout(timer);
+          timer = setTimeout(function(){ copyBtn.textContent = 'Copy'; }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ca).then(done).catch(function(){
+            fallback();
+          });
+        } else {
+          fallback();
+        }
+        function fallback(){
+          var ta = document.createElement('textarea');
+          ta.value = ca;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      }
+      document.querySelectorAll('#soltum-hero-flow .shf-ca-addr, #soltum-hero-flow .shf-ca-copy').forEach(function(el){
+        el.addEventListener('click', copyCa);
+      });
+    })();
+  </script>
   <div class="shf-stage" data-shf="stage">
     <canvas class="shf-canvas" data-shf="canvas" aria-hidden="true"></canvas>
     <div class="shf-corner" data-shf="corner-left"><span class="shf-dot shf-dot-in"></span><span data-shf="before-label">Before SolTum</span></div>
