@@ -1,0 +1,35 @@
+name: Verifiable Solana Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "programs/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/verifiable-build.yml"
+
+jobs:
+  build-verifiable:
+    name: Build Deterministic soltum_vault.so (Solana 4.4.1)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build soltum_vault.so in solanafoundation/solana-verifiable-build:4.4.1
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/build" \
+            -w /build \
+            solanafoundation/solana-verifiable-build:4.4.1 \
+            cargo build-sbf --manifest-path /build/programs/soltum-vault/Cargo.toml
+          ls -lh target/deploy/soltum_vault.so
+          sha256sum target/deploy/soltum_vault.so
+
+      - name: Upload deterministic binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: soltum-vault-verifiable
+          path: target/deploy/soltum_vault.so
+          retention-days: 7
