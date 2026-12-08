@@ -5,6 +5,9 @@ package_manager = "pnpm"
 resolution = true
 skip-lint = false
 
+[programs.mainnet]
+soltum_vault = "HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa"
+
 [programs.localnet]
 soltum_vault = "HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa"
 

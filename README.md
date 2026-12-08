@@ -11,9 +11,9 @@
 
 <p align="center">
   <a href="https://soltum.xyz"><strong>soltum.xyz</strong></a> ·
+  <a href="https://soltum.xyz/wallet"><strong>Quantum Wallet PWA</strong></a> ·
+  <a href="https://soltum.xyz/cards"><strong>Cards</strong></a> ·
   <a href="https://soltum.xyz/scan"><strong>Quantum Scanner</strong></a> ·
-  <a href="https://soltum.xyz/dashboard"><strong>Vault Dashboard</strong></a> ·
-  <a href="https://soltum.xyz/explore"><strong>Explorer</strong></a> ·
   <a href="https://x.com/SoltumXYZ"><strong>X (@SoltumXYZ)</strong></a>
 </p>
 
@@ -50,13 +50,21 @@ Right now, that's fine. When quantum computers scale up (hello Shor's algorithm)
 
 ---
 
-## Live Devnet Deployment
+## Live On-Chain Program & Security Verification
 
-We're shipping the chain layer in public while our engineering team iterates on the core protocol:
+Deployed and live on **Solana Mainnet-Beta** (`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`). Every core security claim is implemented in Rust inside [`programs/soltum-vault/`](programs/soltum-vault/src/lib.rs):
+
+| Feature | On-Chain Instruction | Source |
+|---|---|---|
+| **WOTS+ One-Time Withdrawals** | `withdraw_wots` (Keccak digest + WOTS+ + 9-level Merkle proof) | [`programs/soltum-vault/src/lib.rs`](programs/soltum-vault/src/lib.rs#L1010) |
+| **Atomic Freeze & WOTS+ Unfreeze** | `freeze_vault`, `unfreeze_vault_wots` (`SOLTUM_UNFREEZE_V1`) | [`programs/soltum-vault/src/lib.rs`](programs/soltum-vault/src/lib.rs#L610) |
+| **Stake WOTS+ Withdrawals** | `withdraw_stake_wots` (`SOLTUM_STAKE_WD_V1` + Stake CPI) | [`programs/soltum-vault/src/lib.rs`](programs/soltum-vault/src/lib.rs#L1086) |
+| **Post-Quantum FRI-STARK Verifier** | `verify_withdraw_ood`, `verify_stark_queries`, `withdraw_shielded` | [`programs/soltum-vault/src/pq_stark.rs`](programs/soltum-vault/src/pq_stark.rs) |
+| **No Admin / Pause Backdoors** | Vault authority enforced per-PDA; opt-in timelocked recovery only | [`programs/soltum-vault/src/state.rs`](programs/soltum-vault/src/state.rs) |
 
 | Network | Program | Address |
 |---|---|---|
-| **Solana Mainnet-Beta** | `soltum_vault` (`programs/soltum-vault/`) | [`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`](https://solscan.io/account/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa) |
+| **Solana Mainnet-Beta** | `soltum_vault` | [`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`](https://solscan.io/account/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa) |
 | **Solana Devnet** | `soltum_vault` | [`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`](https://explorer.solana.com/address/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa?cluster=devnet) |
 
 ---
@@ -66,13 +74,11 @@ We're shipping the chain layer in public while our engineering team iterates on 
 ```text
 soltum/
 ├── programs/
-│   ├── soltum-vault/  # LIVE Mainnet-Beta program (lib.rs, wots.rs, state.rs, pq_stark.rs)
-│   └── soltum-devnet/ # Archived early Devnet prototype (unused on Mainnet)
+│   └── soltum-vault/  # LIVE Mainnet-Beta program (lib.rs, wots.rs, state.rs, pq_stark.rs)
 ├── apps/
-│   ├── api/           # Cloudflare Worker + Durable Object edge backend
 │   └── web/           # SolTum OS UI (/wallet PWA, /cards, /explore, /dashboard, /docs)
 ├── docs/media/        # Brand graphics, motion explainers & launch assets
-└── Anchor.toml        # Solana workspace config
+└── Anchor.toml        # Solana Mainnet & Devnet workspace config
 ```
 
 ---
