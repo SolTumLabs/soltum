@@ -2623,7 +2623,7 @@
         let rootBytes;
         if (window.SolTumWots?.buildDualSubtreeRoot) {
           const seedBytes = Uint8Array.from(seedHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
-          rootBytes = window.SolTumWots.buildDualSubtreeRoot(seedBytes, undefined, 10).root;
+          rootBytes = window.SolTumWots.buildDualSubtreeRoot(seedBytes, undefined, 9).root;
         } else {
           rootBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`SOLTUM_WOTS_ROOT:${seedHex}`)));
         }
@@ -2662,15 +2662,31 @@
         data: depBuf,
       }));
 
-      const { blockhash } = await conn.getLatestBlockhash("confirmed");
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
       tx.feePayer = ownerPub;
       tx.recentBlockhash = blockhash;
+      let sig;
       if (typeof provider.signAndSendTransaction === "function") {
         const res = await provider.signAndSendTransaction(tx);
-        return res?.signature || res;
+        sig = res?.signature || res;
+      } else {
+        const signed = await provider.signTransaction(tx);
+        sig = await conn.sendRawTransaction(signed.serialize());
       }
-      const signed = await provider.signTransaction(tx);
-      return await conn.sendRawTransaction(signed.serialize());
+      if ($("tx-card-status")) $("tx-card-status").textContent = "Confirming on Mainnet…";
+      await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+      const sKey = `soltum_wots_seed_v1_${ownerPub.toBase58()}`;
+      const savedHex = localStorage.getItem(sKey);
+      if (!connectedWotsKey && savedHex && /^[0-9a-fA-F]{64}$/.test(savedHex) && window.SolTumWots?.buildDualSubtreeRoot) {
+        const mSeed = hexToBytes(savedHex);
+        const { root, leaves } = window.SolTumWots.buildDualSubtreeRoot(mSeed, undefined, 9);
+        connectedWotsKey = {
+          seedHex: savedHex, mainSeed: mSeed, depth: 9, root, leaves,
+          rootHex: Array.from(root, (b) => b.toString(16).padStart(2, "0")).join(""),
+          owner: ownerPub.toBase58(), vaultPda: vaultPda.toBase58(),
+        };
+      }
+      return sig;
     }
 
     let connectedWotsKey = null;
@@ -2703,7 +2719,7 @@
         if (raw.startsWith("{")) parsed = JSON.parse(raw);
         const seedHex = (parsed ? (parsed.mainSeedHex || parsed.wotsSeedHex || parsed.seedHex || "") : raw).replace(/^0x/, "").trim();
         const mainSeed = hexToBytes(seedHex);
-        const depth = Number(parsed?.depth || 10);
+        const depth = Number(parsed?.depth || 9);
         const ownerStr = overrideTarget || parsed?.vaultOwner || parsed?.owner || signer?.owner || "";
         const W3 = window.SolTumWeb3;
         const WOTS = window.SolTumWots;
@@ -2822,7 +2838,7 @@
         ],
         data,
       }));
-      const { blockhash } = await conn.getLatestBlockhash("confirmed");
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
       tx.feePayer = feePayerPub;
       tx.recentBlockhash = blockhash;
 
@@ -2834,6 +2850,8 @@
         const signed = await connectedWalletProvider.signTransaction(tx);
         txSig = await conn.sendRawTransaction(signed.serialize());
       }
+      if ($("tx-card-status")) $("tx-card-status").textContent = "Confirming on Mainnet…";
+      await conn.confirmTransaction({ signature: txSig, blockhash, lastValidBlockHeight }, "confirmed");
       return { txSig, leafIndex };
     }
 
@@ -2913,6 +2931,7 @@
         owner: signer.owner,
         vaultPda: currentVault?.vaultPda || "",
         wotsSeedHex: seedHex,
+        depth: 9,
         createdAt: new Date().toISOString(),
       }, null, 2);
       try { await navigator.clipboard.writeText(backupPayload); } catch {}
