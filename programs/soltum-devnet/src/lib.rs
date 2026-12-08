@@ -1,3 +1,7 @@
+//! ARCHIVED EARLY DEVNET PROTOTYPE — NOT USED ON MAINNET.
+//! The live Solana Mainnet-Beta program (WOTS+ withdrawals, freeze/unfreeze,
+//! stake WOTS+ withdrawals, and ZK-STARK verifier) is in `programs/soltum-vault/`.
+
 use anchor_lang::prelude::*;
 use anchor_lang::system_program;
 

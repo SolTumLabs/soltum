@@ -56,6 +56,7 @@ We're shipping the chain layer in public while our engineering team iterates on 
 
 | Network | Program | Address |
 |---|---|---|
+| **Solana Mainnet-Beta** | `soltum_vault` (`programs/soltum-vault/`) | [`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`](https://solscan.io/account/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa) |
 | **Solana Devnet** | `soltum_vault` | [`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`](https://explorer.solana.com/address/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa?cluster=devnet) |
 
 ---
@@ -65,12 +66,13 @@ We're shipping the chain layer in public while our engineering team iterates on 
 ```text
 soltum/
 ├── programs/
-│   └── soltum-devnet/ # Live Solana Devnet Vault PDA & commitment anchor
+│   ├── soltum-vault/  # LIVE Mainnet-Beta program (lib.rs, wots.rs, state.rs, pq_stark.rs)
+│   └── soltum-devnet/ # Archived early Devnet prototype (unused on Mainnet)
 ├── apps/
-│   └── web/           # SolTum OS UI (Scanner, Vault Dashboard, Explorer, Cards)
+│   ├── api/           # Cloudflare Worker + Durable Object edge backend
+│   └── web/           # SolTum OS UI (/wallet PWA, /cards, /explore, /dashboard, /docs)
 ├── docs/media/        # Brand graphics, motion explainers & launch assets
-├── Anchor.toml        # Solana Devnet workspace config
-└── wrangler.jsonc     # Cloudflare edge deployment
+└── Anchor.toml        # Solana workspace config
 ```
 
 ---

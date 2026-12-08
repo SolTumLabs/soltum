@@ -1,0 +1,25 @@
+{
+  "name": "SolTum Wallet",
+  "short_name": "SolTum",
+  "description": "Post-quantum Solana wallet.",
+  "start_url": "/wallet",
+  "scope": "/wallet",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/framerusercontent.com/images/KJEaT4iaBxrg6zhcMisKzDUsYq4.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

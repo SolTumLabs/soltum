@@ -1,0 +1,3407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <link rel="manifest" href="/wallet-manifest.webmanifest" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SolTum" />
+  <title>SolTum — Wallet</title>
+  <link href="/assets/framerusercontent.com/images/NSKdT1WbExu8LF6yFR3tuLMg.png" rel="icon" media="(prefers-color-scheme: light)" />
+  <link href="/assets/framerusercontent.com/images/KJEaT4iaBxrg6zhcMisKzDUsYq4.png" rel="icon" media="(prefers-color-scheme: dark)" />
+  <link href="/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png" rel="apple-touch-icon" />
+  <style>
+    @font-face {
+      font-family: "Inter Tight";
+      src: url("/assets/fonts.gstatic.com/s/intertight/v9/NGSnv5HMAFg6IuGlBNMjxJEL2VmU3NS7Z2mjDw-qWSRToK8EPg.woff2") format("woff2");
+      font-display: swap;
+      font-style: normal;
+      font-weight: 100 900;
+    }
+
+    :root {
+      --bg-paper: #FFFFFF;
+      --ink: #0B0B0D;
+      --ink-dim: #767888;
+      --obsidian: #141418;
+      --obsidian-border: #26262E;
+      --font-sans: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+      --mx: 50%;
+      --my: 40%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    /* Matches /cards pure white + architectural grid + soft center hub glow */
+    .pwa-viewport {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(420px 300px at 52% 28%, rgba(35, 55, 255, 0.06) 0%, rgba(147, 162, 255, 0.025) 52%, transparent 76%),
+        repeating-linear-gradient(30deg, transparent 0 32px, rgba(11, 11, 13, 0.022) 32px 33px),
+        repeating-linear-gradient(150deg, transparent 0 32px, rgba(11, 11, 13, 0.022) 32px 33px),
+        #FFFFFF;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .app-shell.is-locked-scroll {
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    .app-shell::-webkit-scrollbar { display: none; }
+
+    /* ================= TOP BAR ================= */
+    .topbar {
+      position: relative;
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 20px 12px;
+      flex: none;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .logo-tile {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(238, 242, 255, 0.85) 45%, rgba(226, 232, 255, 0.72) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.14);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        0 6px 16px rgba(19, 34, 196, 0.07);
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .oss-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: #141418;
+      border: 1px solid #26262E;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .oss-pill:active {
+      transform: scale(0.96);
+    }
+
+    .connect-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 11, 13, 0.16);
+      color: #000000;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(11, 11, 13, 0.05);
+      transition: transform 0.12s ease;
+    }
+    .connect-btn:active {
+      transform: scale(0.96);
+    }
+    .connect-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #141418;
+    }
+
+    /* ================= BALANCE HEADER ================= */
+    .balance-block {
+      padding: 2px 20px 14px;
+      flex: none;
+    }
+
+    .balance-label-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-dim);
+      letter-spacing: -0.01em;
+    }
+
+    .eye-btn {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--ink-dim);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+    .eye-btn:hover { color: var(--ink); }
+    .eye-btn:active { transform: scale(0.92); }
+
+    .balance-main-row {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      margin-top: 2px;
+    }
+
+    .balance-usd {
+      font-size: 2.05rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .balance-sol-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-dim);
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .balance-sol-toggle:hover { color: var(--ink); }
+    .balance-sol-toggle svg {
+      transition: transform 0.18s ease;
+    }
+    .balance-sol-toggle.is-open svg {
+      transform: rotate(180deg);
+    }
+
+    .balance-breakdown {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .balance-breakdown.is-open {
+      display: flex;
+    }
+    .balance-breakdown a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* ================= SWIPEABLE CARDS ================= */
+    .cards-rail {
+      width: 100%;
+      display: flex;
+      gap: 14px;
+      padding: 6px 20px 28px;
+      margin-bottom: -14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 20px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex: none;
+    }
+    .cards-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Credit card aspect ratio (85.6 : 54 ≈ 1.586 : 1), second card peeks on right */
+    .credit-card {
+      position: relative;
+      flex: 0 0 82%;
+      aspect-ratio: 1.586 / 1;
+      border-radius: 22px;
+      scroll-snap-align: start;
+      perspective: 1100px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .credit-card.is-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+    }
+
+    .card-face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(240px 170px at var(--mx) var(--my), rgba(255, 255, 255, 0.68), transparent 65%);
+      pointer-events: none;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+
+    /* Card 1: Pure /cards white + ice-blue liquid glass blend */
+    .credit-card.card-v1 .card-face {
+      background:
+        radial-gradient(125% 95% at 12% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(238, 242, 255, 0.88) 46%, rgba(217, 224, 255, 0.76) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.14);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -14px 28px rgba(35, 55, 255, 0.06),
+        0 18px 38px rgba(19, 34, 196, 0.085),
+        0 2px 6px rgba(11, 11, 13, 0.04);
+    }
+
+    /* Card 2: Soft frost white + deeper ice-blue mist */
+    .credit-card.card-v2 .card-face {
+      background:
+        radial-gradient(115% 90% at 88% 8%, rgba(255, 255, 255, 0.95) 0%, rgba(229, 236, 255, 0.86) 50%, rgba(204, 215, 255, 0.74) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.17);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
+        inset 0 -14px 28px rgba(35, 55, 255, 0.08),
+        0 18px 38px rgba(19, 34, 196, 0.095),
+        0 2px 6px rgba(11, 11, 13, 0.04);
+    }
+
+    /* Card 3: Diagonal white + soft periwinkle glass */
+    .credit-card.card-v3 .card-face {
+      background:
+        radial-gradient(120% 100% at 20% 100%, rgba(217, 224, 255, 0.82) 0%, rgba(244, 246, 255, 0.92) 55%, rgba(255, 255, 255, 0.98) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.15);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -14px 28px rgba(35, 55, 255, 0.065),
+        0 18px 38px rgba(19, 34, 196, 0.085),
+        0 2px 6px rgba(11, 11, 13, 0.04);
+    }
+
+    /* Card 4: Crisp top-right ice sheen */
+    .credit-card.card-v4 .card-face {
+      background:
+        radial-gradient(120% 95% at 85% 0%, rgba(255, 255, 255, 0.97) 0%, rgba(235, 240, 255, 0.87) 48%, rgba(210, 220, 255, 0.75) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.15);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -14px 28px rgba(35, 55, 255, 0.065),
+        0 18px 38px rgba(19, 34, 196, 0.085),
+        0 2px 6px rgba(11, 11, 13, 0.04);
+    }
+
+    /* Card Front & Back Typography */
+    .card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-logo {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 11, 13, 0.08);
+      flex: none;
+    }
+
+    .card-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .card-flip-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 11, 13, 0.1);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .card-mid {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .card-bal-big {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-bal-big span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-dim);
+      margin-left: 2px;
+    }
+
+    .card-bottom {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Card Back Edit Form */
+    .card-edit-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-limit-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(11, 11, 13, 0.14);
+      background: rgba(255, 255, 255, 0.88);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+    .card-limit-input:focus {
+      border-color: #141418;
+    }
+
+    .card-save-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid #26262E;
+      background: #141418;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card-presets {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 11, 13, 0.12);
+      background: #FFFFFF;
+      color: #000000;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn.is-selected {
+      background: #141418;
+      color: #FFFFFF;
+      border-color: #26262E;
+    }
+
+    /* Subtle pagination dots */
+    .card-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 2px 20px 18px;
+      flex: none;
+    }
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(11, 11, 13, 0.16);
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .dot.is-active {
+      width: 16px;
+      background: #141418;
+    }
+
+    /* ================= ACTION BUTTONS ================= */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 20px;
+      flex: none;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 50px;
+      border-radius: 16px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-send {
+      background: #141418;
+      color: #FFFFFF;
+      border: 1px solid #26262E;
+      box-shadow: 0 10px 24px rgba(11, 11, 13, 0.12);
+    }
+
+    .btn-deposit {
+      background: #FFFFFF;
+      color: #000000;
+      border: 1px solid rgba(11, 11, 13, 0.14);
+      box-shadow: 0 8px 20px rgba(11, 11, 13, 0.05);
+    }
+
+    /* ================= QUICK MODULES ROW ================= */
+    .modules-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 16px 20px 0;
+      flex: none;
+    }
+
+    .module-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 76px;
+      border-radius: 18px;
+      background: radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(238, 242, 255, 0.84) 52%, rgba(226, 232, 255, 0.72) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.13);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        0 10px 24px rgba(19, 34, 196, 0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .module-tile:active {
+      transform: scale(0.96);
+    }
+    .module-tile:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ================= OPEN HOLDINGS / ACTIVITY (NO BOX) ================= */
+    .holdings-wrap {
+      flex: none;
+      padding: 18px 20px 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .holdings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex: none;
+    }
+
+    .holdings-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(11, 11, 13, 0.05);
+      border: 1px solid rgba(11, 11, 13, 0.08);
+    }
+
+    .seg-btn {
+      height: 24px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-dim);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .seg-btn.is-active {
+      background: #141418;
+      color: #FFFFFF;
+    }
+
+    .holdings-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .token-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 2px;
+      border-bottom: 1px solid rgba(11, 11, 13, 0.06);
+      text-decoration: none;
+      color: inherit;
+    }
+    .token-row:last-child {
+      border-bottom: none;
+    }
+
+    .token-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .token-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 11, 13, 0.1);
+      color: #141418;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      overflow: hidden;
+      flex: none;
+    }
+    .token-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .token-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .token-bal-left {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .token-sub {
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--ink-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .token-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1px;
+      flex: none;
+    }
+
+    .token-usd {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .token-tag {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--ink-dim);
+    }
+
+    /* ================= BOTTOM FLOATING DOCK ================= */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      padding: 18px 20px max(16px, env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.98) 52%, rgba(255, 255, 255, 0));
+      pointer-events: none;
+    }
+
+    .floating-dock {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid rgba(35, 55, 255, 0.14);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 1),
+        0 14px 34px rgba(19, 34, 196, 0.12),
+        0 2px 10px rgba(11, 11, 13, 0.06);
+    }
+
+    .dock-btn {
+      width: 48px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-dim);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .dock-btn:active {
+      transform: scale(0.94);
+    }
+    .dock-btn.is-active {
+      background: #141418;
+      color: #FFFFFF;
+    }
+
+    /* ================= CONNECT WALLET MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(11, 11, 13, 0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 14px;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    @media (min-width: 520px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .wallet-modal {
+      width: 100%;
+      max-width: 412px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 18px;
+      background: radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(238, 242, 255, 0.94) 55%, rgba(226, 232, 255, 0.9) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.16);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        0 24px 60px rgba(11, 11, 13, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 11, 13, 0.12);
+      background: #FFFFFF;
+      color: #000000;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .modal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(11, 11, 13, 0.1);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .modal-option:active { transform: scale(0.985); }
+    .modal-option:hover { border-color: rgba(11, 11, 13, 0.25); }
+
+    .opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .opt-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #141418;
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex: none;
+    }
+    .opt-ico img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .opt-ico.is-light {
+      background: #FFFFFF;
+      color: #000000;
+      border: 1px solid rgba(11, 11, 13, 0.12);
+    }
+    .opt-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+    .opt-sub {
+      font-size: 0.71rem;
+      font-weight: 500;
+      color: var(--ink-dim);
+      display: block;
+    }
+    .opt-tag {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #000000;
+      border: 1px solid rgba(11, 11, 13, 0.12);
+    }
+
+    .modal-field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(11, 11, 13, 0.14);
+      background: rgba(255, 255, 255, 0.9);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--ink);
+      outline: none;
+      resize: vertical;
+    }
+    .modal-field:focus { border-color: #141418; }
+
+    .modal-primary-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid #26262E;
+      background: #141418;
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-secondary-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 14px;
+      border: 1px solid rgba(11, 11, 13, 0.14);
+      background: #FFFFFF;
+      color: #000000;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-box {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(11, 11, 13, 0.1);
+      font-size: 0.75rem;
+      color: var(--ink);
+      word-break: break-all;
+      line-height: 1.45;
+    }
+    .modal-err {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #141418;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #141418;
+    }
+
+    .warn-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: #141418;
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+    .warn-box strong {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+    .confirm-check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(11, 11, 13, 0.12);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .confirm-check input {
+      margin: 0;
+      accent-color: #141418;
+      flex: none;
+    }
+    .modal-primary-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .qr-wrap {
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 11, 13, 0.08);
+    }
+    .qr-wrap img {
+      width: 148px;
+      height: 148px;
+      display: block;
+    }
+
+    /* ================= DOCK PAGES (HOME / CONTROLS / PROFILE) ================= */
+    .dock-page {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+    }
+    .dock-page.is-active {
+      display: flex;
+    }
+    .dock-page.is-sheet-mode.is-active {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .curved-top-sheet {
+      position: relative;
+      z-index: 15;
+      flex: none;
+      margin-top: calc(-1 * (max(14px, env(safe-area-inset-top)) + 50px));
+      padding: calc(max(14px, env(safe-area-inset-top)) + 56px) 20px 18px;
+      border-radius: 0 0 28px 28px;
+      background: radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(238, 242, 255, 0.92) 52%, rgba(220, 228, 255, 0.86) 100%);
+      border-bottom: 1px solid rgba(35, 55, 255, 0.14);
+      box-shadow:
+        inset 0 -1px 1px rgba(255, 255, 255, 0.9),
+        0 14px 32px rgba(19, 34, 196, 0.08);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sheet-scroll-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 16px 20px calc(92px + env(safe-area-inset-bottom));
+      margin-top: -12px;
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sheet-scroll-body::-webkit-scrollbar { display: none; }
+
+    .panel-pad {
+      padding: 4px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .glass-card {
+      border-radius: 20px;
+      padding: 16px;
+      background: radial-gradient(120% 90% at 12% 0%, rgba(255, 255, 255, 0.96) 0%, rgba(238, 242, 255, 0.85) 50%, rgba(226, 232, 255, 0.72) 100%);
+      border: 1px solid rgba(35, 55, 255, 0.13);
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        0 12px 28px rgba(19, 34, 196, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ctrl-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+    .ctrl-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-dim);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .profile-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: #FFFFFF;
+      border: 1px solid rgba(35, 55, 255, 0.16);
+      padding: 6px;
+      object-fit: contain;
+      flex: none;
+    }
+
+    .faq-item {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(11, 11, 13, 0.08);
+      padding: 11px 13px;
+    }
+    .faq-item summary {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item p {
+      margin: 7px 0 0;
+      font-size: 0.73rem;
+      line-height: 1.45;
+      color: var(--ink-dim);
+    }
+
+    .mono-switch {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 11, 13, 0.16);
+      background: #FFFFFF;
+      padding: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: background 0.15s ease;
+    }
+    .mono-switch.is-on {
+      background: #141418;
+      border-color: #26262E;
+      justify-content: flex-end;
+    }
+    .mono-switch span {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #141418;
+      display: block;
+    }
+    .mono-switch.is-on span {
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <div class="pwa-viewport">
+    <main class="app-shell">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <a href="/" class="brand" aria-label="SolTum Home">
+          <span class="logo-tile">
+            <svg width="19" height="19" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+              <path d="M11 1.5 19.2 6.25 11 11 2.8 6.25Z" fill="#2337FF" stroke="#0B0B0D" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M2.8 6.25V15.75L11 20.5V11M19.2 6.25V15.75L11 20.5" stroke="#0B0B0D" stroke-width="1.2" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">SolTum</span>
+        </a>
+
+        <div class="topbar-actions">
+          <a href="https://github.com/SolTumLabs/soltum" target="_blank" rel="noopener noreferrer" class="oss-pill" aria-label="SolTum Open Source on GitHub">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+            </svg>
+            <span>open source</span>
+          </a>
+          <button type="button" class="connect-btn" id="btn-connect-wallet">
+            <span class="connect-dot" id="connect-dot" style="display:none"></span>
+            <span id="connect-btn-label">Connect</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="dock-page-0" class="dock-page is-active">
+      <!-- BALANCE HEADER -->
+      <section class="balance-block" aria-label="Vault Balance">
+        <div class="balance-label-row">
+          <span>Total Vault Balance</span>
+          <button type="button" class="eye-btn" id="btn-hide-bal" aria-label="Toggle balance visibility">
+            <svg id="eye-open" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10Z"/>
+              <circle cx="10" cy="10" r="2.2"/>
+            </svg>
+            <svg id="eye-closed" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+              <path d="M3 3l14 14M8.5 8.6a2.2 2.2 0 0 0 2.9 2.9M5.2 5.4C3.3 6.8 2 10 2 10s3 5.5 8 5.5c1.5 0 2.8-.4 3.9-1M17.9 10s-1.3-2.5-3.6-4.1"/>
+            </svg>
+          </button>
+        </div>
+        <div class="balance-main-row">
+          <span class="balance-usd" id="bal-usd">$0.00</span>
+          <button type="button" class="balance-sol-toggle" id="btn-bal-expand" aria-expanded="false">
+            <span id="bal-sol">0.00 SOL</span>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6l4 4 4-4"/>
+            </svg>
+          </button>
+        </div>
+        <div class="balance-breakdown" id="bal-breakdown">
+          <span id="bal-split">0.00 Liquid · 0.00 Staked</span>
+          <span>·</span>
+          <a id="bal-solscan" href="https://solscan.io/account/BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3" target="_blank" rel="noopener noreferrer">Solscan ↗</a>
+        </div>
+      </section>
+
+      <!-- SWIPEABLE FLIP CARDS (GmGn, Maestro, PumpFun, Fomo) -->
+      <section class="cards-rail" id="cards-rail" aria-label="Session Limit Cards">
+        <article class="credit-card card-v1" data-card-id="gmgn" aria-label="GmGn Card"></article>
+        <article class="credit-card card-v2" data-card-id="maestro" aria-label="Maestro Card"></article>
+        <article class="credit-card card-v3" data-card-id="pumpfun" aria-label="PumpFun Card"></article>
+        <article class="credit-card card-v4" data-card-id="fomo" aria-label="Fomo Card"></article>
+      </section>
+
+      <div class="card-dots" id="card-dots" aria-hidden="true">
+        <span class="dot is-active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <!-- SEND & DEPOSIT -->
+      <section class="actions-row" aria-label="Primary Actions">
+        <button type="button" class="action-btn btn-send" id="btn-send">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/>
+          </svg>
+          <span>Send</span>
+        </button>
+        <button type="button" class="action-btn btn-deposit" id="btn-deposit">
+          <svg id="deposit-lock-ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="7" width="9" height="6.5" rx="1.8"/>
+            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
+          </svg>
+          <svg id="deposit-arrow-ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+            <path d="M11.5 4.5 4.5 11.5M10.5 11.5h-6v-6"/>
+          </svg>
+          <span>Deposit</span>
+        </button>
+      </section>
+
+      <!-- QUICK MODULES -->
+      <section class="modules-row" aria-label="Quick Modules">
+        <button type="button" class="module-tile" id="mod-stake">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3v14M5 8l5-5 5 5"/>
+          </svg>
+          <span>Stake</span>
+        </button>
+        <button type="button" class="module-tile" id="mod-shield" disabled title="Shielded Pool coming soon">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 2.5 16.5 5.2v4.6c0 4.1-2.8 6.8-6.5 7.9-3.7-1.1-6.5-3.8-6.5-7.9V5.2L10 2.5Z"/>
+          </svg>
+          <span>Shield</span>
+        </button>
+        <button type="button" class="module-tile" id="mod-swap">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h11l-3-3M16 13H5l3 3"/>
+          </svg>
+          <span>Swap</span>
+        </button>
+      </section>
+
+      <!-- OPEN HOLDINGS / ACTIVITY (NO BOX) -->
+      <section class="holdings-wrap" aria-label="Holdings and Activity">
+        <div class="holdings-head">
+          <span class="holdings-title" id="holdings-title">Coins</span>
+          <div class="seg-toggle" role="tablist" aria-label="View switch">
+            <button type="button" class="seg-btn is-active" data-view-tab="coins" role="tab" aria-selected="true">Coins</button>
+            <button type="button" class="seg-btn" data-view-tab="activity" role="tab" aria-selected="false">Activity</button>
+          </div>
+        </div>
+        <div class="holdings-list" id="holdings-list"></div>
+      </section>
+      </div>
+
+      <!-- DOCK PAGE 1: ON-CHAIN VAULT CONTROLS + COINS/ACTIVITY -->
+      <div id="dock-page-1" class="dock-page is-sheet-mode"></div>
+
+      <!-- DOCK PAGE 2: PROFILE, SETTINGS & HOW QUANTUM WALLET WORKS -->
+      <div id="dock-page-2" class="dock-page is-sheet-mode"></div>
+
+      <!-- BOTTOM FLOATING DOCK -->
+      <nav class="dock-wrap" aria-label="Wallet Navigation">
+        <div class="floating-dock">
+          <button type="button" class="dock-btn is-active" data-dock="0" aria-label="Wallet">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="15" height="11" rx="2.8"/>
+              <path d="M13.5 10h4"/>
+            </svg>
+          </button>
+          <button type="button" class="dock-btn" data-dock="1" aria-label="Activity">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10h3.5l2-4.5 3 9 2-4.5H17"/>
+            </svg>
+          </button>
+          <button type="button" class="dock-btn" data-dock="2" aria-label="Security">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4.5" y="9" width="11" height="8" rx="2"/>
+              <path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </main>
+  </div>
+
+  <!-- CONNECT WALLET MODAL -->
+  <div class="modal-backdrop" id="wallet-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="wallet-modal" id="wallet-modal-content"></div>
+  </div>
+
+  <script src="/wallet-crypto.js"></script>
+  <script src="/wots-browser.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/wallet-sw.js", { scope: "/wallet" }).catch(() => {});
+    }
+
+    const rail = document.getElementById("cards-rail");
+    const dots = document.querySelectorAll("#card-dots .dot");
+    const cards = document.querySelectorAll(".credit-card");
+
+    if (rail && dots.length) {
+      rail.addEventListener("scroll", () => {
+        const firstCard = cards[0];
+        if (!firstCard) return;
+        const step = firstCard.offsetWidth + 14;
+        const idx = Math.max(0, Math.min(cards.length - 1, Math.round(rail.scrollLeft / step)));
+        dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+      }, { passive: true });
+    }
+
+    let balHidden = localStorage.getItem("soltum_wallet_hide_bal") === "1";
+
+    cards.forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+        card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+      });
+    });
+
+    const DEFAULT_CARDS = {
+      gmgn:    { name: "GmGn",    logo: "https://www.google.com/s2/favicons?domain=gmgn.ai&sz=64",       balance: 0.00, limit: 1.00 },
+      maestro: { name: "Maestro", logo: "https://www.google.com/s2/favicons?domain=maestrobots.com&sz=64", balance: 0.00, limit: 1.50 },
+      pumpfun: { name: "PumpFun", logo: "https://www.google.com/s2/favicons?domain=pump.fun&sz=64",      balance: 0.00, limit: 0.50 },
+      fomo:    { name: "Fomo",    logo: "https://www.google.com/s2/favicons?domain=fomo.family&sz=64",   balance: 0.00, limit: 0.25 },
+    };
+
+    let cardConfigs = (() => {
+      try {
+        const raw = localStorage.getItem("soltum_wallet_cards_v2");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = {};
+          for (const k of Object.keys(DEFAULT_CARDS)) {
+            merged[k] = { ...DEFAULT_CARDS[k], ...(parsed[k] || {}), logo: DEFAULT_CARDS[k].logo, balance: 0.00 };
+          }
+          return merged;
+        }
+      } catch {}
+      return { ...DEFAULT_CARDS };
+    })();
+
+    function saveCardConfigs() {
+      localStorage.setItem("soltum_wallet_cards_v2", JSON.stringify(cardConfigs));
+    }
+
+    function renderCards() {
+      cards.forEach((cardEl) => {
+        const id = cardEl.dataset.cardId;
+        const cfg = cardConfigs[id] || DEFAULT_CARDS[id];
+        if (!cfg) return;
+        const balStr = balHidden ? "•••" : cfg.balance.toFixed(2);
+        const limStr = balHidden ? "•••" : cfg.limit.toFixed(2);
+        cardEl.innerHTML = `
+          <div class="card-inner">
+            <div class="card-face card-front">
+              <div class="card-top">
+                <div class="card-brand">
+                  <img class="card-logo" src="${cfg.logo}" alt="${cfg.name}" />
+                  <span class="card-name">${cfg.name}</span>
+                </div>
+                <span class="card-flip-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 7A5 5 0 0 0 4.5 4.5L3 6M3 3v3h3M3 9a5 5 0 0 0 8.5 2.5L13 10M13 13v-3h-3"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="card-mid">
+                <div class="card-bal-big">${balStr}<span>/ ${limStr} SOL</span></div>
+              </div>
+              <div class="card-bottom">
+                <span>Limit · ${cfg.limit.toFixed(2)} SOL</span>
+                <span>Tap to edit</span>
+              </div>
+            </div>
+            <div class="card-face card-back">
+              <div class="card-top">
+                <span class="card-name">${cfg.name} · Limit</span>
+                <button type="button" class="card-flip-icon" data-close-flip="${id}" aria-label="Flip back">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                    <path d="M4 4l8 8M12 4l-8 8"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="card-edit-row">
+                <input type="number" step="0.05" min="0.01" class="card-limit-input" data-limit-input="${id}" value="${cfg.limit.toFixed(2)}" aria-label="${cfg.name} SOL Limit" />
+                <button type="button" class="card-save-btn" data-save-limit="${id}">Save</button>
+              </div>
+              <div class="card-presets">
+                ${[0.25, 0.5, 1.0, 2.5].map((p) => `<button type="button" class="preset-btn ${Math.abs(cfg.limit - p) < 0.001 ? "is-selected" : ""}" data-preset="${id}:${p}">${p}</button>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    if (rail) {
+      rail.addEventListener("click", (e) => {
+        const presetBtn = e.target.closest("[data-preset]");
+        if (presetBtn) {
+          e.stopPropagation();
+          const [id, val] = presetBtn.dataset.preset.split(":");
+          const inp = rail.querySelector(`[data-limit-input="${id}"]`);
+          if (inp) inp.value = Number(val).toFixed(2);
+          presetBtn.parentElement.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("is-selected"));
+          presetBtn.classList.add("is-selected");
+          return;
+        }
+
+        const saveBtn = e.target.closest("[data-save-limit]");
+        if (saveBtn) {
+          e.stopPropagation();
+          const id = saveBtn.dataset.saveLimit;
+          const inp = rail.querySelector(`[data-limit-input="${id}"]`);
+          const val = Math.max(0.01, parseFloat(inp?.value || "0.25") || 0.25);
+          cardConfigs[id].limit = val;
+          saveCardConfigs();
+          const cardEl = saveBtn.closest(".credit-card");
+          cardEl?.classList.remove("is-flipped");
+          setTimeout(renderCards, 260);
+          return;
+        }
+
+        const closeBtn = e.target.closest("[data-close-flip]");
+        if (closeBtn) {
+          e.stopPropagation();
+          closeBtn.closest(".credit-card")?.classList.remove("is-flipped");
+          return;
+        }
+
+        if (e.target.closest("input")) {
+          e.stopPropagation();
+          return;
+        }
+
+        const cardEl = e.target.closest(".credit-card");
+        if (cardEl && !cardEl.classList.contains("is-flipped")) {
+          cardEl.classList.add("is-flipped");
+        }
+      });
+    }
+
+    renderCards();
+
+    document.querySelectorAll(".dock-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        const idx = btn.dataset.dock;
+        const shell = document.querySelector(".app-shell");
+        shell?.classList.toggle("is-locked-scroll", idx !== "0");
+        document.querySelectorAll(".dock-page").forEach((p, i) => p.classList.toggle("is-active", String(i) === idx));
+        if (idx === "0") shell?.scrollTo({ top: 0, behavior: "smooth" });
+        if (idx === "1") renderControlsPage();
+        if (idx === "2") renderProfilePage();
+      });
+    });
+
+    document.getElementById("mod-stake")?.addEventListener("click", () => {
+      if (!walletSession) return openWalletModal("menu");
+      openWalletModal("stake");
+    });
+    document.getElementById("mod-swap")?.addEventListener("click", () => {
+      if (!walletSession) return openWalletModal("menu");
+      openWalletModal("swap");
+    });
+
+    // Balance Header: 100% Real On-Chain Vault + Normal Wallet + Staked + SPL + Activity (Zero Simulation)
+    const SOLTUM_PROGRAM_ID = "HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa";
+    const STAKE_PROGRAM_ID = "Stake11111111111111111111111111111111111111";
+    const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+    const SOLTUM_MINT = "EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump";
+    const RPCS = ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"];
+
+    function deriveVaultPda(ownerStr) {
+      const W3 = window.SolTumWalletCrypto;
+      const progId = new W3.PublicKey(SOLTUM_PROGRAM_ID);
+      const ownerPub = new W3.PublicKey(ownerStr);
+      const [vaultPda] = W3.PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_vault"), ownerPub.toBytes()], progId);
+      return vaultPda.toBase58();
+    }
+
+    function ensureDefaultQuantumWallet() {
+      if (localStorage.getItem("soltum_wallet_disconnected") === "1") return null;
+      try {
+        const existing = localStorage.getItem("soltum_wallet_session_v1");
+        if (existing) return JSON.parse(existing);
+      } catch {}
+      try {
+        const W3 = window.SolTumWalletCrypto;
+        const WOTS = window.SolTumWots;
+        if (!W3 || !WOTS) return null;
+        const kp = W3.Keypair.generate();
+        const owner = kp.publicKey.toBase58();
+        const vault = deriveVaultPda(owner);
+        const sec = W3.bs58.encode(kp.secretKey);
+        const rawSeed = new Uint8Array(32);
+        crypto.getRandomValues(rawSeed);
+        const seedHex = Array.from(rawSeed, (b) => b.toString(16).padStart(2, "0")).join("");
+        const wots = WOTS.buildDualSubtreeRoot(rawSeed, undefined, 9);
+        const rootHex = Array.from(wots.root, (b) => b.toString(16).padStart(2, "0")).join("");
+        localStorage.setItem("soltum_gas_secret_v1", sec);
+        localStorage.setItem(`soltum_wots_seed_v1_${owner}`, seedHex);
+        const session = { kind: "Quantum Wallet", ownerAddress: owner, vaultAddress: vault, wotsRootHex: rootHex };
+        localStorage.setItem("soltum_wallet_session_v1", JSON.stringify(session));
+        return session;
+      } catch {
+        return null;
+      }
+    }
+
+    let walletSession = ensureDefaultQuantumWallet();
+
+    function saveWalletSession(s) {
+      walletSession = s;
+      if (s) {
+        localStorage.removeItem("soltum_wallet_disconnected");
+        localStorage.setItem("soltum_wallet_session_v1", JSON.stringify(s));
+      } else {
+        localStorage.setItem("soltum_wallet_disconnected", "1");
+        localStorage.removeItem("soltum_wallet_session_v1");
+      }
+      updateConnectButton();
+      updateDepositLockIcon();
+    }
+
+    function isDepositUnlocked() {
+      const v = walletSession?.vaultAddress;
+      return Boolean(v && localStorage.getItem(`soltum_deposit_unlocked_2x_${v}`) === "1");
+    }
+
+    function updateDepositLockIcon() {
+      const lockIco = document.getElementById("deposit-lock-ico");
+      const arrIco = document.getElementById("deposit-arrow-ico");
+      const unlocked = isDepositUnlocked();
+      if (lockIco) lockIco.style.display = unlocked ? "none" : "block";
+      if (arrIco) arrIco.style.display = unlocked ? "block" : "none";
+    }
+
+    function activeVaultAddress() {
+      return walletSession?.vaultAddress || null;
+    }
+
+    function activeOwnerAddress() {
+      return walletSession?.ownerAddress || null;
+    }
+
+    function updateConnectButton() {
+      const lbl = document.getElementById("connect-btn-label");
+      const dot = document.getElementById("connect-dot");
+      const solscanLink = document.getElementById("bal-solscan");
+      const addr = walletSession?.vaultAddress || walletSession?.ownerAddress;
+      if (addr) {
+        lbl.textContent = addr.slice(0, 4) + "…" + addr.slice(-4);
+        if (dot) dot.style.display = "inline-block";
+      } else {
+        lbl.textContent = "Connect";
+        if (dot) dot.style.display = "none";
+      }
+      if (solscanLink) {
+        solscanLink.href = addr ? `https://solscan.io/account/${activeVaultAddress() || addr}` : "https://solscan.io";
+      }
+    }
+
+    let balState = { usd: 0, sol: 0, vaultSol: 0, normalSol: 0, stakedSol: 0, solPrice: 150, usdc: 0, soltum: 0, vaultInitialized: false, isFrozen: false, leavesUsed: 0, loaded: false };
+    let activeTab = "coins";
+    let recentTxs = [];
+    let stakeAccountsList = [];
+    let lastControlProof = "";
+    let lastControlErr = "";
+
+    const elUsd = document.getElementById("bal-usd");
+    const elSol = document.getElementById("bal-sol");
+    const elSplit = document.getElementById("bal-split");
+    const btnHide = document.getElementById("btn-hide-bal");
+    const eyeOpen = document.getElementById("eye-open");
+    const eyeClosed = document.getElementById("eye-closed");
+    const btnExpand = document.getElementById("btn-bal-expand");
+    const elBreakdown = document.getElementById("bal-breakdown");
+    const elHoldingsList = document.getElementById("holdings-list");
+    const elHoldingsTitle = document.getElementById("holdings-title");
+
+    function renderBalance() {
+      const visText = balHidden ? "Hidden" : "Visible";
+      if (!walletSession) {
+        elUsd.textContent = "$0.00";
+        elSol.textContent = "0.00 SOL";
+        elSplit.textContent = "Not connected · Connect wallet";
+        eyeOpen.style.display = balHidden ? "none" : "block";
+        eyeClosed.style.display = balHidden ? "block" : "none";
+        return;
+      }
+      if (balHidden) {
+        elUsd.textContent = "$••••";
+        elSol.textContent = "••• SOL";
+        elSplit.textContent = `Vault ••• · Wallet ••• · Staked ••• · ${visText}`;
+        eyeOpen.style.display = "none";
+        eyeClosed.style.display = "block";
+      } else {
+        elUsd.textContent = "$" + balState.usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        elSol.textContent = balState.sol.toFixed(2) + " SOL";
+        elSplit.textContent = `Vault ${balState.vaultSol.toFixed(2)} · Wallet ${balState.normalSol.toFixed(2)} · Staked ${balState.stakedSol.toFixed(2)} · ${visText}`;
+        eyeOpen.style.display = "block";
+        eyeClosed.style.display = "none";
+      }
+    }
+
+    function renderHoldings() {
+      if (!elHoldingsList) return;
+      const vaultAddr = activeVaultAddress();
+      const ownerAddr = activeOwnerAddress();
+      if (activeTab === "coins") {
+        if (elHoldingsTitle) elHoldingsTitle.textContent = "Coins";
+        const tokens = [
+          {
+            sym: "SOL",
+            name: "Solana",
+            sub: walletSession ? "Vault + Wallet + Staked" : "Connect wallet",
+            logo: "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png",
+            amt: balState.sol.toFixed(2) + " SOL",
+            usd: "$" + (balState.sol * balState.solPrice).toFixed(2),
+            tag: "Native",
+            href: vaultAddr ? `https://solscan.io/account/${vaultAddr}` : "https://solscan.io",
+          },
+          {
+            sym: "USDC",
+            name: "USD Coin",
+            sub: "SPL Token",
+            logo: "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png",
+            amt: balState.usdc.toFixed(2) + " USDC",
+            usd: "$" + balState.usdc.toFixed(2),
+            tag: "Stable",
+            href: `https://solscan.io/token/${USDC_MINT}`,
+          },
+          {
+            sym: "ST",
+            name: "SolTum",
+            sub: "$SOLTUM",
+            logo: "/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png",
+            amt: balState.soltum.toLocaleString("en-US", { maximumFractionDigits: 0 }) + " SOLTUM",
+            usd: "On-chain",
+            tag: "Token",
+            href: `https://solscan.io/token/${SOLTUM_MINT}`,
+          },
+        ];
+        elHoldingsList.innerHTML = tokens.map((t) => `
+          <a class="token-row" href="${t.href}" target="_blank" rel="noopener noreferrer">
+            <div class="token-left">
+              <div class="token-icon"><img src="${t.logo}" alt="${t.name}" /></div>
+              <div class="token-meta">
+                <span class="token-bal-left">${balHidden ? "••••" : t.amt}</span>
+                <span class="token-sub">${t.name} · ${t.sub}</span>
+              </div>
+            </div>
+            <div class="token-right">
+              <span class="token-usd">${balHidden ? "••••" : t.usd}</span>
+              <span class="token-tag">${t.tag}</span>
+            </div>
+          </a>
+        `).join("");
+      } else {
+        if (elHoldingsTitle) elHoldingsTitle.textContent = "Activity";
+        if (!walletSession) {
+          elHoldingsList.innerHTML = `<div class="token-row"><span class="token-sub">Connect wallet to view on-chain activity.</span></div>`;
+          return;
+        }
+        if (!balState.loaded) {
+          elHoldingsList.innerHTML = `<div class="token-row"><span class="token-sub">Fetching on-chain activity…</span></div>`;
+          return;
+        }
+        if (!recentTxs.length) {
+          elHoldingsList.innerHTML = `<div class="token-row"><span class="token-sub">No on-chain activity yet for ${vaultAddr.slice(0,4)}…${vaultAddr.slice(-4)} or ${ownerAddr.slice(0,4)}…${ownerAddr.slice(-4)}.</span></div>`;
+          return;
+        }
+        elHoldingsList.innerHTML = recentTxs.map((tx) => {
+          const shortSig = tx.signature.slice(0, 6) + "…" + tx.signature.slice(-6);
+          const timeStr = tx.blockTime ? new Date(tx.blockTime * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Recent";
+          const statusStr = tx.err ? "Failed" : "Confirmed";
+          const srcTag = tx._source || "Chain";
+          return `
+            <a class="token-row" href="https://solscan.io/tx/${tx.signature}" target="_blank" rel="noopener noreferrer">
+              <div class="token-left">
+                <div class="token-icon">↗</div>
+                <div class="token-meta">
+                  <span class="token-bal-left">${shortSig}</span>
+                  <span class="token-sub">${srcTag} · ${statusStr} · ${timeStr}</span>
+                </div>
+              </div>
+              <div class="token-right">
+                <span class="token-usd">Solscan ↗</span>
+              </div>
+            </a>
+          `;
+        }).join("");
+      }
+    }
+
+    document.querySelectorAll("[data-view-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.viewTab;
+        document.querySelectorAll("[data-view-tab]").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        renderHoldings();
+      });
+    });
+
+    if (btnHide) {
+      btnHide.addEventListener("click", () => {
+        balHidden = !balHidden;
+        localStorage.setItem("soltum_wallet_hide_bal", balHidden ? "1" : "0");
+        renderBalance();
+        renderCards();
+        renderHoldings();
+      });
+    }
+
+    if (btnExpand && elBreakdown) {
+      btnExpand.addEventListener("click", () => {
+        const open = elBreakdown.classList.toggle("is-open");
+        btnExpand.classList.toggle("is-open", open);
+        btnExpand.setAttribute("aria-expanded", String(open));
+      });
+    }
+
+    async function rpcBatch(calls) {
+      const payload = calls.map((c, idx) => ({ jsonrpc: "2.0", id: idx + 1, method: c[0], params: c[1] }));
+      for (const url of RPCS) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            const byId = new Map(data.map((d) => [d.id, d.result]));
+            return calls.map((_, i) => byId.get(i + 1) ?? null);
+          }
+        } catch {}
+      }
+      return calls.map(() => null);
+    }
+
+    async function fetchSolPriceUsd() {
+      try {
+        const cached = JSON.parse(localStorage.getItem("soltum_sol_price_v1") || "null");
+        if (cached && Date.now() - cached.ts < 60000) return cached.price;
+      } catch {}
+      try {
+        const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd");
+        const j = await r.json();
+        if (j?.solana?.usd) {
+          const price = Number(j.solana.usd);
+          localStorage.setItem("soltum_sol_price_v1", JSON.stringify({ price, ts: Date.now() }));
+          return price;
+        }
+      } catch {}
+      return balState.solPrice || 150;
+    }
+
+    async function loadLiveBalance() {
+      updateConnectButton();
+      updateDepositLockIcon();
+      const targetVault = activeVaultAddress();
+      const targetOwner = activeOwnerAddress();
+
+      if (!targetVault || !targetOwner) {
+        balState = { usd: 0, sol: 0, vaultSol: 0, normalSol: 0, stakedSol: 0, solPrice: 150, usdc: 0, soltum: 0, loaded: true };
+        recentTxs = [];
+        renderBalance();
+        renderHoldings();
+        return;
+      }
+
+      // Instant <1ms paint from local cache (stale-while-revalidate)
+      const cacheKey = `soltum_bal_cache_v1_${targetVault}`;
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (cached) {
+          balState = { ...cached.balState, loaded: true };
+          recentTxs = cached.recentTxs || [];
+          renderBalance();
+          renderHoldings();
+        }
+      } catch {}
+
+      // 1 single batched HTTP POST for Vault (full data) + Wallet + SPL + Token-2022 + Activity (~150ms)
+      const batchPromise = rpcBatch([
+        ["getAccountInfo", [targetVault, { encoding: "base64" }]],
+        ["getBalance", [targetOwner]],
+        ["getTokenAccountsByOwner", [targetVault, { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }, { encoding: "jsonParsed" }]],
+        ["getTokenAccountsByOwner", [targetVault, { programId: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" }, { encoding: "jsonParsed" }]],
+        ["getTokenAccountsByOwner", [targetOwner, { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }, { encoding: "jsonParsed" }]],
+        ["getTokenAccountsByOwner", [targetOwner, { programId: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" }, { encoding: "jsonParsed" }]],
+        ["getSignaturesForAddress", [targetVault, { limit: 6 }]],
+        ["getSignaturesForAddress", [targetOwner, { limit: 6 }]],
+      ]);
+
+      const [batchRes, solPrice] = await Promise.all([batchPromise, fetchSolPriceUsd()]);
+      const [vaultInfoRes, ownerBalRes, splV1, splV2, splO1, splO2, sigsV, sigsO] = batchRes;
+
+      const vaultInitialized = Boolean(vaultInfoRes?.value && vaultInfoRes.value.owner === SOLTUM_PROGRAM_ID);
+      let isFrozen = false;
+      let leavesUsed = 0;
+      if (vaultInitialized && vaultInfoRes?.value?.data?.[0]) {
+        try {
+          const bin = atob(vaultInfoRes.value.data[0]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          if (bytes.length >= 323) {
+            isFrozen = bytes[136] === 1;
+            const dv = new DataView(bytes.buffer);
+            for (let w = 0; w < 8; w++) {
+              let word = dv.getBigUint64(195 + w * 8, true);
+              while (word > 0n) {
+                if (word & 1n) leavesUsed++;
+                word >>= 1n;
+              }
+            }
+          }
+        } catch {}
+      }
+      const vaultSol = (vaultInfoRes?.value?.lamports ?? 0) / 1e9;
+      const normalSol = (ownerBalRes?.value ?? 0) / 1e9;
+      const stakedSol = balState.stakedSol || 0;
+      const sol = vaultSol + normalSol + stakedSol;
+
+      let usdc = 0;
+      let soltum = 0;
+      const allAccs = [...(splV1?.value || []), ...(splV2?.value || []), ...(splO1?.value || []), ...(splO2?.value || [])];
+      for (const acc of allAccs) {
+        const info = acc?.account?.data?.parsed?.info;
+        const amt = Number(info?.tokenAmount?.uiAmount || 0);
+        if (info?.mint === USDC_MINT) usdc += amt;
+        if (info?.mint === SOLTUM_MINT) soltum += amt;
+      }
+
+      const txMap = new Map();
+      for (const tx of (Array.isArray(sigsV) ? sigsV : [])) txMap.set(tx.signature, { ...tx, _source: "Vault" });
+      for (const tx of (Array.isArray(sigsO) ? sigsO : [])) if (!txMap.has(tx.signature)) txMap.set(tx.signature, { ...tx, _source: "Wallet" });
+      recentTxs = Array.from(txMap.values()).sort((a, b) => (b.blockTime || 0) - (a.blockTime || 0)).slice(0, 8);
+
+      balState = { usd: sol * solPrice + usdc, sol, vaultSol, normalSol, stakedSol, solPrice, usdc, soltum, vaultInitialized, isFrozen, leavesUsed, loaded: true };
+      renderBalance();
+      renderHoldings();
+      renderControlsPage();
+      renderProfilePage();
+      try { localStorage.setItem(cacheKey, JSON.stringify({ balState, recentTxs })); } catch {}
+
+      // Non-blocking background stake lookup (direct mainnet-beta so publicnode doesn't stall UI)
+      Promise.all([
+        fetch("https://api.mainnet-beta.solana.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "getProgramAccounts",
+            params: [STAKE_PROGRAM_ID, { encoding: "jsonParsed", filters: [{ memcmp: { offset: 44, bytes: targetVault } }] }],
+          }),
+        }).then((r) => r.json()).catch(() => null),
+        fetch("https://api.mainnet-beta.solana.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 2,
+            method: "getProgramAccounts",
+            params: [STAKE_PROGRAM_ID, { encoding: "jsonParsed", filters: [{ memcmp: { offset: 12, bytes: targetOwner } }] }],
+          }),
+        }).then((r) => r.json()).catch(() => null),
+      ]).then(([resV, resO]) => {
+        const map = new Map();
+        for (const item of [...(resV?.result || []), ...(resO?.result || [])]) {
+          if (item?.pubkey) map.set(item.pubkey, item);
+        }
+        stakeAccountsList = Array.from(map.values()).map((acc) => {
+          const parsed = acc?.account?.data?.parsed;
+          const meta = parsed?.info?.meta || {};
+          const del = parsed?.info?.stake?.delegation;
+          let state = "inactive";
+          if (del) {
+            if (del.deactivationEpoch && del.deactivationEpoch !== "18446744073709551615") state = "deactivating";
+            else state = "active";
+          }
+          return {
+            pubkey: acc.pubkey,
+            lamports: acc?.account?.lamports ?? 0,
+            state,
+            staker: meta?.authorized?.staker || "",
+            withdrawer: meta?.authorized?.withdrawer || "",
+          };
+        });
+        let stk = 0;
+        for (const s of stakeAccountsList) stk += s.lamports / 1e9;
+        if (stk !== balState.stakedSol) {
+          balState.stakedSol = stk;
+          balState.sol = balState.vaultSol + balState.normalSol + stk;
+          balState.usd = balState.sol * balState.solPrice + balState.usdc;
+          renderBalance();
+          renderHoldings();
+          try { localStorage.setItem(cacheKey, JSON.stringify({ balState, recentTxs })); } catch {}
+        }
+      }).catch(() => {});
+    }
+
+    loadLiveBalance();
+
+    // ================= CONNECT WALLET, DEPOSIT LOCK (2x CONFIRM) & SEND =================
+    const modalBackdrop = document.getElementById("wallet-modal-backdrop");
+    const modalContent = document.getElementById("wallet-modal-content");
+    const btnConnect = document.getElementById("btn-connect-wallet");
+    const btnDeposit = document.getElementById("btn-deposit");
+    const btnSend = document.getElementById("btn-send");
+
+    if (btnDeposit) {
+      btnDeposit.addEventListener("click", () => {
+        if (!walletSession) return openWalletModal("menu");
+        if (!isDepositUnlocked()) return openWalletModal("deposit-lock");
+        openWalletModal("deposit");
+      });
+    }
+
+    if (btnSend) {
+      btnSend.addEventListener("click", () => {
+        if (!walletSession) return openWalletModal("menu");
+        openWalletModal("send");
+      });
+    }
+
+    async function deriveSolanaFromMnemonic(phrase, passphrase = "") {
+      const words = phrase.trim().toLowerCase().replace(/\s+/g, " ");
+      if (words.split(" ").length < 12) throw new Error("Enter a valid 12 or 24-word recovery phrase.");
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey("raw", enc.encode(words), "PBKDF2", false, ["deriveBits"]);
+      const seedBits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", salt: enc.encode("mnemonic" + passphrase), iterations: 2048, hash: "SHA-512" },
+        keyMat,
+        512
+      );
+      async function hmac512(keyBytes, dataBytes) {
+        const k = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
+        return new Uint8Array(await crypto.subtle.sign("HMAC", k, dataBytes));
+      }
+      let I = await hmac512(enc.encode("ed25519 seed"), new Uint8Array(seedBits));
+      let key = I.slice(0, 32);
+      let chain = I.slice(32, 64);
+      const path = [0x8000002c, 0x800001f5, 0x80000000, 0x80000000]; // m/44'/501'/0'/0'
+      for (const idx of path) {
+        const data = new Uint8Array(37);
+        data[0] = 0;
+        data.set(key, 1);
+        new DataView(data.buffer).setUint32(33, idx, false);
+        I = await hmac512(chain, data);
+        key = I.slice(0, 32);
+        chain = I.slice(32, 64);
+      }
+      return window.SolTumWalletCrypto.Keypair.fromSeed(key);
+    }
+
+    async function anchorDiscBrowser(ixName) {
+      const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`global:${ixName}`));
+      return new Uint8Array(h).slice(0, 8);
+    }
+
+    function getActiveExtensionProvider() {
+      if (walletSession?.kind === "Phantom") return window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);
+      if (walletSession?.kind === "Solana Wallet") return window.solflare || window.backpack || window.solana || null;
+      return null;
+    }
+
+    function getLocalKeypair() {
+      const W3 = window.SolTumWalletCrypto;
+      const gasSec = localStorage.getItem("soltum_gas_secret_v1");
+      if (!gasSec) return null;
+      try { return W3.Keypair.fromSecretKey(W3.bs58.decode(gasSec)); } catch { return null; }
+    }
+
+    async function signAndSendWalletTx(conn, tx) {
+      const provider = getActiveExtensionProvider();
+      const localKp = getLocalKeypair();
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+      tx.recentBlockhash = blockhash;
+      if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
+        const feePub = new window.SolTumWalletCrypto.PublicKey(walletSession.ownerAddress);
+        tx.feePayer = feePub;
+        let sig;
+        if (typeof provider.signAndSendTransaction === "function") {
+          const res = await provider.signAndSendTransaction(tx);
+          sig = res?.signature || res;
+        } else {
+          const signed = await provider.signTransaction(tx);
+          sig = await conn.sendRawTransaction(signed.serialize());
+        }
+        await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+        return sig;
+      }
+      if (localKp) {
+        tx.feePayer = localKp.publicKey;
+        tx.sign(localKp);
+        const sig = await conn.sendRawTransaction(tx.serialize());
+        await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+        return sig;
+      }
+      throw new Error("No active signer key or wallet extension connected.");
+    }
+
+    function assertOwnerSigner() {
+      const provider = getActiveExtensionProvider();
+      const localKp = getLocalKeypair();
+      const targetOwner = walletSession?.ownerAddress;
+      if (!targetOwner) throw new Error("No wallet connected.");
+      if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
+        const extPub = provider.publicKey?.toBase58?.() || provider.publicKey?.toString?.();
+        if (extPub === targetOwner) return;
+      }
+      if (localKp && localKp.publicKey.toBase58() === targetOwner) return;
+      throw new Error(`Owner signer (${targetOwner.slice(0, 4)}…${targetOwner.slice(-4)}) required. WOTS-only mode can withdraw/unfreeze only.`);
+    }
+
+    async function depositToVaultOnChain(amountSol) {
+      assertOwnerSigner();
+      const W3 = window.SolTumWalletCrypto;
+      const WOTS = window.SolTumWots;
+      if (!W3 || !WOTS) throw new Error("Crypto bundles not loaded.");
+      const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID);
+      const ownerPub = new PublicKey(walletSession.ownerAddress);
+      const vaultPub = new PublicKey(walletSession.vaultAddress);
+
+      const tx = new Transaction();
+      const info = await conn.getAccountInfo(vaultPub);
+      if (!info) {
+        const sKey = `soltum_wots_seed_v1_${ownerPub.toBase58()}`;
+        let seedHex = localStorage.getItem(sKey) || "";
+        if (!seedHex || !/^[0-9a-fA-F]{64}$/.test(seedHex)) {
+          const raw = new Uint8Array(32);
+          crypto.getRandomValues(raw);
+          seedHex = Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join("");
+          localStorage.setItem(sKey, seedHex);
+        }
+        const seedBytes = Uint8Array.from(seedHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
+        const rootBytes = WOTS.buildDualSubtreeRoot(seedBytes, undefined, 9).root;
+        const initDisc = await anchorDiscBrowser("initialize_vault");
+        const initBuf = new Uint8Array(8 + 32 + 32 + 32 + 8 + 1 + 1 + 8 + 8 + 8);
+        initBuf.set(initDisc, 0);
+        initBuf.set(rootBytes, 8);
+        const dv = new DataView(initBuf.buffer);
+        dv.setBigInt64(104, 0n, true);
+        initBuf[112] = 1;
+        initBuf[113] = 1;
+        dv.setBigUint64(114, 10_000_000_000n, true);
+        dv.setBigUint64(122, 50_000_000_000n, true);
+        dv.setBigUint64(130, 100_000_000_000n, true);
+        tx.add(new TransactionInstruction({
+          programId: progId,
+          keys: [
+            { pubkey: ownerPub, isSigner: true, isWritable: true },
+            { pubkey: vaultPub, isSigner: false, isWritable: true },
+            { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          ],
+          data: initBuf,
+        }));
+      }
+
+      const depDisc = await anchorDiscBrowser("deposit_sol");
+      const depBuf = new Uint8Array(16);
+      depBuf.set(depDisc, 0);
+      new DataView(depBuf.buffer).setBigUint64(8, BigInt(Math.round(amountSol * 1_000_000_000)), true);
+      tx.add(new TransactionInstruction({
+        programId: progId,
+        keys: [
+          { pubkey: ownerPub, isSigner: true, isWritable: true },
+          { pubkey: vaultPub, isSigner: false, isWritable: true },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+        ],
+        data: depBuf,
+      }));
+      return signAndSendWalletTx(conn, tx);
+    }
+
+    async function sendWotsFromVaultOnChain(recipientStr, amountSol) {
+      const W3 = window.SolTumWalletCrypto;
+      const WOTS = window.SolTumWots;
+      if (!W3 || !WOTS) throw new Error("Crypto bundles not loaded.");
+      const owner = walletSession.ownerAddress;
+      const seedHex = localStorage.getItem(`soltum_wots_seed_v1_${owner}`) || "";
+      if (!/^[0-9a-fA-F]{64}$/.test(seedHex)) throw new Error("WOTS+ seed not found for this vault. Import your WOTS+ key first.");
+      const mainSeed = Uint8Array.from(seedHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
+      const { leaves } = WOTS.buildDualSubtreeRoot(mainSeed, undefined, 9);
+
+      const { Connection, PublicKey, Transaction, TransactionInstruction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID);
+      const vaultPub = new PublicKey(walletSession.vaultAddress);
+      const recipientPub = new PublicKey(recipientStr);
+
+      const info = await conn.getAccountInfo(vaultPub);
+      if (!info || !info.data || info.data.length < 323) throw new Error("Quantum Vault is not initialized on-chain yet. Deposit from Normal Wallet first.");
+      if (recipientPub.toBase58() === vaultPub.toBase58()) throw new Error("Recipient cannot be the Vault PDA itself.");
+      if (info.data[136] === 1) throw new Error("Quantum Vault is frozen on-chain. Unfreeze it in the Controls tab first.");
+      const minRent = await conn.getMinimumBalanceForRentExemption(info.data.length);
+      const maxSendableLamports = Math.max(0, info.lamports - minRent);
+      const amountLamports = BigInt(Math.round(amountSol * 1_000_000_000));
+      if (amountLamports > BigInt(maxSendableLamports)) {
+        throw new Error(`Max withdrawable from Vault is ${(maxSendableLamports / 1e9).toFixed(4)} SOL (rent reserve must stay in PDA).`);
+      }
+      const dv = new DataView(info.data.buffer, info.data.byteOffset, info.data.byteLength);
+      let leafIndex = -1;
+      for (let i = 0; i < 512; i++) {
+        const word = dv.getBigUint64(195 + Math.floor(i / 64) * 8, true);
+        if ((word & (1n << BigInt(i % 64))) === 0n) { leafIndex = i; break; }
+      }
+      if (leafIndex < 0) throw new Error("All 512 WOTS+ leaves spent.");
+
+      const expiryUnix = BigInt(Math.floor(Date.now() / 1000) + 600);
+      const digest = WOTS.computeWithdrawDigest(vaultPub.toBytes(), recipientPub.toBytes(), amountLamports, leafIndex, expiryUnix);
+      const { secretChains } = WOTS.deriveWotsLeaf(mainSeed, leafIndex);
+      const sig = WOTS.signWots(secretChains, digest);
+      const proof = WOTS.buildMerkleProof(leaves, leafIndex);
+
+      const disc = await anchorDiscBrowser("withdraw_wots");
+      const data = new Uint8Array(30 + sig.length + proof.length * 32);
+      const dataDv = new DataView(data.buffer);
+      data.set(disc, 0);
+      dataDv.setBigUint64(8, amountLamports, true);
+      dataDv.setUint16(16, leafIndex, true);
+      dataDv.setBigInt64(18, expiryUnix, true);
+      dataDv.setUint32(26, sig.length, true);
+      data.set(sig, 30);
+      let off = 30 + sig.length;
+      for (const p of proof) { data.set(p, off); off += 32; }
+
+      const tx = new Transaction().add(new TransactionInstruction({
+        programId: progId,
+        keys: [
+          { pubkey: vaultPub, isSigner: false, isWritable: true },
+          { pubkey: recipientPub, isSigner: false, isWritable: true },
+        ],
+        data,
+      }));
+      return signAndSendWalletTx(conn, tx);
+    }
+
+    async function sendNormalOnChain(recipientStr, amountSol) {
+      assertOwnerSigner();
+      const W3 = window.SolTumWalletCrypto;
+      const { Connection, PublicKey, SystemProgram, Transaction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const fromPub = new PublicKey(walletSession.ownerAddress);
+      const toPub = new PublicKey(recipientStr);
+      const lamports = Math.round(amountSol * 1_000_000_000);
+      const bal = await conn.getBalance(fromPub);
+      if (lamports + 5000 > bal) {
+        throw new Error(`Max sendable from Normal Wallet is ${Math.max(0, (bal - 5000) / 1e9).toFixed(4)} SOL (need 0.000005 SOL fee).`);
+      }
+      const tx = new Transaction().add(SystemProgram.transfer({
+        fromPubkey: fromPub,
+        toPubkey: toPub,
+        lamports,
+      }));
+      return signAndSendWalletTx(conn, tx);
+    }
+
+    const HELIUS_VOTE_PUBKEY = "he1iusunGwqrNtafDtLdhsUQDFvo13z9sUa36PauBtk";
+    const WSOL_MINT = "So11111111111111111111111111111111111111112";
+
+    async function stakeSolOnChain(amountSol) {
+      assertOwnerSigner();
+      const W3 = window.SolTumWalletCrypto;
+      const { Connection, Keypair, PublicKey, StakeProgram, Authorized, Lockup, Transaction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const ownerPub = new PublicKey(walletSession.ownerAddress);
+      const vaultPub = new PublicKey(walletSession.vaultAddress);
+      const stakeKp = Keypair.generate();
+      const rent = await conn.getMinimumBalanceForRentExemption(StakeProgram.space);
+      const lamports = Math.round(amountSol * 1e9) + rent;
+
+      const tx = new Transaction().add(
+        StakeProgram.createAccount({
+          fromPubkey: ownerPub,
+          stakePubkey: stakeKp.publicKey,
+          authorized: new Authorized(ownerPub, vaultPub),
+          lockup: new Lockup(0, 0, ownerPub),
+          lamports,
+        }),
+        StakeProgram.delegate({
+          stakePubkey: stakeKp.publicKey,
+          authorizedPubkey: ownerPub,
+          votePubkey: new PublicKey(HELIUS_VOTE_PUBKEY),
+        })
+      );
+
+      const provider = getActiveExtensionProvider();
+      const localKp = getLocalKeypair();
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+      tx.recentBlockhash = blockhash;
+      tx.feePayer = ownerPub;
+
+      let sig;
+      if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
+        tx.partialSign(stakeKp);
+        if (typeof provider.signAndSendTransaction === "function") {
+          const res = await provider.signAndSendTransaction(tx);
+          sig = res?.signature || res;
+        } else {
+          const signed = await provider.signTransaction(tx);
+          sig = await conn.sendRawTransaction(signed.serialize());
+        }
+      } else if (localKp) {
+        tx.sign(localKp, stakeKp);
+        sig = await conn.sendRawTransaction(tx.serialize());
+      } else {
+        throw new Error("No active signer key or wallet extension connected.");
+      }
+      await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+      return { sig, stakeAccount: stakeKp.publicKey.toBase58() };
+    }
+
+    async function deactivateStakeOnChain(stakePubkeyStr) {
+      assertOwnerSigner();
+      const W3 = window.SolTumWalletCrypto;
+      const { Connection, PublicKey, StakeProgram, Transaction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const ownerPub = new PublicKey(walletSession.ownerAddress);
+      const tx = new Transaction().add(
+        StakeProgram.deactivate({
+          stakePubkey: new PublicKey(stakePubkeyStr),
+          authorizedPubkey: ownerPub,
+        })
+      );
+      return signAndSendWalletTx(conn, tx);
+    }
+
+    async function withdrawStakeOnChain(stakeAcc) {
+      const W3 = window.SolTumWalletCrypto;
+      const WOTS = window.SolTumWots;
+      const { Connection, PublicKey, StakeProgram, Transaction, TransactionInstruction, SYSVAR_CLOCK_PUBKEY, SYSVAR_STAKE_HISTORY_PUBKEY } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const ownerPub = new PublicKey(walletSession.ownerAddress);
+      const stakePub = new PublicKey(stakeAcc.pubkey);
+
+      if (stakeAcc.withdrawer !== walletSession.vaultAddress) {
+        const tx = new Transaction().add(
+          StakeProgram.withdraw({
+            stakePubkey: stakePub,
+            authorizedPubkey: ownerPub,
+            toPubkey: ownerPub,
+            lamports: stakeAcc.lamports,
+          })
+        );
+        return signAndSendWalletTx(conn, tx);
+      }
+
+      const seedHex = localStorage.getItem(`soltum_wots_seed_v1_${walletSession.ownerAddress}`) || "";
+      if (!/^[0-9a-fA-F]{64}$/.test(seedHex)) throw new Error("WOTS+ seed not found for this vault.");
+      const mainSeed = Uint8Array.from(seedHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
+      const { leaves } = WOTS.buildDualSubtreeRoot(mainSeed, undefined, 9);
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID);
+      const vaultPub = new PublicKey(walletSession.vaultAddress);
+
+      const info = await conn.getAccountInfo(vaultPub);
+      if (!info || !info.data || info.data.length < 323) throw new Error("Vault PDA not initialized.");
+      const dv = new DataView(info.data.buffer, info.data.byteOffset, info.data.byteLength);
+      let leafIndex = -1;
+      for (let i = 0; i < 512; i++) {
+        const word = dv.getBigUint64(195 + Math.floor(i / 64) * 8, true);
+        if ((word & (1n << BigInt(i % 64))) === 0n) { leafIndex = i; break; }
+      }
+      if (leafIndex < 0) throw new Error("All 512 WOTS+ leaves spent.");
+
+      const amountLamports = BigInt(stakeAcc.lamports);
+      const expiryUnix = BigInt(Math.floor(Date.now() / 1000) + 600);
+      const preimage = new Uint8Array(18 + 32 * 3 + 8 + 2 + 8);
+      preimage.set(new TextEncoder().encode("SOLTUM_STAKE_WD_V1"), 0);
+      preimage.set(vaultPub.toBytes(), 18);
+      preimage.set(stakePub.toBytes(), 50);
+      preimage.set(ownerPub.toBytes(), 82);
+      const pdv = new DataView(preimage.buffer);
+      pdv.setBigUint64(114, amountLamports, true);
+      pdv.setUint16(122, leafIndex, true);
+      pdv.setBigInt64(124, expiryUnix, true);
+      const digest = W3.keccak256(preimage).slice(0, 16);
+
+      const { secretChains } = WOTS.deriveWotsLeaf(mainSeed, leafIndex);
+      const sig = WOTS.signWots(secretChains, digest);
+      const proof = WOTS.buildMerkleProof(leaves, leafIndex);
+
+      const disc = await anchorDiscBrowser("withdraw_stake_wots");
+      const data = new Uint8Array(30 + sig.length + proof.length * 32);
+      const dataDv = new DataView(data.buffer);
+      data.set(disc, 0);
+      dataDv.setBigUint64(8, amountLamports, true);
+      dataDv.setUint16(16, leafIndex, true);
+      dataDv.setBigInt64(18, expiryUnix, true);
+      dataDv.setUint32(26, sig.length, true);
+      data.set(sig, 30);
+      let off = 30 + sig.length;
+      for (const p of proof) { data.set(p, off); off += 32; }
+
+      const tx = new Transaction().add(new TransactionInstruction({
+        programId: progId,
+        keys: [
+          { pubkey: vaultPub, isSigner: false, isWritable: true },
+          { pubkey: stakePub, isSigner: false, isWritable: true },
+          { pubkey: ownerPub, isSigner: false, isWritable: true },
+          { pubkey: SYSVAR_CLOCK_PUBKEY, isSigner: false, isWritable: false },
+          { pubkey: SYSVAR_STAKE_HISTORY_PUBKEY, isSigner: false, isWritable: false },
+          { pubkey: new PublicKey(STAKE_PROGRAM_ID), isSigner: false, isWritable: false },
+        ],
+        data,
+      }));
+      return signAndSendWalletTx(conn, tx);
+    }
+
+    async function fetchJupQuote(inMint, outMint, rawAmount) {
+      const url = `https://lite-api.jup.ag/swap/v1/quote?inputMint=${inMint}&outputMint=${outMint}&amount=${rawAmount}&slippageBps=100`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data || data.error || !data.outAmount) throw new Error(data?.error || "No Jupiter route found");
+      return data;
+    }
+
+    async function executeJupSwapOnChain(quoteResponse) {
+      const W3 = window.SolTumWalletCrypto;
+      const { Connection, VersionedTransaction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const ownerStr = walletSession.ownerAddress;
+      const swapRes = await fetch("https://lite-api.jup.ag/swap/v1/swap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quoteResponse,
+          userPublicKey: ownerStr,
+          wrapAndUnwrapSol: true,
+        }),
+      });
+      const swapData = await swapRes.json();
+      if (!swapData?.swapTransaction) throw new Error(swapData?.error || "Jupiter swap build failed");
+
+      const bin = atob(swapData.swapTransaction);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const vtx = VersionedTransaction.deserialize(bytes);
+
+      const provider = getActiveExtensionProvider();
+      const localKp = getLocalKeypair();
+      let sig;
+      if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
+        if (typeof provider.signAndSendTransaction === "function") {
+          const res = await provider.signAndSendTransaction(vtx);
+          sig = res?.signature || res;
+        } else {
+          const signed = await provider.signTransaction(vtx);
+          sig = await conn.sendRawTransaction(signed.serialize());
+        }
+      } else if (localKp) {
+        vtx.sign([localKp]);
+        sig = await conn.sendRawTransaction(vtx.serialize());
+      } else {
+        throw new Error("No active signer key or wallet extension connected.");
+      }
+      await conn.confirmTransaction(sig, "confirmed");
+      return sig;
+    }
+
+    function openWalletModal(view = "menu", extra = {}) {
+      modalBackdrop.classList.add("is-open");
+      renderWalletModal(view, extra);
+    }
+
+    function closeWalletModal() {
+      modalBackdrop.classList.remove("is-open");
+    }
+
+    if (btnConnect) btnConnect.addEventListener("click", () => openWalletModal(walletSession ? "connected" : "menu"));
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeWalletModal();
+      });
+    }
+
+    function renderWalletModal(view, extra = {}) {
+      const hasPhantom = Boolean(window.phantom?.solana?.isPhantom || window.solana?.isPhantom);
+      const hasSolflare = Boolean(window.solflare?.isSolflare);
+      const hasBackpack = Boolean(window.backpack);
+
+      if (view === "stake" && walletSession) {
+        const tab = extra.tab || "stake";
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Stake & Unstake</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+          </div>
+          <div class="seg-toggle" style="width:100%;justify-content:center;">
+            <button type="button" class="seg-btn ${tab === "stake" ? "is-active" : ""}" id="stk-tab-stake" style="flex:1;height:28px;">Stake</button>
+            <button type="button" class="seg-btn ${tab === "unstake" ? "is-active" : ""}" id="stk-tab-unstake" style="flex:1;height:28px;">Unstake (${stakeAccountsList.length})</button>
+          </div>
+          ${tab === "stake" ? `
+            <div class="modal-box"><strong>Wallet Available:</strong> ${balState.normalSol.toFixed(4)} SOL<br><span style="color:var(--ink-dim)">Withdrawer: Vault PDA · Validator: Helius</span></div>
+            <input type="number" step="0.01" min="0.01" class="modal-field" id="inp-stake-amt" placeholder="Amount in SOL (min 0.01)" />
+            <div class="card-presets">
+              ${[0.05, 0.1, 0.5, 1.0].map((p) => `<button type="button" class="preset-btn" data-stk-preset="${p}">${p} SOL</button>`).join("")}
+            </div>
+            ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+            ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
+            <button type="button" class="modal-primary-btn" id="btn-exec-stake">Stake on Solana</button>
+          ` : `
+            ${stakeAccountsList.length === 0 ? `<div class="modal-box">No stake accounts found for this wallet or vault.</div>` : stakeAccountsList.map((s, i) => `
+              <div class="modal-box" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <strong>${(s.lamports / 1e9).toFixed(4)} SOL</strong><br>
+                  <span style="color:var(--ink-dim)">${s.pubkey.slice(0,4)}…${s.pubkey.slice(-4)} · ${s.state}</span>
+                </div>
+                ${s.state === "active" ? `<button type="button" class="card-save-btn" data-deact-idx="${i}">Deactivate</button>` :
+                  s.state === "deactivating" ? `<span class="opt-tag">Cooldown</span>` :
+                  `<button type="button" class="card-save-btn" data-wdstk-idx="${i}">Withdraw</button>`}
+              </div>
+            `).join("")}
+            ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+            ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
+          `}
+        `;
+        modalContent.querySelector("#stk-tab-stake")?.addEventListener("click", () => renderWalletModal("stake", { tab: "stake" }));
+        modalContent.querySelector("#stk-tab-unstake")?.addEventListener("click", () => renderWalletModal("stake", { tab: "unstake" }));
+        modalContent.querySelectorAll("[data-stk-preset]").forEach((b) => {
+          b.addEventListener("click", () => {
+            modalContent.querySelector("#inp-stake-amt").value = b.dataset.stkPreset;
+          });
+        });
+        modalContent.querySelector("#btn-exec-stake")?.addEventListener("click", async (e) => {
+          const btn = e.target;
+          try {
+            const amt = parseFloat(modalContent.querySelector("#inp-stake-amt")?.value || "0");
+            if (!(amt >= 0.01)) throw new Error("Minimum stake is 0.01 SOL.");
+            if (balState.normalSol < amt + 0.003) throw new Error("Insufficient Normal Wallet SOL (need amount + ~0.003 rent/fee).");
+            btn.disabled = true;
+            btn.textContent = "Staking on Mainnet…";
+            const res = await stakeSolOnChain(amt);
+            await loadLiveBalance();
+            renderWalletModal("stake", { tab: "stake", ok: `Staked! <a href="https://solscan.io/tx/${res.sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
+          } catch (err) {
+            renderWalletModal("stake", { tab: "stake", err: err?.message || "Stake failed." });
+          }
+        });
+        modalContent.querySelectorAll("[data-deact-idx]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            try {
+              b.disabled = true;
+              b.textContent = "…";
+              const acc = stakeAccountsList[Number(b.dataset.deactIdx)];
+              const sig = await deactivateStakeOnChain(acc.pubkey);
+              await loadLiveBalance();
+              renderWalletModal("stake", { tab: "unstake", ok: `Deactivated! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan ↗</a>` });
+            } catch (err) {
+              renderWalletModal("stake", { tab: "unstake", err: err?.message || "Deactivate failed." });
+            }
+          });
+        });
+        modalContent.querySelectorAll("[data-wdstk-idx]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            try {
+              b.disabled = true;
+              b.textContent = "…";
+              const acc = stakeAccountsList[Number(b.dataset.wdstkIdx)];
+              const sig = await withdrawStakeOnChain(acc);
+              await loadLiveBalance();
+              renderWalletModal("stake", { tab: "unstake", ok: `Withdrawn! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan ↗</a>` });
+            } catch (err) {
+              renderWalletModal("stake", { tab: "unstake", err: err?.message || "Withdraw failed." });
+            }
+          });
+        });
+      } else if (view === "swap" && walletSession) {
+        const pair = extra.pair || "sol-usdc";
+        const pairs = {
+          "sol-usdc": { label: "SOL → USDC", inMint: WSOL_MINT, outMint: USDC_MINT, inDec: 9, outDec: 6, outSym: "USDC" },
+          "sol-soltum": { label: "SOL → SOLTUM", inMint: WSOL_MINT, outMint: SOLTUM_MINT, inDec: 9, outDec: 6, outSym: "SOLTUM" },
+          "usdc-sol": { label: "USDC → SOL", inMint: USDC_MINT, outMint: WSOL_MINT, inDec: 6, outDec: 9, outSym: "SOL" },
+        };
+        const pCfg = pairs[pair];
+        let latestQuote = null;
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Swap (Jupiter Mainnet)</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+          </div>
+          <div class="seg-toggle" style="width:100%;justify-content:center;">
+            <button type="button" class="seg-btn ${pair === "sol-usdc" ? "is-active" : ""}" data-swap-pair="sol-usdc" style="flex:1;height:28px;">SOL→USDC</button>
+            <button type="button" class="seg-btn ${pair === "sol-soltum" ? "is-active" : ""}" data-swap-pair="sol-soltum" style="flex:1;height:28px;">SOL→SOLTUM</button>
+            <button type="button" class="seg-btn ${pair === "usdc-sol" ? "is-active" : ""}" data-swap-pair="usdc-sol" style="flex:1;height:28px;">USDC→SOL</button>
+          </div>
+          <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-swap-amt" placeholder="Amount (${pCfg.label.split(" ")[0]})" />
+          <div class="modal-box" id="swap-quote-box">Enter amount for live Jupiter quote…</div>
+          ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+          ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
+          <button type="button" class="modal-primary-btn" id="btn-exec-swap" disabled>Swap On-Chain</button>
+        `;
+        modalContent.querySelectorAll("[data-swap-pair]").forEach((b) => {
+          b.addEventListener("click", () => renderWalletModal("swap", { pair: b.dataset.swapPair }));
+        });
+        const amtInput = modalContent.querySelector("#inp-swap-amt");
+        const quoteBox = modalContent.querySelector("#swap-quote-box");
+        const swapBtn = modalContent.querySelector("#btn-exec-swap");
+        let quoteTimer = null;
+        amtInput?.addEventListener("input", () => {
+          clearTimeout(quoteTimer);
+          const v = parseFloat(amtInput.value || "0");
+          if (!(v > 0)) {
+            latestQuote = null;
+            swapBtn.disabled = true;
+            quoteBox.textContent = "Enter amount for live Jupiter quote…";
+            return;
+          }
+          quoteBox.textContent = "Fetching Jupiter quote…";
+          quoteTimer = setTimeout(async () => {
+            try {
+              const rawAmt = Math.round(v * Math.pow(10, pCfg.inDec));
+              const q = await fetchJupQuote(pCfg.inMint, pCfg.outMint, rawAmt);
+              latestQuote = q;
+              const outUi = Number(q.outAmount) / Math.pow(10, pCfg.outDec);
+              quoteBox.textContent = `Est. Receive: ${outUi.toFixed(4)} ${pCfg.outSym} · Slippage 1%`;
+              swapBtn.disabled = false;
+            } catch (err) {
+              latestQuote = null;
+              swapBtn.disabled = true;
+              quoteBox.textContent = err?.message || "Route unavailable";
+            }
+          }, 280);
+        });
+        swapBtn?.addEventListener("click", async () => {
+          try {
+            if (!latestQuote) return;
+            swapBtn.disabled = true;
+            swapBtn.textContent = "Swapping on Mainnet…";
+            const sig = await executeJupSwapOnChain(latestQuote);
+            await loadLiveBalance();
+            renderWalletModal("swap", { pair, ok: `Swapped! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
+          } catch (err) {
+            renderWalletModal("swap", { pair, err: err?.message || "Swap failed." });
+          }
+        });
+      } else if (view === "deposit-lock" && walletSession) {
+        const owner = walletSession.ownerAddress;
+        const vault = walletSession.vaultAddress;
+        const seedHex = localStorage.getItem(`soltum_wots_seed_v1_${owner}`) || "";
+        const gasSec = localStorage.getItem("soltum_gas_secret_v1") || "";
+        const backupPayload = seedHex
+          ? JSON.stringify({ vaultOwner: owner, vaultAddress: vault, wotsRootHex: walletSession.wotsRootHex || "", mainSeedHex: seedHex, depth: 9 }, null, 2)
+          : (gasSec || owner);
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Backup Quantum Key</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+          </div>
+          <div class="warn-box">
+            <strong>Save your WOTS+ key first</strong>
+            Lost key = funds gone forever. Not even a quantum computer can recover it.
+          </div>
+          <div class="modal-box"><strong>${seedHex ? "WOTS+ Seed" : "Wallet Key"}:</strong> ${seedHex ? seedHex.slice(0, 14) + "…" + seedHex.slice(-10) : (gasSec ? gasSec.slice(0, 14) + "…" : owner.slice(0, 14) + "…")}</div>
+          <button type="button" class="modal-secondary-btn" id="btn-copy-lock-key">Copy Backup Key</button>
+          <label class="confirm-check">
+            <input type="checkbox" id="chk-confirm-1" />
+            <span>1/2 · I saved my Quantum Key safely</span>
+          </label>
+          <label class="confirm-check">
+            <input type="checkbox" id="chk-confirm-2" />
+            <span>2/2 · Lost key = permanent loss forever</span>
+          </label>
+          <button type="button" class="modal-primary-btn" id="btn-unlock-deposit" disabled>Unlock Deposit (0/2)</button>
+        `;
+        modalContent.querySelector("#btn-copy-lock-key")?.addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(backupPayload).catch(() => {});
+          e.target.textContent = "Copied Full Backup ✓";
+        });
+        const c1 = modalContent.querySelector("#chk-confirm-1");
+        const c2 = modalContent.querySelector("#chk-confirm-2");
+        const unlockBtn = modalContent.querySelector("#btn-unlock-deposit");
+        function syncChecks() {
+          const count = (c1.checked ? 1 : 0) + (c2.checked ? 1 : 0);
+          unlockBtn.disabled = count < 2;
+          unlockBtn.textContent = count === 2 ? "Confirm & Unlock Deposit" : `Unlock Deposit (${count}/2)`;
+        }
+        c1.addEventListener("change", syncChecks);
+        c2.addEventListener("change", syncChecks);
+        unlockBtn.addEventListener("click", () => {
+          if (!c1.checked || !c2.checked) return;
+          localStorage.setItem(`soltum_deposit_unlocked_2x_${vault}`, "1");
+          updateDepositLockIcon();
+          renderWalletModal("deposit");
+        });
+      } else if (view === "deposit" && walletSession) {
+        const vault = walletSession.vaultAddress;
+        const owner = walletSession.ownerAddress;
+        const primaryAddr = balState.vaultInitialized ? vault : owner;
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Deposit SOL</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+          </div>
+          <div class="qr-wrap">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(primaryAddr)}" alt="Deposit QR" />
+          </div>
+          ${balState.vaultInitialized ? `
+            <div class="modal-box"><strong>Quantum Vault PDA (Active ✓):</strong><br>${vault}</div>
+            <button type="button" class="modal-primary-btn" id="btn-copy-vault-addr">Copy Vault Address</button>
+            <div class="modal-box"><strong>Normal Wallet (${balState.normalSol.toFixed(4)} SOL):</strong><br>${owner}</div>
+            <button type="button" class="modal-secondary-btn" id="btn-copy-owner-addr">Copy Normal Wallet</button>
+          ` : `
+            <div class="modal-box"><strong>Step 1 · Deposit to Normal Wallet (${balState.normalSol.toFixed(4)} SOL):</strong><br>${owner}</div>
+            <button type="button" class="modal-primary-btn" id="btn-copy-owner-addr">Copy Normal Wallet Address</button>
+            <div class="modal-box"><strong>Step 2 · Quantum Vault PDA (Not initialized yet):</strong><br><span style="color:var(--ink-dim)">Fund Normal Wallet (≥0.005 SOL), then activate below:</span><br>${vault}</div>
+          `}
+          <div class="modal-box">
+            <strong>${balState.vaultInitialized ? "Move Wallet → Quantum Vault:" : "Activate & Deposit to Quantum Vault:"}</strong>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-dep-amt" placeholder="0.01 SOL" style="padding:8px 10px;" />
+              <button type="button" class="card-save-btn" id="btn-exec-dep-vault" style="height:38px;white-space:nowrap;">${balState.vaultInitialized ? "Deposit" : "Activate"}</button>
+            </div>
+          </div>
+          ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+          ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
+        `;
+        modalContent.querySelector("#btn-copy-vault-addr")?.addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(vault).catch(() => {});
+          e.target.textContent = "Copied Vault Address ✓";
+        });
+        modalContent.querySelector("#btn-copy-owner-addr")?.addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(owner).catch(() => {});
+          e.target.textContent = "Copied Normal Wallet ✓";
+        });
+        modalContent.querySelector("#btn-exec-dep-vault")?.addEventListener("click", async (e) => {
+          const btn = e.target;
+          try {
+            const amt = parseFloat(modalContent.querySelector("#inp-dep-amt")?.value || "0");
+            if (!(amt > 0)) throw new Error("Enter SOL amount to deposit.");
+            btn.disabled = true;
+            btn.textContent = "Sending…";
+            const sig = await depositToVaultOnChain(amt);
+            await loadLiveBalance();
+            renderWalletModal("deposit", { ok: `Confirmed! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan ↗</a>` });
+          } catch (err) {
+            renderWalletModal("deposit", { err: err?.message || "Deposit failed." });
+          }
+        });
+      } else if (view === "send" && walletSession) {
+        const sendSrc = extra.src || (balState.vaultSol > 0 ? "vault" : "normal");
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Send SOL</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+          </div>
+          <div class="seg-toggle" style="width:100%;justify-content:center;">
+            <button type="button" class="seg-btn ${sendSrc === "vault" ? "is-active" : ""}" id="send-src-vault" style="flex:1;height:30px;">Quantum Vault (${balState.vaultSol.toFixed(3)})</button>
+            <button type="button" class="seg-btn ${sendSrc === "normal" ? "is-active" : ""}" id="send-src-normal" style="flex:1;height:30px;">Normal Wallet (${balState.normalSol.toFixed(3)})</button>
+          </div>
+          <input type="text" class="modal-field" id="inp-send-to" placeholder="Recipient Solana address…" />
+          <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-send-amt" placeholder="Amount in SOL (e.g. 0.01)" />
+          ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+          ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
+          <button type="button" class="modal-primary-btn" id="btn-exec-send">${sendSrc === "vault" ? "Send with WOTS+ Quantum Sig" : "Send from Normal Wallet"}</button>
+        `;
+        modalContent.querySelector("#send-src-vault")?.addEventListener("click", () => renderWalletModal("send", { src: "vault" }));
+        modalContent.querySelector("#send-src-normal")?.addEventListener("click", () => renderWalletModal("send", { src: "normal" }));
+        modalContent.querySelector("#btn-exec-send")?.addEventListener("click", async (e) => {
+          const btn = e.target;
+          try {
+            const toStr = (modalContent.querySelector("#inp-send-to")?.value || "").trim();
+            const amt = parseFloat(modalContent.querySelector("#inp-send-amt")?.value || "0");
+            if (!toStr || !(amt > 0)) throw new Error("Enter a valid recipient and SOL amount.");
+            btn.disabled = true;
+            btn.textContent = sendSrc === "vault" ? "Signing WOTS+…" : "Confirming…";
+            const sig = sendSrc === "vault"
+              ? await sendWotsFromVaultOnChain(toStr, amt)
+              : await sendNormalOnChain(toStr, amt);
+            await loadLiveBalance();
+            renderWalletModal("send", { src: sendSrc, ok: `Sent! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
+          } catch (err) {
+            renderWalletModal("send", { src: sendSrc, err: err?.message || "Transfer failed." });
+          }
+        });
+      } else if (view === "connected" && walletSession) {
+        const owner = walletSession.ownerAddress || "";
+        const vault = walletSession.vaultAddress || "";
+        const gasSec = localStorage.getItem("soltum_gas_secret_v1") || "";
+        const seedHex = localStorage.getItem(`soltum_wots_seed_v1_${owner}`) || "";
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">${walletSession.kind}</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+          </div>
+          <div class="modal-box"><strong>Vault PDA (${balState.vaultSol.toFixed(4)} SOL):</strong><br>${vault}</div>
+          <div class="modal-box"><strong>Normal Wallet (${balState.normalSol.toFixed(4)} SOL):</strong><br>${owner}</div>
+          ${seedHex ? `<button type="button" class="modal-secondary-btn" id="btn-export-wots-json">Copy WOTS+ Seed JSON</button>` : ""}
+          ${gasSec ? `<button type="button" class="modal-secondary-btn" id="btn-export-priv-key">Copy Wallet Private Key</button>` : ""}
+          <button type="button" class="modal-secondary-btn" data-view="menu">Switch / Import Wallet</button>
+          <button type="button" class="modal-primary-btn" id="btn-disconnect-wallet">Disconnect</button>
+        `;
+        modalContent.querySelector("#btn-export-wots-json")?.addEventListener("click", async (e) => {
+          const payload = JSON.stringify({ vaultOwner: owner, vaultAddress: vault, wotsRootHex: walletSession.wotsRootHex || "", mainSeedHex: seedHex, depth: 9 }, null, 2);
+          await navigator.clipboard.writeText(payload).catch(() => {});
+          e.target.textContent = "Copied WOTS+ JSON ✓";
+        });
+        modalContent.querySelector("#btn-export-priv-key")?.addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(gasSec).catch(() => {});
+          e.target.textContent = "Copied Private Key ✓";
+        });
+        modalContent.querySelector("#btn-disconnect-wallet")?.addEventListener("click", () => {
+          saveWalletSession(null);
+          closeWalletModal();
+          loadLiveBalance();
+        });
+      } else if (view === "menu") {
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Connect Wallet</span>
+            <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
+          </div>
+          <div class="modal-list">
+            <button type="button" class="modal-option" data-ext="phantom">
+              <div class="opt-left">
+                <div class="opt-ico is-light"><img src="https://www.google.com/s2/favicons?domain=phantom.app&sz=64" alt="Phantom" /></div>
+                <div><span class="opt-title">Phantom</span><span class="opt-sub">Browser or mobile extension</span></div>
+              </div>
+              <span class="opt-tag">${hasPhantom ? "Detected" : "Open"}</span>
+            </button>
+            <button type="button" class="modal-option" data-ext="solflare">
+              <div class="opt-left">
+                <div class="opt-ico is-light"><img src="https://www.google.com/s2/favicons?domain=solflare.com&sz=64" alt="Solflare" /></div>
+                <div><span class="opt-title">Solflare / Backpack</span><span class="opt-sub">Solana wallet provider</span></div>
+              </div>
+              <span class="opt-tag">${hasSolflare || hasBackpack ? "Detected" : "Connect"}</span>
+            </button>
+            <button type="button" class="modal-option" data-view="quantum">
+              <div class="opt-left">
+                <div class="opt-ico is-light"><img src="/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png" alt="SolTum" /></div>
+                <div><span class="opt-title">Create Quantum Vault</span><span class="opt-sub">Real WOTS+ seed & on-chain PDA</span></div>
+              </div>
+              <span class="opt-tag">WOTS+</span>
+            </button>
+            <button type="button" class="modal-option" data-view="gas">
+              <div class="opt-left">
+                <div class="opt-ico">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 2 4.5 11H10l-1 7 6.5-9H10l1-7Z"/>
+                  </svg>
+                </div>
+                <div><span class="opt-title">Create Gas Wallet</span><span class="opt-sub">Local Ed25519 keypair for fees</span></div>
+              </div>
+              <span class="opt-tag">New Key</span>
+            </button>
+            <button type="button" class="modal-option" data-view="import-key">
+              <div class="opt-left">
+                <div class="opt-ico is-light">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="7" cy="10" r="3.5"/>
+                    <path d="M10.5 10H18M15 10v2.5M17.5 10v2"/>
+                  </svg>
+                </div>
+                <div><span class="opt-title">Import by Key</span><span class="opt-sub">Base58 secret, JSON, or WOTS+ seed</span></div>
+              </div>
+              <span class="opt-tag">Key</span>
+            </button>
+            <button type="button" class="modal-option" data-view="import-phrase">
+              <div class="opt-left">
+                <div class="opt-ico is-light">
+                  <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3.5" width="14" height="13" rx="2.5"/>
+                    <path d="M6.5 8h7M6.5 11.5h4.5"/>
+                  </svg>
+                </div>
+                <div><span class="opt-title">Import by Phrase</span><span class="opt-sub">12 / 24-word BIP-39 recovery</span></div>
+              </div>
+              <span class="opt-tag">Phrase</span>
+            </button>
+          </div>
+          ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+        `;
+      } else if (view === "gas") {
+        const kp = window.SolTumWalletCrypto.Keypair.generate();
+        const pub = kp.publicKey.toBase58();
+        const sec = window.SolTumWalletCrypto.bs58.encode(kp.secretKey);
+        const vault = deriveVaultPda(pub);
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">New Gas Wallet</span>
+            <button type="button" class="modal-close" data-view="menu" aria-label="Back">←</button>
+          </div>
+          <div class="modal-box"><strong>Public Address:</strong><br>${pub}</div>
+          <div class="modal-box"><strong>Private Key (Save safely):</strong><br>${sec}</div>
+          <div class="modal-box"><strong>Derived Vault PDA:</strong><br>${vault}</div>
+          <button type="button" class="modal-primary-btn" id="btn-use-gas">Save & Connect Gas Wallet</button>
+        `;
+        modalContent.querySelector("#btn-use-gas")?.addEventListener("click", () => {
+          localStorage.setItem("soltum_gas_secret_v1", sec);
+          saveWalletSession({ kind: "Gas Wallet", ownerAddress: pub, vaultAddress: vault });
+          closeWalletModal();
+          loadLiveBalance();
+        });
+      } else if (view === "quantum") {
+        const rawSeed = new Uint8Array(32);
+        crypto.getRandomValues(rawSeed);
+        const seedHex = Array.from(rawSeed, (b) => b.toString(16).padStart(2, "0")).join("");
+        const wots = window.SolTumWots.buildDualSubtreeRoot(rawSeed, undefined, 9);
+        const rootHex = Array.from(wots.root, (b) => b.toString(16).padStart(2, "0")).join("");
+        let owner = walletSession?.ownerAddress || "";
+        let generatedSec = "";
+        if (!owner) {
+          const kp = window.SolTumWalletCrypto.Keypair.generate();
+          owner = kp.publicKey.toBase58();
+          generatedSec = window.SolTumWalletCrypto.bs58.encode(kp.secretKey);
+        }
+        const vault = deriveVaultPda(owner);
+        const backupJson = JSON.stringify({ vaultOwner: owner, vaultAddress: vault, wotsRootHex: rootHex, mainSeedHex: seedHex, depth: 9 }, null, 2);
+
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Create Quantum Vault</span>
+            <button type="button" class="modal-close" data-view="menu" aria-label="Back">←</button>
+          </div>
+          <div class="modal-box"><strong>Vault PDA:</strong><br>${vault}</div>
+          <div class="modal-box"><strong>WOTS+ Root (Depth 9 · 512 leaves):</strong><br>${rootHex}</div>
+          <div class="modal-box"><strong>WOTS+ Seed JSON (Keep private):</strong><br>${seedHex}</div>
+          <button type="button" class="modal-secondary-btn" id="btn-copy-wots">Copy WOTS+ Backup JSON</button>
+          <button type="button" class="modal-primary-btn" id="btn-activate-quantum">Use Quantum Vault</button>
+        `;
+        modalContent.querySelector("#btn-copy-wots")?.addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(backupJson).catch(() => {});
+          e.target.textContent = "Copied Backup JSON ✓";
+        });
+        modalContent.querySelector("#btn-activate-quantum")?.addEventListener("click", () => {
+          if (generatedSec) localStorage.setItem("soltum_gas_secret_v1", generatedSec);
+          localStorage.setItem(`soltum_wots_seed_v1_${owner}`, seedHex);
+          saveWalletSession({ kind: "Quantum Vault", ownerAddress: owner, vaultAddress: vault, wotsRootHex: rootHex });
+          closeWalletModal();
+          loadLiveBalance();
+        });
+      } else if (view === "import-key") {
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Import by Key</span>
+            <button type="button" class="modal-close" data-view="menu" aria-label="Back">←</button>
+          </div>
+          <textarea class="modal-field" id="inp-import-key" rows="4" placeholder="Paste Base58 private key, [byte array], or SolTum WOTS+ JSON…"></textarea>
+          ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+          <button type="button" class="modal-primary-btn" id="btn-do-import-key">Import & Connect</button>
+        `;
+        modalContent.querySelector("#btn-do-import-key")?.addEventListener("click", () => {
+          try {
+            const raw = (modalContent.querySelector("#inp-import-key")?.value || "").trim();
+            const W3 = window.SolTumWalletCrypto;
+            const WOTS = window.SolTumWots;
+            if (!raw) throw new Error("Paste a private key or WOTS+ JSON.");
+            if (raw.startsWith("{")) {
+              const j = JSON.parse(raw);
+              if (!j.mainSeedHex || !j.vaultOwner) throw new Error("WOTS+ JSON needs vaultOwner and mainSeedHex.");
+              const seedHex = String(j.mainSeedHex).replace(/^0x/, "").trim();
+              if (!/^[0-9a-fA-F]{64}$/.test(seedHex)) throw new Error("mainSeedHex must be 64 hex chars.");
+              const depth = Number(j.depth || 9);
+              const seedBytes = Uint8Array.from(seedHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
+              const rootBytes = WOTS.buildDualSubtreeRoot(seedBytes, undefined, depth).root;
+              const rootHex = Array.from(rootBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+              if (j.wotsRootHex && String(j.wotsRootHex).replace(/^0x/, "").toLowerCase() !== rootHex.toLowerCase()) {
+                throw new Error("WOTS+ seed does not match wotsRootHex.");
+              }
+              const vault = j.vaultAddress || j.vaultPda || deriveVaultPda(j.vaultOwner);
+              localStorage.setItem(`soltum_wots_seed_v1_${j.vaultOwner}`, seedHex);
+              saveWalletSession({ kind: "Quantum Key", ownerAddress: j.vaultOwner, vaultAddress: vault, wotsRootHex: rootHex });
+            } else {
+              const bytes = raw.startsWith("[") ? Uint8Array.from(JSON.parse(raw)) : W3.bs58.decode(raw);
+              const kp = W3.Keypair.fromSecretKey(bytes);
+              const pub = kp.publicKey.toBase58();
+              const vault = deriveVaultPda(pub);
+              localStorage.setItem("soltum_gas_secret_v1", W3.bs58.encode(kp.secretKey));
+              saveWalletSession({ kind: "Imported Key", ownerAddress: pub, vaultAddress: vault });
+            }
+            closeWalletModal();
+            loadLiveBalance();
+          } catch (err) {
+            renderWalletModal("import-key", { err: err.message || "Invalid key format." });
+          }
+        });
+      } else if (view === "import-phrase") {
+        modalContent.innerHTML = `
+          <div class="modal-head">
+            <span class="modal-title">Import by Phrase</span>
+            <button type="button" class="modal-close" data-view="menu" aria-label="Back">←</button>
+          </div>
+          <textarea class="modal-field" id="inp-import-phrase" rows="3" placeholder="Enter your 12 or 24-word recovery phrase…"></textarea>
+          ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+          <button type="button" class="modal-primary-btn" id="btn-do-import-phrase">Derive & Connect</button>
+        `;
+        modalContent.querySelector("#btn-do-import-phrase")?.addEventListener("click", async () => {
+          try {
+            const phrase = modalContent.querySelector("#inp-import-phrase")?.value || "";
+            const kp = await deriveSolanaFromMnemonic(phrase);
+            const pub = kp.publicKey.toBase58();
+            const vault = deriveVaultPda(pub);
+            localStorage.setItem("soltum_gas_secret_v1", window.SolTumWalletCrypto.bs58.encode(kp.secretKey));
+            saveWalletSession({ kind: "Seed Phrase", ownerAddress: pub, vaultAddress: vault });
+            closeWalletModal();
+            loadLiveBalance();
+          } catch (err) {
+            renderWalletModal("import-phrase", { err: err.message || "Invalid recovery phrase." });
+          }
+        });
+      }
+
+      modalContent.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", closeWalletModal));
+      modalContent.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => renderWalletModal(b.dataset.view)));
+      modalContent.querySelectorAll("[data-ext]").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const ext = b.dataset.ext;
+          try {
+            let provider = null;
+            if (ext === "phantom") provider = window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);
+            else provider = window.solflare || window.backpack || window.solana;
+            if (!provider) {
+              if (ext === "phantom") window.open("https://phantom.app/", "_blank");
+              else renderWalletModal("menu", { err: "No wallet extension detected in this browser. Use Import by Key / Phrase or Create Gas Wallet." });
+              return;
+            }
+            const res = await provider.connect();
+            const pub = (res?.publicKey || provider.publicKey).toBase58();
+            const vault = deriveVaultPda(pub);
+            saveWalletSession({ kind: ext === "phantom" ? "Phantom" : "Solana Wallet", ownerAddress: pub, vaultAddress: vault });
+            closeWalletModal();
+            loadLiveBalance();
+          } catch (err) {
+            renderWalletModal("menu", { err: err?.message || "Connection cancelled." });
+          }
+        });
+      });
+    }
+
+    async function freezeOrUnfreezeVaultOnChain(freeze) {
+      if (freeze) assertOwnerSigner();
+      const W3 = window.SolTumWalletCrypto;
+      const WOTS = window.SolTumWots;
+      const { Connection, PublicKey, Transaction, TransactionInstruction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID);
+      const ownerPub = new PublicKey(walletSession.ownerAddress);
+      const vaultPub = new PublicKey(walletSession.vaultAddress);
+
+      if (freeze) {
+        const disc = await anchorDiscBrowser("freeze_vault");
+        const tx = new Transaction().add(new TransactionInstruction({
+          programId: progId,
+          keys: [
+            { pubkey: ownerPub, isSigner: true, isWritable: false },
+            { pubkey: vaultPub, isSigner: false, isWritable: true },
+          ],
+          data: disc,
+        }));
+        return signAndSendWalletTx(conn, tx);
+      }
+
+      // Unfreeze via WOTS+ (unfreeze_vault_wots)
+      const seedHex = localStorage.getItem(`soltum_wots_seed_v1_${walletSession.ownerAddress}`) || "";
+      if (!/^[0-9a-fA-F]{64}$/.test(seedHex)) throw new Error("WOTS+ seed not found for this vault.");
+      const mainSeed = Uint8Array.from(seedHex.match(/.{2}/g).map((b) => parseInt(b, 16)));
+      const { leaves } = WOTS.buildDualSubtreeRoot(mainSeed, undefined, 9);
+
+      const info = await conn.getAccountInfo(vaultPub);
+      if (!info || !info.data || info.data.length < 323) throw new Error("Vault PDA not initialized.");
+      const dv = new DataView(info.data.buffer, info.data.byteOffset, info.data.byteLength);
+      let leafIndex = -1;
+      for (let i = 0; i < 512; i++) {
+        const word = dv.getBigUint64(195 + Math.floor(i / 64) * 8, true);
+        if ((word & (1n << BigInt(i % 64))) === 0n) { leafIndex = i; break; }
+      }
+      if (leafIndex < 0) throw new Error("All 512 WOTS+ leaves spent.");
+
+      const expiryUnix = BigInt(Math.floor(Date.now() / 1000) + 600);
+      const preimage = new Uint8Array(18 + 32 + 2 + 8);
+      preimage.set(new TextEncoder().encode("SOLTUM_UNFREEZE_V1"), 0);
+      preimage.set(vaultPub.toBytes(), 18);
+      const pdv = new DataView(preimage.buffer);
+      pdv.setUint16(50, leafIndex, true);
+      pdv.setBigInt64(52, expiryUnix, true);
+      const digest = W3.keccak256(preimage).slice(0, 16);
+
+      const { secretChains } = WOTS.deriveWotsLeaf(mainSeed, leafIndex);
+      const sig = WOTS.signWots(secretChains, digest);
+      const proof = WOTS.buildMerkleProof(leaves, leafIndex);
+
+      const disc = await anchorDiscBrowser("unfreeze_vault_wots");
+      const data = new Uint8Array(8 + 2 + 8 + 4 + sig.length + proof.length * 32);
+      const dataDv = new DataView(data.buffer);
+      data.set(disc, 0);
+      dataDv.setUint16(8, leafIndex, true);
+      dataDv.setBigInt64(10, expiryUnix, true);
+      dataDv.setUint32(18, sig.length, true);
+      data.set(sig, 22);
+      let off = 22 + sig.length;
+      for (const p of proof) { data.set(p, off); off += 32; }
+
+      const tx = new Transaction().add(new TransactionInstruction({
+        programId: progId,
+        keys: [{ pubkey: vaultPub, isSigner: false, isWritable: true }],
+        data,
+      }));
+      return signAndSendWalletTx(conn, tx);
+    }
+
+    async function killAllSessionsOnChain() {
+      assertOwnerSigner();
+      const W3 = window.SolTumWalletCrypto;
+      const { Connection, PublicKey, Transaction, TransactionInstruction } = W3;
+      const conn = new Connection(RPCS[0], "confirmed");
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID);
+      const ownerPub = new PublicKey(walletSession.ownerAddress);
+      const vaultPub = new PublicKey(walletSession.vaultAddress);
+      const disc = await anchorDiscBrowser("kill_all_sessions");
+      const tx = new Transaction().add(new TransactionInstruction({
+        programId: progId,
+        keys: [
+          { pubkey: ownerPub, isSigner: true, isWritable: false },
+          { pubkey: vaultPub, isSigner: false, isWritable: true },
+        ],
+        data: disc,
+      }));
+      return signAndSendWalletTx(conn, tx);
+    }
+
+    function renderControlsPage() {
+      const host = document.getElementById("dock-page-1");
+      if (!host) return;
+      const vaultAddr = activeVaultAddress();
+      const statusText = !walletSession
+        ? "Not Connected"
+        : !balState.vaultInitialized
+        ? "Not Initialized"
+        : balState.isFrozen
+        ? "Frozen On-Chain"
+        : "Active On-Chain";
+
+      host.innerHTML = `
+        <div class="curved-top-sheet">
+          <div class="ctrl-row">
+            <div>
+              <span class="ctrl-label">On-Chain Vault Controls</span>
+              <span class="ctrl-sub">${statusText} · ${balState.leavesUsed} / 512 WOTS+ leaves used</span>
+            </div>
+            ${vaultAddr ? `<a href="https://solscan.io/account/${vaultAddr}" target="_blank" rel="noopener noreferrer" class="opt-tag" style="text-decoration:none;">Solscan ↗</a>` : ""}
+          </div>
+          <div class="ctrl-row">
+            <div>
+              <span class="ctrl-label">Freeze Vault</span>
+              <span class="ctrl-sub">${balState.isFrozen ? "Unfreeze requires WOTS+ signature" : "Instantly blocks all vault withdrawals on-chain"}</span>
+            </div>
+            <button type="button" class="mono-switch ${balState.isFrozen ? "is-on" : ""}" id="btn-toggle-freeze" ${!balState.vaultInitialized ? "disabled" : ""} aria-label="Toggle Vault Freeze">
+              <span></span>
+            </button>
+          </div>
+          <div class="ctrl-row">
+            <div>
+              <span class="ctrl-label">Revoke App Sessions</span>
+              <span class="ctrl-sub">Increments on-chain session epoch</span>
+            </div>
+            <button type="button" class="card-save-btn" id="btn-kill-sessions" ${!balState.vaultInitialized ? "disabled" : ""}>Revoke</button>
+          </div>
+          ${!balState.vaultInitialized && walletSession ? `<div class="modal-box">Initialize your Quantum Vault via <strong>Deposit → Activate</strong> to enable on-chain Freeze & Session controls.</div>` : ""}
+          ${lastControlErr ? `<div class="modal-err">${lastControlErr}</div>` : ""}
+          ${lastControlProof ? `<div class="modal-box">Confirmed On-Chain: <a href="https://solscan.io/tx/${lastControlProof}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a></div>` : ""}
+        </div>
+
+        <div class="sheet-scroll-body">
+          <div class="holdings-head">
+            <span class="holdings-title">Recent Activity</span>
+            ${vaultAddr ? `<a href="https://solscan.io/account/${vaultAddr}" target="_blank" rel="noopener noreferrer" class="ctrl-sub" style="text-decoration:none;color:var(--ink);font-weight:600;">Explorer ↗</a>` : ""}
+          </div>
+          <div class="holdings-list">
+            ${!recentTxs.length ? `<div class="token-row"><span class="token-sub">${walletSession ? "No on-chain activity yet." : "Connect wallet to view activity."}</span></div>` : recentTxs.map((tx) => {
+              const shortSig = tx.signature.slice(0, 6) + "…" + tx.signature.slice(-6);
+              const timeStr = tx.blockTime ? new Date(tx.blockTime * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Recent";
+              return `
+                <a class="token-row" href="https://solscan.io/tx/${tx.signature}" target="_blank" rel="noopener noreferrer">
+                  <div class="token-left">
+                    <div class="token-icon">↗</div>
+                    <div class="token-meta">
+                      <span class="token-bal-left">${shortSig}</span>
+                      <span class="token-sub">${tx._source || "Chain"} · ${tx.err ? "Failed" : "Confirmed"} · ${timeStr}</span>
+                    </div>
+                  </div>
+                  <div class="token-right"><span class="token-usd">Solscan ↗</span></div>
+                </a>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+
+      host.querySelector("#btn-toggle-freeze")?.addEventListener("click", async () => {
+        try {
+          lastControlErr = "";
+          lastControlProof = "";
+          const sig = await freezeOrUnfreezeVaultOnChain(!balState.isFrozen);
+          lastControlProof = sig;
+          await loadLiveBalance();
+        } catch (err) {
+          lastControlErr = err?.message || "On-chain freeze update failed.";
+          renderControlsPage();
+        }
+      });
+
+      host.querySelector("#btn-kill-sessions")?.addEventListener("click", async (e) => {
+        try {
+          e.target.disabled = true;
+          e.target.textContent = "…";
+          lastControlErr = "";
+          lastControlProof = "";
+          const sig = await killAllSessionsOnChain();
+          lastControlProof = sig;
+          await loadLiveBalance();
+        } catch (err) {
+          lastControlErr = err?.message || "Revoke failed.";
+          renderControlsPage();
+        }
+      });
+    }
+
+    let deferredPwaPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+      renderProfilePage();
+    });
+
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function getProfileName(vault) {
+      if (!vault) return "soltum-guest";
+      const custom = localStorage.getItem(`soltum_profile_name_${vault}`);
+      if (custom) return custom.replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 24) || `soltum-${vault.slice(0, 4).toLowerCase()}`;
+      return `soltum-${vault.slice(0, 4).toLowerCase()}`;
+    }
+
+    function renderProfilePage() {
+      const host = document.getElementById("dock-page-2");
+      if (!host) return;
+      const owner = walletSession?.ownerAddress || "";
+      const vault = walletSession?.vaultAddress || "";
+      const gasSec = localStorage.getItem("soltum_gas_secret_v1") || "";
+      const seedHex = owner ? (localStorage.getItem(`soltum_wots_seed_v1_${owner}`) || "") : "";
+      const unlocked = isDepositUnlocked();
+      const profileName = getProfileName(vault);
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+      host.innerHTML = `
+        <div class="curved-top-sheet">
+          <div class="profile-head">
+            <img class="profile-avatar" src="/assets/framerusercontent.com/images/VuskGxHEkIm7z2n1njxFzb6aLRA.png" alt="SolTum" />
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="ctrl-label" id="prof-display-name">${escHtml(profileName)}</span>
+                ${vault ? `<button type="button" id="prof-edit-name" style="border:none;background:transparent;color:var(--ink-dim);font-size:0.7rem;font-weight:600;cursor:pointer;padding:0;">Edit</button>` : ""}
+              </div>
+              <span class="ctrl-sub">${walletSession ? walletSession.kind : "Not Connected"} · ${vault ? vault.slice(0, 5) + "…" + vault.slice(-4) : "Tap Connect"}</span>
+            </div>
+            <button type="button" class="card-save-btn" id="prof-connect-btn">${walletSession ? "Switch" : "Connect"}</button>
+          </div>
+          ${vault ? `<div class="modal-box"><strong>Quantum Vault PDA:</strong><br>${vault}</div>` : ""}
+          ${owner ? `<div class="modal-box"><strong>Normal Wallet:</strong><br>${owner}</div>` : ""}
+        </div>
+
+        <div class="sheet-scroll-body">
+          <div class="glass-card">
+            <span class="ctrl-label">Keys & Backup</span>
+            ${seedHex ? `<button type="button" class="modal-primary-btn" id="prof-dl-wots">Download WOTS+ Backup (.json)</button>` : ""}
+            ${seedHex ? `<button type="button" class="modal-secondary-btn" id="prof-copy-wots">Copy WOTS+ Seed JSON</button>` : ""}
+            ${gasSec ? `<button type="button" class="modal-secondary-btn" id="prof-copy-pk">Copy Normal Wallet Private Key</button>` : ""}
+            <div class="ctrl-row" style="margin-top:4px;">
+              <div>
+                <span class="ctrl-label">Deposit Key Lock</span>
+                <span class="ctrl-sub">${unlocked ? "2/2 Backup Confirmed · Unlocked" : "Locked until 2-step key backup"}</span>
+              </div>
+              <span class="opt-tag">${unlocked ? "Unlocked" : "Locked"}</span>
+            </div>
+            <div class="ctrl-row">
+              <div>
+                <span class="ctrl-label">Hide Balances</span>
+                <span class="ctrl-sub">Mask USD & SOL across wallet</span>
+              </div>
+              <button type="button" class="mono-switch ${balHidden ? "is-on" : ""}" id="prof-hide-switch" aria-label="Toggle Hide Balances">
+                <span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <span class="ctrl-label">App & Network Settings</span>
+            <div class="ctrl-row">
+              <div>
+                <span class="ctrl-label">SolTum PWA App</span>
+                <span class="ctrl-sub">${isStandalone ? "Running in Standalone App" : "Add to Home Screen for native speed"}</span>
+              </div>
+              ${isStandalone ? `<span class="opt-tag">Installed</span>` : `<button type="button" class="card-save-btn" id="prof-install-pwa">Install</button>`}
+            </div>
+            <div class="ctrl-row">
+              <div>
+                <span class="ctrl-label">Network</span>
+                <span class="ctrl-sub">Solana Mainnet-Beta · Live RPC</span>
+              </div>
+              <button type="button" class="opt-tag" id="prof-refresh-rpc" style="cursor:pointer;">Refresh ↻</button>
+            </div>
+            <div class="ctrl-row">
+              <div>
+                <span class="ctrl-label">Quantum Program</span>
+                <span class="ctrl-sub">${SOLTUM_PROGRAM_ID.slice(0, 8)}…${SOLTUM_PROGRAM_ID.slice(-6)}</span>
+              </div>
+              <a href="https://solscan.io/account/${SOLTUM_PROGRAM_ID}" target="_blank" rel="noopener noreferrer" class="opt-tag" style="text-decoration:none;">Solscan ↗</a>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <span class="ctrl-label">How Quantum Wallet Works</span>
+            <details class="faq-item">
+              <summary>1. WOTS+ Post-Quantum Signatures <span>+</span></summary>
+              <p>Every Quantum Vault uses a 512-leaf Winternitz One-Time Signature (WOTS+) Merkle tree verified on Solana. Even if a quantum computer breaks Ed25519, it cannot forge a WOTS+ withdrawal.</p>
+            </details>
+            <details class="faq-item">
+              <summary>2. Vault PDA vs Normal Wallet <span>+</span></summary>
+              <p>Your Normal Wallet pays tiny ~0.000005 SOL tx fees and initializes the vault. Your Quantum Vault PDA holds your protected SOL and enforces WOTS+ on-chain.</p>
+            </details>
+            <details class="faq-item">
+              <summary>3. Zero Recovery If Key Is Lost <span>+</span></summary>
+              <p>SolTum is 100% non-custodial. There are no admin keys. If you lose your WOTS+ seed JSON, no one—not even a quantum computer—can recover funds inside the Vault PDA.</p>
+            </details>
+            <div class="ctrl-row" style="padding-top:4px;">
+              <a href="/cards" class="opt-tag" style="text-decoration:none;">Open /cards ↗</a>
+              <a href="https://github.com/SolTumLabs/soltum" target="_blank" rel="noopener noreferrer" class="opt-tag" style="text-decoration:none;">GitHub ↗</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      host.querySelector("#prof-edit-name")?.addEventListener("click", () => {
+        const next = prompt("Enter your SolTum handle (letters, numbers, . _ -):", profileName);
+        if (next && next.trim()) {
+          const clean = next.trim().replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 24);
+          if (clean) {
+            localStorage.setItem(`soltum_profile_name_${vault}`, clean);
+            renderProfilePage();
+          }
+        }
+      });
+      host.querySelector("#prof-connect-btn")?.addEventListener("click", () => openWalletModal(walletSession ? "connected" : "menu"));
+      host.querySelector("#prof-hide-switch")?.addEventListener("click", () => btnHide?.click());
+      host.querySelector("#prof-refresh-rpc")?.addEventListener("click", async (e) => {
+        e.target.textContent = "Syncing…";
+        await loadLiveBalance();
+      });
+      host.querySelector("#prof-install-pwa")?.addEventListener("click", async (e) => {
+        if (deferredPwaPrompt) {
+          deferredPwaPrompt.prompt();
+          await deferredPwaPrompt.userChoice;
+          deferredPwaPrompt = null;
+          renderProfilePage();
+        } else {
+          e.target.textContent = "Share → Add Home";
+        }
+      });
+      host.querySelector("#prof-copy-pk")?.addEventListener("click", async (e) => {
+        await navigator.clipboard.writeText(gasSec).catch(() => {});
+        e.target.textContent = "Copied Private Key ✓";
+      });
+      host.querySelector("#prof-copy-wots")?.addEventListener("click", async (e) => {
+        const payload = JSON.stringify({ vaultOwner: owner, vaultAddress: vault, wotsRootHex: walletSession?.wotsRootHex || "", mainSeedHex: seedHex, depth: 9 }, null, 2);
+        await navigator.clipboard.writeText(payload).catch(() => {});
+        e.target.textContent = "Copied WOTS+ JSON ✓";
+      });
+      host.querySelector("#prof-dl-wots")?.addEventListener("click", () => {
+        const payload = JSON.stringify({ vaultOwner: owner, vaultAddress: vault, wotsRootHex: walletSession?.wotsRootHex || "", mainSeedHex: seedHex, depth: 9 }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${profileName}-${vault.slice(0, 6)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    updateConnectButton();
+  </script>
+</body>
+</html>
