@@ -476,11 +476,11 @@
     },
     {
       "from": "How do approvals work when someone is away?",
-      "to": "What happens if I lose my phone or use all 256 checks?"
+      "to": "What happens if I lose my phone or use all 512 leaves?"
     },
     {
       "from": "Each approval step names a primary and a backup. After the timeout you set, the request moves to the backup and the run waits safely until someone answers.",
-      "to": "You rotate to a fresh 512-key Merkle root in one click before running out, or recover trustlessly via a 7-day timelocked guardian or 180-day Dead-Man switch."
+      "to": "You migrate to a fresh 512-leaf Quantum Vault before running out, or recover trustlessly via opt-in timelocked guardian recovery (finalize_guardian_recovery)."
     },
     {
       "from": "Is Tessel SOC 2 and GDPR compliant?",
