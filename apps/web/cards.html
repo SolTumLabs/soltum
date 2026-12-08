@@ -1184,6 +1184,7 @@
         <div class="hemo-note">
           <span id="hemo-title">Solscan View</span>
           <small id="hemo-sub">Encrypted · 0.00 SOL</small>
+          <a id="hemo-solscan-link" href="https://solscan.io/account/BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;display:inline-block;margin-top:4px;font-family:var(--font-mono);font-size:0.64rem;color:#141418;text-decoration:underline">Solscan Proof ↗</a>
         </div>
       </div>
 
@@ -1687,6 +1688,12 @@
         $("center-badge").textContent = hideBalOn ? "Hidden: ON" : `Public: ${grandTotal.toFixed(2)} SOL`;
         $("hemo-title").textContent = "Solscan View";
         $("hemo-sub").textContent = hideBalOn ? "0.00 SOL · Hidden" : `${grandTotal.toFixed(2)} SOL · Visible`;
+        if ($("hemo-solscan-link")) {
+          const targetPda = connectedWotsKey?.vaultPda || v.vaultPda || "BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3";
+          if (!$("hemo-solscan-link").dataset.txPinned) {
+            $("hemo-solscan-link").href = `https://solscan.io/account/${encodeURIComponent(targetPda)}`;
+          }
+        }
       }
 
       // Right Cards (driven by mode + real vault/chain values)
@@ -3039,6 +3046,11 @@
           await loadMainnetAndFeed();
           renderAllFromRealState();
           const link = `https://solscan.io/tx/${txSig}`;
+          if ($("hemo-solscan-link")) {
+            $("hemo-solscan-link").href = link;
+            $("hemo-solscan-link").dataset.txPinned = "1";
+            $("hemo-solscan-link").textContent = "Tx Proof ↗";
+          }
           $("tx-card-status").innerHTML = `Sent ${amountSol} SOL (Leaf #${leafIndex}) · <a href="${link}" target="_blank" rel="noopener noreferrer" style="color:#FFFFFF;text-decoration:underline">Proof ↗</a> · <button type="button" id="btn-copy-callout" style="background:#141418;color:#FFFFFF;border:1px solid #26262E;border-radius:6px;padding:1px 6px;font-size:0.62rem;cursor:pointer">Callout</button>`;
           $("btn-copy-callout")?.addEventListener("click", async () => {
             const callout = `Just sent ${amountSol} SOL live on Solana Mainnet using a one time SolTum Quantum Key signature (WOTS+ Leaf #${leafIndex}).\n\nProof: ${link}\n\n$SOLTUM CA: EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump\nhttps://soltum.xyz`;
