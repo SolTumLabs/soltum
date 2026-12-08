@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/soltum-banner-anim.gif" alt="SolTum — Quantum Safety Layer on Solana" width="100%" />
+  <img src="https://raw.githubusercontent.com/SolTumLabs/soltum/main/docs/media/soltum-banner-anim.gif" alt="SolTum — Quantum Safety Layer on Solana" width="100%" />
 </p>
 
 <h1 align="center">soltum</h1>
@@ -48,7 +48,7 @@ Right now, that's fine. When quantum computers scale up (hello Shor's algorithm)
 > — Sleep-deprived crypto devs everywhere
 
 <p align="center">
-  <img src="docs/media/soltum-kinetic-motion.gif" alt="SolTum Quantum Panic & Safety Explainer" width="100%" />
+  <img src="https://raw.githubusercontent.com/SolTumLabs/soltum/main/docs/media/soltum-kinetic-motion.gif" alt="SolTum Quantum Panic & Safety Explainer" width="100%" />
 </p>
 
 ---
@@ -64,7 +64,7 @@ Right now, that's fine. When quantum computers scale up (hello Shor's algorithm)
 - **Gasless Cash Notes**: Hash-locked vouchers you can claim without exposing your main wallet.
 
 <p align="center">
-  <img src="docs/media/soltum-vault-monolith.gif" alt="SolTum Quantum Vault Core" width="100%" />
+  <img src="https://raw.githubusercontent.com/SolTumLabs/soltum/main/docs/media/soltum-vault-monolith.gif" alt="SolTum Quantum Vault Core" width="100%" />
 </p>
 
 ---
@@ -114,11 +114,11 @@ npx wrangler pages dev apps/web
 ## Live on Pump.fun & Socials
 
 <p align="center">
-  <img src="docs/media/soltum-pumpfun-live.png" alt="SolTum Live on Pump.fun" width="100%" />
+  <img src="https://raw.githubusercontent.com/SolTumLabs/soltum/main/docs/media/soltum-pumpfun-live.png" alt="SolTum Live on Pump.fun" width="100%" />
 </p>
 
 <p align="center">
-  <img src="docs/media/soltum-quantum-shield.png" alt="SolTum Shield" width="75%" />
+  <img src="https://raw.githubusercontent.com/SolTumLabs/soltum/main/docs/media/soltum-quantum-shield.png" alt="SolTum Shield" width="75%" />
 </p>
 
 - **Website:** https://soltum.xyz
