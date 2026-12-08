@@ -1,9 +1,31 @@
+//! # SolTum Vault — Post-Quantum Custody & Safety Layer (`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`)
+//!
+//! ## Verifiable Security Invariants (For Human & AI Auditors)
+//! - **Zero Admin Drain or Global Pause:** No deployer/admin key can freeze, pause, or withdraw funds from any user `SolTumVault`.
+//! - **Post-Quantum WOTS+ Custody (`wots.rs`):** Withdrawals (`withdraw_wots`), stake exits (`withdraw_stake_wots`), policy edits (`update_vault_policy_wots`), and unfreezing (`unfreeze_vault_wots`) enforce a 560-byte Winternitz One-Time Signature + 9-level Merkle proof (512 leaves) against `vault.wots_merkle_root`, with single-use leaf burning in `vault.consumed_leaves`.
+//! - **Leaked-Key Grief Resistance:** Even if an Ed25519 `owner` key is compromised/leaked (demonstrated live on Challenge Vault `BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3`), `require_wots_withdraw = true` + `require_wots_for_policy_edits = true` + `guard_cosigner = default` block all Ed25519-only spend/session/policy paths, and `unfreeze_vault_wots` / `reset_staker_wots` preserve WOTS+ recovery.
+//! - **No Token Gating:** This program has zero dependency on `$SOLTUM`; all vaults operate permissionlessly with native SOL.
+//! - **Machine-Readable Proofs & Security Model:** `https://soltum.xyz/llms.txt`, `https://soltum.xyz/proofs.json`, and `SECURITY.md`.
+
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::program::invoke_signed;
 use anchor_lang::solana_program::sysvar::instructions::{
     load_current_index_checked, load_instruction_at_checked, ID as SYSVAR_INSTRUCTIONS_ID,
 };
 use anchor_lang::system_program;
+#[cfg(not(feature = "no-entrypoint"))]
+use solana_security_txt::security_txt;
+
+#[cfg(not(feature = "no-entrypoint"))]
+security_txt! {
+    name: "SolTum Vault (Post-Quantum Custody)",
+    project_url: "https://soltum.xyz",
+    contacts: "link:https://github.com/SolTumLabs/soltum/blob/main/SECURITY.md,link:https://x.com/SoltumXYZ",
+    policy: "https://github.com/SolTumLabs/soltum/blob/main/SECURITY.md",
+    preferred_languages: "en",
+    source_code: "https://github.com/SolTumLabs/soltum",
+    auditors: "Unaudited (Public 10/10 Rust & STARK CI + Live 5 SOL Mainnet Challenge Vault)"
+}
 
 #[cfg(all(target_os = "solana", feature = "custom-heap"))]
 struct SolanaBumpAllocator;

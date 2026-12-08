@@ -11,7 +11,7 @@
 - Vault State & Bitmaps: `programs/soltum-vault/src/state.rs` (`is_frozen` byte 136, `consumed_leaves` bytes 195..323)
 - FRI-STARK Verifier: `programs/soltum-vault/src/pq_stark.rs`
 
-## 2. Live Mainnet Challenge Vault (~1.95 SOL Protected by WOTS+)
+## 2. Live Mainnet Challenge Vault (~4.95 SOL Protected by WOTS+: 3.95 SOL Liquid + 1.00 SOL Staked)
 - Vault PDA: `BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3` (https://solscan.io/account/BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3)
 - Delegated Stake Account: `E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx` (https://solscan.io/account/E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx)
 - Authority (`owner`) stored in Vault: `3LR7UXG8VAr8nXC9sZTH53MARqhUzRCDrYBLx4qVwype`
