@@ -8,7 +8,6 @@ dist/
 
 # Local workspaces
 apps/api/
-programs/soltum-vault/
 
 # Large raw video exports & Framer originals
 *.mp4

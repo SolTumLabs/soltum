@@ -1,0 +1,25 @@
+[package]
+name = "soltum-vault"
+version = "0.1.0"
+description = "SolTum Phase 1: Post-Quantum Merkle-WOTS Vault, Editable App Session Firewall, and Offline Cash Notes"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+name = "soltum_vault"
+
+[features]
+default = ["no-log-ix-name", "no-idl", "custom-heap"]
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+custom-heap = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "0.32.1", features = ["init-if-needed"] }
+solana-define-syscall = "2.3.0"
+
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+sha3 = "0.10.8"
