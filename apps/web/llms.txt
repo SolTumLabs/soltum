@@ -27,5 +27,8 @@
 
 ## 4. Honest Transparency & Current Status
 - **Mainnet Live:** `/wallet` PWA (`https://soltum.xyz/wallet`), `/cards` (`https://soltum.xyz/cards`), Vault initialization, WOTS+ withdrawals, Stake/Unstake, Jupiter Swaps, Freeze/Unfreeze.
-- **Upgrade Authority:** Currently held by deployer `6RCu3pDGj4fbJJrP1vhc314ZBRdHzZ7qLzgU9iXB3KDF` during active rollout, with planned transition to multisig/immutable after external audit.
+- **Upgrade Authority:** Currently held by deployer `6RCu3pDGj4fbJJrP1vhc314ZBRdHzZ7qLzgU9iXB3KDF` during active rollout (required for shipping `rotate_wots_root_wots` and ZK-STARK privacy pool), with planned transition to multisig/immutable post-audit.
+- **Key Rotation:** Each vault has 512 WOTS+ leaves; today users migrate to a fresh vault or use opt-in `finalize_guardian_recovery` before exhaustion (`rotate_wots_root_wots` planned next).
+- **Test Withdrawals:** Verified 0.01 SOL `withdraw_wots` mainnet tests were sent to team test wallet `3PTxzAaT5fcUcVbeYrgn768yFMc8mDJrgf25CVqmyxuW`.
+- **`$SOLTUM` Token Scope:** `EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump` is currently an ecosystem token; `programs/soltum-vault` has no on-chain token fee/gating wired yet (planned for gasless relayer & `.soltum` handle perks).
 - **Shielded Pool:** Mainnet `ShieldedPool` (`DXh5KnDMYzE2C3yg8XCj9L9ZAc8TMsCMB8hShKzKeGWA`) is disabled in `/wallet` until full end-to-end ZK-STARK exit testing is finalized.

@@ -29,6 +29,13 @@
   },
   "token": {
     "symbol": "SOLTUM",
-    "mint": "EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump"
+    "mint": "EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump",
+    "onChainFeeOrGatingWired": false,
+    "plannedUtility": "Gasless WOTS+ relayer sponsorship and .soltum handle perks"
+  },
+  "disclosures": {
+    "testRecipientWallet": "3PTxzAaT5fcUcVbeYrgn768yFMc8mDJrgf25CVqmyxuW",
+    "wotsRotation": "Migrate to a fresh 512-leaf vault or opt-in finalize_guardian_recovery today; rotate_wots_root_wots planned",
+    "auditStatus": "Unaudited (10/10 Rust unit & STARK tests passing in public CI)"
   }
 }

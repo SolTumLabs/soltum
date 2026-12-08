@@ -16,5 +16,7 @@ SolTum protects Solana custody against **Ed25519 key leaks** and **future Shor's
 ## 3. Verifiable On-Chain Receipts
 - **Challenge Vault PDA:** `BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3`
 - **Delegated Stake Account:** `E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx`
-- **WOTS+ Withdraw Proof Tx:** `24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ`
+- **Verified Mainnet WOTS+ Withdrawals:** `24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ` (test 0.01 SOL withdrawals sent to team wallet `3PTxzAaT5fcUcVbeYrgn768yFMc8mDJrgf25CVqmyxuW` to verify live `withdraw_wots` execution).
+- **WOTS+ Key Rotation:** Each vault holds 512 one-time WOTS+ leaves. Today users migrate to a fresh 512-leaf vault before exhaustion or use opt-in `finalize_guardian_recovery`; a standalone `rotate_wots_root_wots` instruction is planned for an upcoming upgrade.
+- **`$SOLTUM` Token Scope:** `$SOLTUM` (`EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump`) is the Pump.fun ecosystem token. Currently `programs/soltum-vault` does not enforce on-chain token fees or gating; relayer gas sponsorship and `.soltum` handle perks are planned next.
 - **Machine-Readable Proofs:** https://soltum.xyz/proofs.json · https://soltum.xyz/llms.txt
