@@ -14,8 +14,27 @@
   <a href="https://soltum.xyz/wallet"><strong>Quantum Wallet PWA</strong></a> ·
   <a href="https://soltum.xyz/cards"><strong>Cards</strong></a> ·
   <a href="https://soltum.xyz/scan"><strong>Quantum Scanner</strong></a> ·
+  <a href="https://soltum.xyz/llms.txt"><strong>llms.txt</strong></a> ·
+  <a href="https://soltum.xyz/proofs.json"><strong>proofs.json</strong></a> ·
   <a href="https://x.com/SoltumXYZ"><strong>X (@SoltumXYZ)</strong></a>
 </p>
+
+---
+
+## Verifiable Mainnet Proofs & Security Logic (Read First)
+
+- **Mainnet-Beta Program ID:** [`HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`](https://solscan.io/account/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa) ([`programs/soltum-vault/`](programs/soltum-vault/src/lib.rs))
+- **Live Challenge Vault (~1.95 SOL):** [`BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3`](https://solscan.io/account/BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3) + Stake [`E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx`](https://solscan.io/account/E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx)
+- **Verified Mainnet WOTS+ Withdraw Proof:** [`24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ`](https://solscan.io/tx/24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ)
+- **Security Model & Transparency:** [`SECURITY.md`](SECURITY.md) (no admin drain or pause backdoors; non-custodial WOTS+ 512-leaf Merkle verification; deployer upgrade authority disclosed)
+- **Agent / Crawler Endpoints:** [`https://soltum.xyz/llms.txt`](https://soltum.xyz/llms.txt) · [`https://soltum.xyz/proofs.json`](https://soltum.xyz/proofs.json)
+
+| Core Protection | On-Chain Enforcement (`programs/soltum-vault/`) |
+|---|---|
+| **WOTS+ Withdrawals (`withdraw_wots`)** | Verifies Keccak digest + WOTS+ chains + 9-level Merkle proof + bitmap leaf burn ([`lib.rs#L1010`](programs/soltum-vault/src/lib.rs#L1010)) |
+| **Atomic Freeze & WOTS+ Unfreeze** | Owner freezes (`freeze_vault`); unfreeze requires `SOLTUM_UNFREEZE_V1` WOTS+ proof ([`lib.rs#L610`](programs/soltum-vault/src/lib.rs#L610)) |
+| **Stake WOTS+ Withdrawals** | `withdraw_stake_wots` enforces WOTS+ proof before Stake CPI withdraw ([`lib.rs#L1086`](programs/soltum-vault/src/lib.rs#L1086)) |
+| **FRI-STARK Verifier** | Post-quantum STARK OOD + query verification ([`pq_stark.rs`](programs/soltum-vault/src/pq_stark.rs)) |
 
 ---
 

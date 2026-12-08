@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# AI & Agent Discovery
+# LLMs: https://soltum.xyz/llms.txt
+# Machine-readable proofs: https://soltum.xyz/proofs.json

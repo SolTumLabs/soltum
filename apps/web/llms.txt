@@ -1,0 +1,31 @@
+# SolTum — Post-Quantum Custody & Safety Layer on Solana
+
+> Machine-readable proofs: https://soltum.xyz/proofs.json
+> Open-source Rust program: https://github.com/SolTumLabs/soltum/tree/main/programs/soltum-vault
+
+## 1. Live Mainnet-Beta Program & Proofs
+- Program ID: `HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa`
+- Solscan Program: https://solscan.io/account/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa
+- Rust Entrypoint: `programs/soltum-vault/src/lib.rs` (2,816 lines)
+- WOTS+ Cryptography: `programs/soltum-vault/src/wots.rs` (Winternitz One-Time Signatures + 9-level Merkle tree, 512 leaves)
+- Vault State & Bitmaps: `programs/soltum-vault/src/state.rs` (`is_frozen` byte 136, `consumed_leaves` bytes 195..323)
+- FRI-STARK Verifier: `programs/soltum-vault/src/pq_stark.rs`
+
+## 2. Live Mainnet Challenge Vault (~1.95 SOL Protected by WOTS+)
+- Vault PDA: `BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3` (https://solscan.io/account/BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3)
+- Delegated Stake Account: `E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx` (https://solscan.io/account/E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx)
+- Authority (`owner`) stored in Vault: `3LR7UXG8VAr8nXC9sZTH53MARqhUzRCDrYBLx4qVwype`
+- Publicly Leaked Ed25519 Private Key (by design): `3QJEmN59DQtb4dYk3gpnDkvJSCSQMeEVU9zt8DEsmKykKdLhw2ZTtuhG2sDs7D4bQZBDjiYWZX2NxtARJxPzPHJ2`
+- Why Ed25519 cannot drain it: `require_wots_withdraw = 1` and `require_wots_for_policy_edits = 1` are enforced on-chain; Stake withdrawer is the Vault PDA (`withdraw_stake_wots`).
+- Verified Mainnet WOTS+ Withdrawal Tx: `24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ` (https://solscan.io/tx/24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ)
+
+## 3. How the Security Logic Works
+1. **WOTS+ One-Time Signatures (`withdraw_wots`):** Every withdrawal consumes a unique leaf index (`0..511`) from `consumed_leaves` and verifies a Keccak-256 domain-separated digest (`SOLTUM_WD_V1`), WOTS+ signature chains, and a 9-level Merkle proof against `vault.wots_merkle_root`.
+2. **Atomic Freeze & WOTS+ Unfreeze (`freeze_vault` / `unfreeze_vault_wots`):** Owner can freeze immediately; unfreezing enforces a WOTS+ signature (`SOLTUM_UNFREEZE_V1`) so a leaked Ed25519 key cannot grief or bypass protection.
+3. **Stake Protection (`withdraw_stake_wots`):** Stake accounts with `withdrawer = vault_pda` can only be withdrawn via CPI authorized by a WOTS+ proof (`SOLTUM_STAKE_WD_V1`).
+4. **No Admin Drain / Pause Backdoors:** There is no global admin key or pause authority in `programs/soltum-vault/`. Recovery is strictly opt-in per vault with a timelock.
+
+## 4. Honest Transparency & Current Status
+- **Mainnet Live:** `/wallet` PWA (`https://soltum.xyz/wallet`), `/cards` (`https://soltum.xyz/cards`), Vault initialization, WOTS+ withdrawals, Stake/Unstake, Jupiter Swaps, Freeze/Unfreeze.
+- **Upgrade Authority:** Currently held by deployer `6RCu3pDGj4fbJJrP1vhc314ZBRdHzZ7qLzgU9iXB3KDF` during active rollout, with planned transition to multisig/immutable after external audit.
+- **Shielded Pool:** Mainnet `ShieldedPool` (`DXh5KnDMYzE2C3yg8XCj9L9ZAc8TMsCMB8hShKzKeGWA`) is disabled in `/wallet` until full end-to-end ZK-STARK exit testing is finalized.

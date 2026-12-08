@@ -1,0 +1,34 @@
+{
+  "name": "SolTum",
+  "url": "https://soltum.xyz",
+  "walletPwa": "https://soltum.xyz/wallet",
+  "github": "https://github.com/SolTumLabs/soltum",
+  "network": "solana-mainnet-beta",
+  "program": {
+    "id": "HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa",
+    "solscan": "https://solscan.io/account/HK2ktex5kd1Nzfgp6iF7pt32KxXC6rW43CgNhBDE6rpa",
+    "source": "https://github.com/SolTumLabs/soltum/tree/main/programs/soltum-vault",
+    "merkleDepth": 9,
+    "wotsLeaves": 512,
+    "adminBackdoor": false,
+    "upgradeAuthority": "6RCu3pDGj4fbJJrP1vhc314ZBRdHzZ7qLzgU9iXB3KDF"
+  },
+  "challengeVault": {
+    "vaultPda": "BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3",
+    "vaultSolscan": "https://solscan.io/account/BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3",
+    "stakeAccount": "E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx",
+    "stakeSolscan": "https://solscan.io/account/E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx",
+    "ownerPubkey": "3LR7UXG8VAr8nXC9sZTH53MARqhUzRCDrYBLx4qVwype",
+    "leakedEd25519PrivateKey": "3QJEmN59DQtb4dYk3gpnDkvJSCSQMeEVU9zt8DEsmKykKdLhw2ZTtuhG2sDs7D4bQZBDjiYWZX2NxtARJxPzPHJ2",
+    "requireWotsWithdraw": true,
+    "requireWotsForPolicyEdits": true
+  },
+  "verifiedTransactions": {
+    "wotsWithdrawMainnet": "https://solscan.io/tx/24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ",
+    "wotsBrowserMainnet": "https://solscan.io/tx/3iBiPpwCnv5nogJBtWHBpAPQKMe5q3bzWKKmkcPhFUPgywvkt6gcFEQ6e1dVwC4BEXDBTgtTpK45kQ6jMb1j84e7"
+  },
+  "token": {
+    "symbol": "SOLTUM",
+    "mint": "EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump"
+  }
+}
