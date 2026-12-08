@@ -25,17 +25,29 @@
   },
   "verifiedTransactions": {
     "wotsWithdrawMainnet": "https://solscan.io/tx/24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ",
-    "wotsBrowserMainnet": "https://solscan.io/tx/3iBiPpwCnv5nogJBtWHBpAPQKMe5q3bzWKKmkcPhFUPgywvkt6gcFEQ6e1dVwC4BEXDBTgtTpK45kQ6jMb1j84e7"
+    "wotsBrowserMainnet": "https://solscan.io/tx/3iBiPpwCnv5nogJBtWHBpAPQKMe5q3bzWKKmkcPhFUPgywvkt6gcFEQ6e1dVwC4BEXDBTgtTpK45kQ6jMb1j84e7",
+    "soltumBurnGasRelayer": "https://solscan.io/tx/APVkFFjLSpANW38xVMtpThmg5gvJpPLff97RhtHrEieTCsGo17cewJvMLgfPpMJiNcj2EhMVxtJdf5bw2UBfhjo"
   },
   "token": {
     "symbol": "SOLTUM",
     "mint": "EFhm3BocqHJEviw4cAFJ5HWddZYy1sqpTyMADxMBpump",
-    "onChainFeeOrGatingWired": false,
-    "plannedUtility": "Gasless WOTS+ relayer sponsorship and .soltum handle perks"
+    "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "gasRelayer": {
+      "status": "live",
+      "relayerPubkey": "8qwmKpdQuFzDoda5WYTWSGyMaDg5AgF7UgGuhzPnwvYy",
+      "relayerTankAta": "C5YviuyShBu58QyjLwPmV9yrWwBxdvidSJ4Efqxv8zSv",
+      "burnSharePct": 75,
+      "tankSharePct": 25,
+      "autoRefillCron": "*/5 * * * *",
+      "nonCustodial": true
+    },
+    "onChainProgramGating": false
   },
   "disclosures": {
     "testRecipientWallet": "3PTxzAaT5fcUcVbeYrgn768yFMc8mDJrgf25CVqmyxuW",
     "wotsRotation": "Migrate to a fresh 512-leaf vault or opt-in finalize_guardian_recovery today; rotate_wots_root_wots planned",
+    "upgradeAuthorityPolicy": "Retained temporarily only while shipping privacy upgrades; zero admin drain or pause backdoor in lib.rs; planned multisig or renounce after completion",
+    "repoHistoryNote": "Developed over months privately and pushed complete once ready; fully open-source for independent audit or fork",
     "auditStatus": "Unaudited (10/10 Rust unit & STARK tests passing in public CI)"
   }
 }
