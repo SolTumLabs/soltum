@@ -2022,7 +2022,30 @@
       }).catch(() => {});
     }
 
+    let relayInfo = null;
+    let liveTotalBurned = null;
+
+    async function loadRelayAndBurnStats() {
+      try {
+        const [rInfo, supRes] = await Promise.all([
+          fetch("/api/relay/info").then((r) => r.json()).catch(() => null),
+          fetch(RPCS[0], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [SOLTUM_MINT] }),
+          }).then((r) => r.json()).catch(() => null),
+        ]);
+        if (rInfo?.ok) relayInfo = rInfo;
+        const uiSup = Number(supRes?.result?.value?.uiAmount || 0);
+        if (uiSup > 0 && uiSup <= 1_000_000_000) {
+          liveTotalBurned = Math.max(0, 1_000_000_000 - uiSup);
+        }
+        renderProfilePage();
+      } catch {}
+    }
+
     loadLiveBalance();
+    loadRelayAndBurnStats();
 
     // ================= CONNECT WALLET, DEPOSIT LOCK (2x CONFIRM) & SEND =================
     const modalBackdrop = document.getElementById("wallet-modal-backdrop");
@@ -2094,11 +2117,90 @@
       try { return W3.Keypair.fromSecretKey(W3.bs58.decode(gasSec)); } catch { return null; }
     }
 
-    async function signAndSendWalletTx(conn, tx) {
+    function deriveSoltumAtaToken2022(ownerPub) {
+      const W3 = window.SolTumWalletCrypto;
+      const TOKEN_2022 = new W3.PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+      const ATOKEN = new W3.PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+      const mint = new W3.PublicKey(SOLTUM_MINT);
+      const [ata] = W3.PublicKey.findProgramAddressSync([ownerPub.toBytes(), TOKEN_2022.toBytes(), mint.toBytes()], ATOKEN);
+      return ata;
+    }
+
+    function appendSoltumGasIxs(tx, ownerPub) {
+      if (!relayInfo?.relayerPubkey || !relayInfo?.relayerTankAta) {
+        throw new Error("SolTum Gas Relayer not loaded yet.");
+      }
+      if (!relayInfo.ready) {
+        throw new Error(`Relayer needs >= 0.002 SOL gas seed (${relayInfo.relayerPubkey.slice(0, 6)}…).`);
+      }
+      const W3 = window.SolTumWalletCrypto;
+      const TOKEN_2022 = new W3.PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+      const mint = new W3.PublicKey(SOLTUM_MINT);
+      const userAta = deriveSoltumAtaToken2022(ownerPub);
+      const tankAta = new W3.PublicKey(relayInfo.relayerTankAta);
+
+      const burnData = new Uint8Array(9);
+      burnData[0] = 8; // Token-2022 Burn
+      new DataView(burnData.buffer).setBigUint64(1, BigInt(relayInfo.burnRaw || "75000000"), true);
+      tx.add(new W3.TransactionInstruction({
+        programId: TOKEN_2022,
+        keys: [
+          { pubkey: userAta, isSigner: false, isWritable: true },
+          { pubkey: mint, isSigner: false, isWritable: true },
+          { pubkey: ownerPub, isSigner: true, isWritable: false },
+        ],
+        data: burnData,
+      }));
+
+      const tankData = new Uint8Array(9);
+      tankData[0] = 3; // Token-2022 Transfer
+      new DataView(tankData.buffer).setBigUint64(1, BigInt(relayInfo.tankRaw || "25000000"), true);
+      tx.add(new W3.TransactionInstruction({
+        programId: TOKEN_2022,
+        keys: [
+          { pubkey: userAta, isSigner: false, isWritable: true },
+          { pubkey: tankAta, isSigner: false, isWritable: true },
+          { pubkey: ownerPub, isSigner: true, isWritable: false },
+        ],
+        data: tankData,
+      }));
+    }
+
+    async function signAndSendWalletTx(conn, tx, opts = {}) {
       const provider = getActiveExtensionProvider();
       const localKp = getLocalKeypair();
       const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
       tx.recentBlockhash = blockhash;
+
+      if (opts.useSoltumGas) {
+        const signerPub = provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")
+          ? new window.SolTumWalletCrypto.PublicKey(walletSession.ownerAddress)
+          : localKp?.publicKey;
+        if (!signerPub) throw new Error("Connect a wallet or local key to sign $SOLTUM gas.");
+        if (balState.soltum < (relayInfo?.totalUi || 100)) {
+          throw new Error(`Need at least ${relayInfo?.totalUi || 100} $SOLTUM in wallet to pay gas.`);
+        }
+        appendSoltumGasIxs(tx, signerPub);
+        tx.feePayer = new window.SolTumWalletCrypto.PublicKey(relayInfo.relayerPubkey);
+        let serializedB64;
+        if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
+          const signed = await provider.signTransaction(tx);
+          serializedB64 = btoa(String.fromCharCode(...signed.serialize({ requireAllSignatures: false })));
+        } else {
+          tx.partialSign(localKp);
+          serializedB64 = btoa(String.fromCharCode(...tx.serialize({ requireAllSignatures: false })));
+        }
+        const res = await fetch("/api/relay/burn-gas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transactionBase64: serializedB64 }),
+        }).then((r) => r.json());
+        if (!res?.ok || !res.signature) throw new Error(res?.error || "Relayer failed");
+        await conn.confirmTransaction({ signature: res.signature, blockhash, lastValidBlockHeight }, "confirmed");
+        loadRelayAndBurnStats();
+        return res.signature;
+      }
+
       if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
         const feePub = new window.SolTumWalletCrypto.PublicKey(walletSession.ownerAddress);
         tx.feePayer = feePub;
@@ -2198,7 +2300,7 @@
       return signAndSendWalletTx(conn, tx);
     }
 
-    async function sendWotsFromVaultOnChain(recipientStr, amountSol) {
+    async function sendWotsFromVaultOnChain(recipientStr, amountSol, opts = {}) {
       const W3 = window.SolTumWalletCrypto;
       const WOTS = window.SolTumWots;
       if (!W3 || !WOTS) throw new Error("Crypto bundles not loaded.");
@@ -2258,10 +2360,10 @@
         ],
         data,
       }));
-      return signAndSendWalletTx(conn, tx);
+      return signAndSendWalletTx(conn, tx, opts);
     }
 
-    async function sendNormalOnChain(recipientStr, amountSol) {
+    async function sendNormalOnChain(recipientStr, amountSol, opts = {}) {
       assertOwnerSigner();
       const W3 = window.SolTumWalletCrypto;
       const { Connection, PublicKey, SystemProgram, Transaction } = W3;
@@ -2270,7 +2372,7 @@
       const toPub = new PublicKey(recipientStr);
       const lamports = Math.round(amountSol * 1_000_000_000);
       const bal = await conn.getBalance(fromPub);
-      if (lamports + 5000 > bal) {
+      if (!opts.useSoltumGas && lamports + 5000 > bal) {
         throw new Error(`Max sendable from Normal Wallet is ${Math.max(0, (bal - 5000) / 1e9).toFixed(4)} SOL (need 0.000005 SOL fee).`);
       }
       const tx = new Transaction().add(SystemProgram.transfer({
@@ -2278,7 +2380,7 @@
         toPubkey: toPub,
         lamports,
       }));
-      return signAndSendWalletTx(conn, tx);
+      return signAndSendWalletTx(conn, tx, opts);
     }
 
     const HELIUS_VOTE_PUBKEY = "he1iusunGwqrNtafDtLdhsUQDFvo13z9sUa36PauBtk";
@@ -2764,6 +2866,7 @@
         });
       } else if (view === "send" && walletSession) {
         const sendSrc = extra.src || (balState.vaultSol > 0 ? "vault" : "normal");
+        const defaultGas = extra.gas || (balState.normalSol < 0.0005 && balState.soltum >= 100 && relayInfo?.ready ? "soltum" : "sol");
         modalContent.innerHTML = `
           <div class="modal-head">
             <span class="modal-title">Send SOL</span>
@@ -2773,14 +2876,21 @@
             <button type="button" class="seg-btn ${sendSrc === "vault" ? "is-active" : ""}" id="send-src-vault" style="flex:1;height:30px;">Quantum Vault (${balState.vaultSol.toFixed(3)})</button>
             <button type="button" class="seg-btn ${sendSrc === "normal" ? "is-active" : ""}" id="send-src-normal" style="flex:1;height:30px;">Normal Wallet (${balState.normalSol.toFixed(3)})</button>
           </div>
+          <div class="seg-toggle" style="width:100%;justify-content:center;">
+            <button type="button" class="seg-btn ${defaultGas === "sol" ? "is-active" : ""}" id="send-gas-sol" style="flex:1;height:28px;">Gas: SOL</button>
+            <button type="button" class="seg-btn ${defaultGas === "soltum" ? "is-active" : ""}" id="send-gas-soltum" style="flex:1;height:28px;">Gas: 100 $SOLTUM (75 Burn)</button>
+          </div>
           <input type="text" class="modal-field" id="inp-send-to" placeholder="Recipient Solana address…" />
           <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-send-amt" placeholder="Amount in SOL (e.g. 0.01)" />
+          ${defaultGas === "soltum" && relayInfo && !relayInfo.ready ? `<div class="modal-box">Relayer needs SOL seed (${relayInfo.relayerPubkey.slice(0, 6)}…).</div>` : ""}
           ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
           ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
           <button type="button" class="modal-primary-btn" id="btn-exec-send">${sendSrc === "vault" ? "Send with WOTS+ Quantum Sig" : "Send from Normal Wallet"}</button>
         `;
-        modalContent.querySelector("#send-src-vault")?.addEventListener("click", () => renderWalletModal("send", { src: "vault" }));
-        modalContent.querySelector("#send-src-normal")?.addEventListener("click", () => renderWalletModal("send", { src: "normal" }));
+        modalContent.querySelector("#send-src-vault")?.addEventListener("click", () => renderWalletModal("send", { src: "vault", gas: defaultGas }));
+        modalContent.querySelector("#send-src-normal")?.addEventListener("click", () => renderWalletModal("send", { src: "normal", gas: defaultGas }));
+        modalContent.querySelector("#send-gas-sol")?.addEventListener("click", () => renderWalletModal("send", { src: sendSrc, gas: "sol" }));
+        modalContent.querySelector("#send-gas-soltum")?.addEventListener("click", () => renderWalletModal("send", { src: sendSrc, gas: "soltum" }));
         modalContent.querySelector("#btn-exec-send")?.addEventListener("click", async (e) => {
           const btn = e.target;
           try {
@@ -2788,14 +2898,15 @@
             const amt = parseFloat(modalContent.querySelector("#inp-send-amt")?.value || "0");
             if (!toStr || !(amt > 0)) throw new Error("Enter a valid recipient and SOL amount.");
             btn.disabled = true;
-            btn.textContent = sendSrc === "vault" ? "Signing WOTS+…" : "Confirming…";
+            btn.textContent = defaultGas === "soltum" ? "Burning $SOLTUM & Relaying…" : (sendSrc === "vault" ? "Signing WOTS+…" : "Confirming…");
+            const opts = { useSoltumGas: defaultGas === "soltum" };
             const sig = sendSrc === "vault"
-              ? await sendWotsFromVaultOnChain(toStr, amt)
-              : await sendNormalOnChain(toStr, amt);
+              ? await sendWotsFromVaultOnChain(toStr, amt, opts)
+              : await sendNormalOnChain(toStr, amt, opts);
             await loadLiveBalance();
-            renderWalletModal("send", { src: sendSrc, ok: `Sent! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
+            renderWalletModal("send", { src: sendSrc, gas: defaultGas, ok: `Sent! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
           } catch (err) {
-            renderWalletModal("send", { src: sendSrc, err: err?.message || "Transfer failed." });
+            renderWalletModal("send", { src: sendSrc, gas: defaultGas, err: err?.message || "Transfer failed." });
           }
         });
       } else if (view === "connected" && walletSession) {
@@ -2827,7 +2938,30 @@
         modalContent.querySelector("#btn-disconnect-wallet")?.addEventListener("click", () => {
           saveWalletSession(null);
           closeWalletModal();
-          loadLiveBalance();
+          let relayInfo = null;
+    let liveTotalBurned = null;
+
+    async function loadRelayAndBurnStats() {
+      try {
+        const [rInfo, supRes] = await Promise.all([
+          fetch("/api/relay/info").then((r) => r.json()).catch(() => null),
+          fetch(RPCS[0], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [SOLTUM_MINT] }),
+          }).then((r) => r.json()).catch(() => null),
+        ]);
+        if (rInfo?.ok) relayInfo = rInfo;
+        const uiSup = Number(supRes?.result?.value?.uiAmount || 0);
+        if (uiSup > 0 && uiSup <= 1_000_000_000) {
+          liveTotalBurned = Math.max(0, 1_000_000_000 - uiSup);
+        }
+        renderProfilePage();
+      } catch {}
+    }
+
+    loadLiveBalance();
+    loadRelayAndBurnStats();
         });
       } else if (view === "menu") {
         modalContent.innerHTML = `
@@ -2914,7 +3048,30 @@
           localStorage.setItem("soltum_gas_secret_v1", sec);
           saveWalletSession({ kind: "Gas Wallet", ownerAddress: pub, vaultAddress: vault });
           closeWalletModal();
-          loadLiveBalance();
+          let relayInfo = null;
+    let liveTotalBurned = null;
+
+    async function loadRelayAndBurnStats() {
+      try {
+        const [rInfo, supRes] = await Promise.all([
+          fetch("/api/relay/info").then((r) => r.json()).catch(() => null),
+          fetch(RPCS[0], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [SOLTUM_MINT] }),
+          }).then((r) => r.json()).catch(() => null),
+        ]);
+        if (rInfo?.ok) relayInfo = rInfo;
+        const uiSup = Number(supRes?.result?.value?.uiAmount || 0);
+        if (uiSup > 0 && uiSup <= 1_000_000_000) {
+          liveTotalBurned = Math.max(0, 1_000_000_000 - uiSup);
+        }
+        renderProfilePage();
+      } catch {}
+    }
+
+    loadLiveBalance();
+    loadRelayAndBurnStats();
         });
       } else if (view === "quantum") {
         const rawSeed = new Uint8Array(32);
@@ -2952,7 +3109,30 @@
           localStorage.setItem(`soltum_wots_seed_v1_${owner}`, seedHex);
           saveWalletSession({ kind: "Quantum Vault", ownerAddress: owner, vaultAddress: vault, wotsRootHex: rootHex });
           closeWalletModal();
-          loadLiveBalance();
+          let relayInfo = null;
+    let liveTotalBurned = null;
+
+    async function loadRelayAndBurnStats() {
+      try {
+        const [rInfo, supRes] = await Promise.all([
+          fetch("/api/relay/info").then((r) => r.json()).catch(() => null),
+          fetch(RPCS[0], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [SOLTUM_MINT] }),
+          }).then((r) => r.json()).catch(() => null),
+        ]);
+        if (rInfo?.ok) relayInfo = rInfo;
+        const uiSup = Number(supRes?.result?.value?.uiAmount || 0);
+        if (uiSup > 0 && uiSup <= 1_000_000_000) {
+          liveTotalBurned = Math.max(0, 1_000_000_000 - uiSup);
+        }
+        renderProfilePage();
+      } catch {}
+    }
+
+    loadLiveBalance();
+    loadRelayAndBurnStats();
         });
       } else if (view === "import-key") {
         modalContent.innerHTML = `
@@ -2994,7 +3174,30 @@
               saveWalletSession({ kind: "Imported Key", ownerAddress: pub, vaultAddress: vault });
             }
             closeWalletModal();
-            loadLiveBalance();
+            let relayInfo = null;
+    let liveTotalBurned = null;
+
+    async function loadRelayAndBurnStats() {
+      try {
+        const [rInfo, supRes] = await Promise.all([
+          fetch("/api/relay/info").then((r) => r.json()).catch(() => null),
+          fetch(RPCS[0], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [SOLTUM_MINT] }),
+          }).then((r) => r.json()).catch(() => null),
+        ]);
+        if (rInfo?.ok) relayInfo = rInfo;
+        const uiSup = Number(supRes?.result?.value?.uiAmount || 0);
+        if (uiSup > 0 && uiSup <= 1_000_000_000) {
+          liveTotalBurned = Math.max(0, 1_000_000_000 - uiSup);
+        }
+        renderProfilePage();
+      } catch {}
+    }
+
+    loadLiveBalance();
+    loadRelayAndBurnStats();
           } catch (err) {
             renderWalletModal("import-key", { err: err.message || "Invalid key format." });
           }
@@ -3018,7 +3221,30 @@
             localStorage.setItem("soltum_gas_secret_v1", window.SolTumWalletCrypto.bs58.encode(kp.secretKey));
             saveWalletSession({ kind: "Seed Phrase", ownerAddress: pub, vaultAddress: vault });
             closeWalletModal();
-            loadLiveBalance();
+            let relayInfo = null;
+    let liveTotalBurned = null;
+
+    async function loadRelayAndBurnStats() {
+      try {
+        const [rInfo, supRes] = await Promise.all([
+          fetch("/api/relay/info").then((r) => r.json()).catch(() => null),
+          fetch(RPCS[0], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [SOLTUM_MINT] }),
+          }).then((r) => r.json()).catch(() => null),
+        ]);
+        if (rInfo?.ok) relayInfo = rInfo;
+        const uiSup = Number(supRes?.result?.value?.uiAmount || 0);
+        if (uiSup > 0 && uiSup <= 1_000_000_000) {
+          liveTotalBurned = Math.max(0, 1_000_000_000 - uiSup);
+        }
+        renderProfilePage();
+      } catch {}
+    }
+
+    loadLiveBalance();
+    loadRelayAndBurnStats();
           } catch (err) {
             renderWalletModal("import-phrase", { err: err.message || "Invalid recovery phrase." });
           }
@@ -3044,7 +3270,30 @@
             const vault = deriveVaultPda(pub);
             saveWalletSession({ kind: ext === "phantom" ? "Phantom" : "Solana Wallet", ownerAddress: pub, vaultAddress: vault });
             closeWalletModal();
-            loadLiveBalance();
+            let relayInfo = null;
+    let liveTotalBurned = null;
+
+    async function loadRelayAndBurnStats() {
+      try {
+        const [rInfo, supRes] = await Promise.all([
+          fetch("/api/relay/info").then((r) => r.json()).catch(() => null),
+          fetch(RPCS[0], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenSupply", params: [SOLTUM_MINT] }),
+          }).then((r) => r.json()).catch(() => null),
+        ]);
+        if (rInfo?.ok) relayInfo = rInfo;
+        const uiSup = Number(supRes?.result?.value?.uiAmount || 0);
+        if (uiSup > 0 && uiSup <= 1_000_000_000) {
+          liveTotalBurned = Math.max(0, 1_000_000_000 - uiSup);
+        }
+        renderProfilePage();
+      } catch {}
+    }
+
+    loadLiveBalance();
+    loadRelayAndBurnStats();
           } catch (err) {
             renderWalletModal("menu", { err: err?.message || "Connection cancelled." });
           }
@@ -3337,6 +3586,13 @@
 
           <div class="glass-card">
             <span class="ctrl-label">Public On-Chain Proofs</span>
+            <div class="ctrl-row">
+              <div>
+                <span class="ctrl-label">$SOLTUM Burned On-Chain</span>
+                <span class="ctrl-sub">${liveTotalBurned !== null ? liveTotalBurned.toLocaleString("en-US", { maximumFractionDigits: 0 }) + " SOLTUM burned forever" : "Fetching live supply…"}</span>
+              </div>
+              <a href="https://solscan.io/token/${SOLTUM_MINT}" target="_blank" rel="noopener noreferrer" class="opt-tag" style="text-decoration:none;">Supply ↗</a>
+            </div>
             <div class="ctrl-row">
               <div>
                 <span class="ctrl-label">Mainnet Rust Program</span>
