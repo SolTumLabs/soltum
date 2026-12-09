@@ -27,6 +27,7 @@
 - **Live Challenge Vault (~4.95 SOL):** [`BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3`](https://solscan.io/account/BmNQQo2CUQPtAR2WUHqVFn8j3urYj7t4LEGMKRbM4jR3) (3.95 SOL liquid) + Stake [`E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx`](https://solscan.io/account/E4ZsU6uWy4fbARrAY8Zoryma8nK6W4CUxVsed4BvzAEx) (1.00 SOL staked)
 - **Verified Mainnet WOTS+ Withdraw Proof:** [`24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ`](https://solscan.io/tx/24kyyxfJWNpwvuRq92qnbjKp12KPVho7ArLpp6nasEMkujWSRwq4jTT2U4ADCuctf3cSAKaocDtYRagPEkY9tutQ)
 - **Security Model & Transparency:** [`SECURITY.md`](SECURITY.md) (no admin drain or pause backdoors; non-custodial WOTS+ 512-leaf Merkle verification; deployer upgrade authority disclosed)
+- **Mainnet PQ Benchmarks & SIMD Notes:** [`docs/MAINNET_PQ_BENCHMARKS.md`](docs/MAINNET_PQ_BENCHMARKS.md) (observed mainnet CU costs, 105 KB staged FRI-STARK buffer architecture, OtterSec `✓ VERIFIED` hash `354c7f51...`)
 - **Agent / Crawler Endpoints:** [`https://soltum.xyz/llms.txt`](https://soltum.xyz/llms.txt) · [`https://soltum.xyz/proofs.json`](https://soltum.xyz/proofs.json)
 
 | Core Protection | On-Chain Enforcement (`programs/soltum-vault/`) |

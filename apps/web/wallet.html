@@ -3023,9 +3023,12 @@
       new DataView(wdData.buffer).setBigUint64(72, amountLamports, true);
       new DataView(wdData.buffer).setBigUint64(80, relayerFeeLamports, true);
       const feePayerPub = useRelayedExit ? new PublicKey(relayInfo.relayerPubkey) : localKp.publicKey;
+      const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+      const memoBytes = new TextEncoder().encode("SOLTUM ZK-PRIVACY | HIDDEN VAULT | FRI-STARK VERIFIED | SENDER: SHIELDED");
       const wdTx = new Transaction().add(
         ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
         ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 5_000 }),
+        new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [], data: memoBytes }),
         new TransactionInstruction({
           programId: progId,
           keys: [
