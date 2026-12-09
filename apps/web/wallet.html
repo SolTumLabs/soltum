@@ -2670,6 +2670,78 @@
       };
 
       const nonce = BigInt(Date.now());
+      const useGhostExit = Boolean(relayInfo?.ghostReady && amountLamports >= 10_000_000n);
+      let wdSig;
+
+      if (useGhostExit) {
+        const ghostCall = async (payload) => {
+          const r = await fetch("/api/relay/ghost-step", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const j = await r.json();
+          if (!r.ok || !j?.ok) throw new Error(j?.error || "Ghost relay step failed");
+          return j;
+        };
+        const stateRootHex = STARK.bytesToHex(stateRootBytes);
+        const nullifierHex = STARK.bytesToHex(nullifierBytes);
+
+        onProgress?.("Ghost Relayer: initializing zero-wallet buffer…");
+        const initRes = await ghostCall({ action: "init", nonce: nonce.toString(), totalLen: proofBytes.length, nullifierHex });
+        await waitSigs([initRes.signature]);
+        const ghostProofBuffer = initRes.proofBuffer;
+
+        const CHUNK = 850;
+        const totalChunks = Math.ceil(proofBytes.length / CHUNK);
+        for (let i = 0; i < proofBytes.length; i += CHUNK * 5) {
+          const batch = [];
+          for (let j = 0; j < 5 && i + j * CHUNK < proofBytes.length; j++) {
+            const off = i + j * CHUNK;
+            const slice = proofBytes.subarray(off, Math.min(off + CHUNK, proofBytes.length));
+            batch.push({ offset: off, dataBase64: btoa(String.fromCharCode(...slice)) });
+          }
+          const chRes = await ghostCall({ action: "chunks", proofBuffer: ghostProofBuffer, chunks: batch });
+          await waitSigs(chRes.signatures);
+          onProgress?.(`Ghost Relayer: uploading STARK (${Math.min(Math.floor(i / CHUNK) + 5, totalChunks)}/${totalChunks})…`);
+        }
+
+        onProgress?.("Ghost Relayer: verifying OOD identity…");
+        const oodRes = await ghostCall({
+          action: "verify-ood",
+          proofBuffer: ghostProofBuffer,
+          stateRootHex,
+          nullifierHex,
+          recipient: recipient.toBase58(),
+          amountLamports: amountLamports.toString(),
+          relayerFeeLamports: relayerFeeLamports.toString(),
+        });
+        await waitSigs([oodRes.signature]);
+
+        for (let q = 0; q < 28; q += 4) {
+          onProgress?.(`Ghost Relayer: verifying FRI queries (${q + 1}..${Math.min(q + 4, 28)}/28)…`);
+          const qRes = await ghostCall({
+            action: "verify-queries",
+            proofBuffer: ghostProofBuffer,
+            startQuery: q,
+            count: Math.min(4, 28 - q),
+          });
+          await waitSigs([qRes.signature]);
+        }
+
+        onProgress?.("Ghost Relayer: settling zero-wallet exit…");
+        const wdRes = await ghostCall({
+          action: "withdraw",
+          proofBuffer: ghostProofBuffer,
+          stateRootHex,
+          nullifierHex,
+          recipient: recipient.toBase58(),
+          amountLamports: amountLamports.toString(),
+          relayerFeeLamports: relayerFeeLamports.toString(),
+        });
+        wdSig = wdRes.signature;
+        await waitSigs([wdSig]);
+      } else {
       const nonceBuf = new Uint8Array(8);
       new DataView(nonceBuf.buffer).setBigUint64(0, nonce, true);
       const [proofBuffer] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_proof"), localKp.publicKey.toBytes(), nonceBuf], progId);
@@ -2908,6 +2980,78 @@
       };
 
       const nonce = BigInt(Date.now());
+      const useGhostExit = Boolean(relayInfo?.ghostReady && amountLamports >= 10_000_000n);
+      let wdSig;
+
+      if (useGhostExit) {
+        const ghostCall = async (payload) => {
+          const r = await fetch("/api/relay/ghost-step", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const j = await r.json();
+          if (!r.ok || !j?.ok) throw new Error(j?.error || "Ghost relay step failed");
+          return j;
+        };
+        const stateRootHex = STARK.bytesToHex(stateRootBytes);
+        const nullifierHex = STARK.bytesToHex(nullifierBytes);
+
+        onProgress?.("Ghost Relayer: initializing zero-wallet buffer…");
+        const initRes = await ghostCall({ action: "init", nonce: nonce.toString(), totalLen: proofBytes.length, nullifierHex });
+        await waitSigs([initRes.signature]);
+        const ghostProofBuffer = initRes.proofBuffer;
+
+        const CHUNK = 850;
+        const totalChunks = Math.ceil(proofBytes.length / CHUNK);
+        for (let i = 0; i < proofBytes.length; i += CHUNK * 5) {
+          const batch = [];
+          for (let j = 0; j < 5 && i + j * CHUNK < proofBytes.length; j++) {
+            const off = i + j * CHUNK;
+            const slice = proofBytes.subarray(off, Math.min(off + CHUNK, proofBytes.length));
+            batch.push({ offset: off, dataBase64: btoa(String.fromCharCode(...slice)) });
+          }
+          const chRes = await ghostCall({ action: "chunks", proofBuffer: ghostProofBuffer, chunks: batch });
+          await waitSigs(chRes.signatures);
+          onProgress?.(`Ghost Relayer: uploading STARK (${Math.min(Math.floor(i / CHUNK) + 5, totalChunks)}/${totalChunks})…`);
+        }
+
+        onProgress?.("Ghost Relayer: verifying OOD identity…");
+        const oodRes = await ghostCall({
+          action: "verify-ood",
+          proofBuffer: ghostProofBuffer,
+          stateRootHex,
+          nullifierHex,
+          recipient: recipient.toBase58(),
+          amountLamports: amountLamports.toString(),
+          relayerFeeLamports: relayerFeeLamports.toString(),
+        });
+        await waitSigs([oodRes.signature]);
+
+        for (let q = 0; q < 28; q += 4) {
+          onProgress?.(`Ghost Relayer: verifying FRI queries (${q + 1}..${Math.min(q + 4, 28)}/28)…`);
+          const qRes = await ghostCall({
+            action: "verify-queries",
+            proofBuffer: ghostProofBuffer,
+            startQuery: q,
+            count: Math.min(4, 28 - q),
+          });
+          await waitSigs([qRes.signature]);
+        }
+
+        onProgress?.("Ghost Relayer: settling zero-wallet exit…");
+        const wdRes = await ghostCall({
+          action: "withdraw",
+          proofBuffer: ghostProofBuffer,
+          stateRootHex,
+          nullifierHex,
+          recipient: recipient.toBase58(),
+          amountLamports: amountLamports.toString(),
+          relayerFeeLamports: relayerFeeLamports.toString(),
+        });
+        wdSig = wdRes.signature;
+        await waitSigs([wdSig]);
+      } else {
       const nonceBuf = new Uint8Array(8);
       new DataView(nonceBuf.buffer).setBigUint64(0, nonce, true);
       const [proofBuffer] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_proof"), localKp.publicKey.toBytes(), nonceBuf], progId);
@@ -3043,7 +3187,6 @@
           data: wdData,
         })
       );
-      let wdSig;
       if (useRelayedExit) {
         const { blockhash } = await conn.getLatestBlockhash("confirmed");
         wdTx.recentBlockhash = blockhash;
@@ -3060,6 +3203,7 @@
         await waitSigs([wdSig]);
       } else {
         wdSig = await sendOne(wdTx);
+      }
       }
 
       note.spent = true;
