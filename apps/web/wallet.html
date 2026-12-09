@@ -3034,6 +3034,7 @@
             { pubkey: nullifierRecord, isSigner: false, isWritable: true },
             { pubkey: recipient, isSigner: false, isWritable: true },
             { pubkey: proofBuffer, isSigner: false, isWritable: true },
+            { pubkey: localKp.publicKey, isSigner: false, isWritable: true },
             { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
           ],
           data: wdData,

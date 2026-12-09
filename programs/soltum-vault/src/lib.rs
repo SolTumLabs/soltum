@@ -1458,6 +1458,12 @@ pub mod soltum_vault {
             .checked_add(amount_lamports)
             .ok_or(SolTumError::MathOverflow)?;
 
+        msg!(
+            "SOLTUM_ZK_PRIVACY | HiddenVault ShieldedDeposit | Poseidon2 Depth-20 Merkle Leaf #{} | Amount: {} lamports",
+            idx,
+            amount_lamports
+        );
+
         emit!(ShieldedDepositAnchored {
             commitment_index: idx,
             state_root: new_root,
@@ -1754,6 +1760,14 @@ pub mod soltum_vault {
             keccak256_bytes(&bp.to_bytes())
         };
 
+        msg!(
+            "SOLTUM_ZK_PRIVACY | HiddenVault EpochBatch | BatchSTARK: VERIFIED | RealOutputs: {} | DummyCover: {} (mask={:?}) | Epoch: {}",
+            (MAX_BATCH_OUTPUTS as u32) - dummy_count,
+            dummy_count,
+            dummy_mask,
+            next_epoch_id
+        );
+
         emit!(EpochStarkAnchored {
             epoch_id: next_epoch_id,
             state_root: next_state_root,
@@ -1816,7 +1830,7 @@ pub mod soltum_vault {
             require!(data.len() >= StarkProofBufferHeader::LEN, SolTumError::InvalidProofBuffer);
             require!(data[0..8] == StarkProofBufferHeader::TAG, SolTumError::InvalidProofBuffer);
             let auth = Pubkey::try_from(&data[8..40]).map_err(|_| SolTumError::InvalidProofBuffer)?;
-            require!(auth == ctx.accounts.relayer.key(), SolTumError::Unauthorized);
+            require!(auth == ctx.accounts.buffer_authority.key(), SolTumError::Unauthorized);
             let total_len = u32::from_le_bytes(data[40..44].try_into().unwrap()) as usize;
             let written_len = u32::from_le_bytes(data[44..48].try_into().unwrap()) as usize;
             require!(
@@ -1914,10 +1928,10 @@ pub mod soltum_vault {
         let mut dst = null_acc.try_borrow_mut_data()?;
         nullifier_rec.try_serialize(&mut *dst)?;
 
-        // All CPIs finished — now refund closed proof buffer rent & settle withdrawal lamports
+        // All CPIs finished — now refund closed proof buffer rent to buffer_authority & settle withdrawal lamports
         let buf_lamports = buf_info.lamports();
         **buf_info.try_borrow_mut_lamports()? = 0;
-        **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
+        **ctx.accounts.buffer_authority.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
         buf_info.assign(&system_program::ID);
         buf_info.resize(0)?;
 
@@ -1926,6 +1940,13 @@ pub mod soltum_vault {
         if relayer_fee_lamports > 0 {
             **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += relayer_fee_lamports;
         }
+
+        msg!(
+            "SOLTUM_ZK_PRIVACY | HiddenVault -> StealthExit | FRI-STARK: VERIFIED (28 queries) | Nullifier: BURNED | Amount: {} lamports | RelayerFee: {} | Epoch: {}",
+            amount_lamports,
+            relayer_fee_lamports,
+            pool.epoch_id
+        );
 
         emit!(ShieldedWithdrawalSettled {
             nullifier,
@@ -2536,6 +2557,9 @@ pub struct AnchorEpochBatch<'info> {
     /// CHECK: Verified FRI-STARK proof buffer PDA closed and refunded upon settlement.
     #[account(mut)]
     pub proof_buffer: UncheckedAccount<'info>,
+    /// CHECK: Proof buffer uploader authority (receives closed proof_buffer rent refund).
+    #[account(mut)]
+    pub buffer_authority: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
@@ -2559,6 +2583,9 @@ pub struct WithdrawShielded<'info> {
     /// CHECK: Verified FRI-STARK proof buffer PDA closed and refunded upon settlement.
     #[account(mut)]
     pub proof_buffer: UncheckedAccount<'info>,
+    /// CHECK: Proof buffer uploader authority (receives closed proof_buffer rent refund).
+    #[account(mut)]
+    pub buffer_authority: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
