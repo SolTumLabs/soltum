@@ -2541,6 +2541,7 @@
       const STARK = window.SolTumPqStark;
       const dDeposit = await anchorDisc("deposit_shielded");
       const dShield = await anchorDisc("shield_from_vault");
+      const dBatch = await anchorDisc("anchor_epoch_batch");
       const allSigs = [];
       let before;
       while (true) {
@@ -2562,22 +2563,279 @@
           const pid = keys[ix.programIdIndex];
           if (!pid || !pid.equals(progId)) continue;
           const raw = typeof ix.data === "string" ? Uint8Array.from(atob(ix.data), (c) => c.charCodeAt(0)) : new Uint8Array(ix.data);
-          if (raw.length >= 72 && raw.slice(0, 8).every((b, i) => b === dDeposit[i])) {
+          if (raw.length >= 72 && (raw.slice(0, 8).every((b, i) => b === dDeposit[i]) || raw.slice(0, 8).every((b, i) => b === dShield[i]))) {
             const notePk = raw.slice(8, 40);
             const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
             const bl = [dv.getBigUint64(40, true), dv.getBigUint64(48, true), dv.getBigUint64(56, true)];
             const amt = dv.getBigUint64(64, true);
             commitments.push(STARK.feltsToBytes32(STARK.deriveUtxoCommitment(STARK.bytes32ToFelts(notePk), amt, bl)));
-          } else if (raw.length >= 72 && raw.slice(0, 8).every((b, i) => b === dShield[i])) {
-            const notePk = raw.slice(8, 40);
-            const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
-            const bl = [dv.getBigUint64(40, true), dv.getBigUint64(48, true), dv.getBigUint64(56, true)];
-            const amt = dv.getBigUint64(64, true);
-            commitments.push(STARK.feltsToBytes32(STARK.deriveUtxoCommitment(STARK.bytes32ToFelts(notePk), amt, bl)));
+          } else if (raw.length >= 278 && raw.slice(0, 8).every((b, i) => b === dBatch[i])) {
+            for (let k = 0; k < 4; k++) {
+              commitments.push(raw.slice(114 + k * 32, 146 + k * 32));
+            }
           }
         }
       }
       return commitments;
+    }
+
+    async function shieldBatchSplitOnChain(noteId, splitSol, onProgress) {
+      assertOwnerSigner();
+      const localKp = getLocalKeypair();
+      if (!localKp) throw new Error("Batch split requires a local/gas keypair.");
+      const STARK = window.SolTumPqStark;
+      const W3 = window.SolTumWalletCrypto;
+      const { Connection, PublicKey, SystemProgram, Transaction, TransactionInstruction, ComputeBudgetProgram } = W3;
+      const conn = new Connection(RPCS[0], { commitment: "confirmed", wsEndpoint: undefined });
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID);
+      const [poolPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_shielded_pool")], progId);
+      const notes = loadShieldNotes();
+      const note = notes.find((n) => n.id === noteId && !n.spent);
+      if (!note) throw new Error("Unspent shielded note not found.");
+      const totalLamports = BigInt(note.amountLamports);
+      const splitLamports = BigInt(Math.round(splitSol * 1e9));
+      if (splitLamports < 1_000_000n || totalLamports - splitLamports < 1_000_000n) {
+        throw new Error("Both split outputs must be at least 0.001 SOL.");
+      }
+
+      onProgress?.("Syncing ShieldedPool Merkle tree…");
+      const commitments = await fetchPoolCommitmentsOnChain(conn, poolPda, progId);
+      const tree = new STARK.IncrementalPoseidonTree();
+      let leafIndex = -1;
+      for (let i = 0; i < commitments.length; i++) {
+        const res = tree.append(commitments[i]);
+        if (STARK.bytesToHex(commitments[i]) === note.commitmentHex) leafIndex = res.leafIndex;
+      }
+      if (leafIndex < 0) throw new Error("Note commitment not yet indexed on-chain.");
+
+      const poolAcc = await conn.getAccountInfo(poolPda);
+      const curEpochId = new DataView(poolAcc.data.buffer, poolAcc.data.byteOffset, poolAcc.data.byteLength).getBigUint64(8, true);
+      const nextEpochId = curEpochId + 1n;
+
+      onProgress?.("Generating Batch ZK-STARK proof…");
+      await new Promise((r) => setTimeout(r, 30));
+      const spendSecret0 = note.spendSecret.map((v) => BigInt(v));
+      const blinding0 = note.blinding.map((v) => BigInt(v));
+      const null0 = STARK.feltsToBytes32(STARK.deriveNullifier(spendSecret0, BigInt(leafIndex)));
+      const zero32 = new Uint8Array(32);
+
+      const outSpecs = [
+        { spendSecret: [randFelt(), randFelt(), randFelt(), randFelt()], blinding: [randFelt(), randFelt(), randFelt()], amountLamports: splitLamports, dummy: 0 },
+        { spendSecret: [randFelt(), randFelt(), randFelt(), randFelt()], blinding: [randFelt(), randFelt(), randFelt()], amountLamports: totalLamports - splitLamports, dummy: 0 },
+        { spendSecret: [randFelt(), randFelt(), randFelt(), randFelt()], blinding: [randFelt(), randFelt(), randFelt()], amountLamports: 0n, dummy: 1 },
+        { spendSecret: [randFelt(), randFelt(), randFelt(), randFelt()], blinding: [randFelt(), randFelt(), randFelt()], amountLamports: 0n, dummy: 1 },
+      ].map((o) => {
+        const notePk = STARK.deriveNotePk(o.spendSecret);
+        const comm = STARK.feltsToBytes32(STARK.deriveUtxoCommitment(notePk, o.amountLamports, o.blinding));
+        return { ...o, notePk, comm, hex: STARK.bytesToHex(comm) };
+      });
+      outSpecs.sort((a, b) => (a.hex < b.hex ? -1 : a.hex > b.hex ? 1 : 0));
+
+      const pubInputs = {
+        inputStateRoot: tree.getRootBytes(),
+        activeFlags: [1, 0],
+        nullifiers: [null0, zero32],
+        outputCommitments: outSpecs.map((o) => o.comm),
+        dummyMask: outSpecs.map((o) => o.dummy),
+      };
+      const witness = {
+        inputs: [
+          { spendSecret: spendSecret0, blinding: blinding0, leafIndex: BigInt(leafIndex), siblings: tree.getSiblings(leafIndex), amountLamports: totalLamports },
+          { spendSecret: [0n, 0n, 0n, 0n], blinding: [0n, 0n, 0n], leafIndex: 0n, siblings: Array.from({ length: 20 }, () => [0n, 0n, 0n, 0n]), amountLamports: 0n },
+        ],
+        outputs: outSpecs.map((o) => ({ notePk: o.notePk, blinding: o.blinding, amountLamports: o.amountLamports })),
+      };
+      const proofBytes = STARK.proveBatchStark(pubInputs, witness, crypto.getRandomValues(new Uint8Array(32)));
+      if (!STARK.verifyBatchStark(proofBytes, pubInputs)) throw new Error("Local Batch STARK self-check failed.");
+
+      const waitSigs = async (sigs) => {
+        for (let a = 0; a < 45; a++) {
+          await new Promise((r) => setTimeout(r, 900));
+          const res = await conn.getSignatureStatuses(sigs, { searchTransactionHistory: false }).catch(() => null);
+          if (!res) continue;
+          const err = res.value.find((v) => v && v.err);
+          if (err) throw new Error("Tx error: " + JSON.stringify(err.err));
+          if (res.value.every((v) => v && (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized"))) return;
+        }
+        throw new Error("Confirmation timeout.");
+      };
+      const sendOne = async (tx) => {
+        const { blockhash } = await conn.getLatestBlockhash("confirmed");
+        tx.recentBlockhash = blockhash;
+        tx.feePayer = localKp.publicKey;
+        tx.sign(localKp);
+        const sig = await conn.sendRawTransaction(tx.serialize(), { skipPreflight: false });
+        await waitSigs([sig]);
+        return sig;
+      };
+
+      const nonce = BigInt(Date.now());
+      const nonceBuf = new Uint8Array(8);
+      new DataView(nonceBuf.buffer).setBigUint64(0, nonce, true);
+      const [proofBuffer] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_proof"), localKp.publicKey.toBytes(), nonceBuf], progId);
+
+      onProgress?.("Initializing batch proof buffer…");
+      const dInit = await anchorDisc("init_stark_buffer");
+      const initData = new Uint8Array(20);
+      initData.set(dInit, 0);
+      new DataView(initData.buffer).setBigUint64(8, nonce, true);
+      new DataView(initData.buffer).setUint32(16, proofBytes.length, true);
+      await sendOne(new Transaction().add(
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 100_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
+        new TransactionInstruction({
+          programId: progId,
+          keys: [
+            { pubkey: localKp.publicKey, isSigner: true, isWritable: true },
+            { pubkey: proofBuffer, isSigner: false, isWritable: true },
+            { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          ],
+          data: initData,
+        })
+      ));
+
+      const dChunk = await anchorDisc("append_stark_chunk");
+      const CHUNK = 850;
+      const totalChunks = Math.ceil(proofBytes.length / CHUNK);
+      for (let i = 0; i < proofBytes.length; i += CHUNK * 3) {
+        const { blockhash } = await conn.getLatestBlockhash("confirmed");
+        const sigs = [];
+        for (let j = 0; j < 3 && i + j * CHUNK < proofBytes.length; j++) {
+          const off = i + j * CHUNK;
+          const slice = proofBytes.subarray(off, Math.min(off + CHUNK, proofBytes.length));
+          const cd = new Uint8Array(16 + slice.length);
+          cd.set(dChunk, 0);
+          new DataView(cd.buffer).setUint32(8, off, true);
+          new DataView(cd.buffer).setUint32(12, slice.length, true);
+          cd.set(slice, 16);
+          const tx = new Transaction().add(
+            ComputeBudgetProgram.setComputeUnitLimit({ units: 100_000 }),
+            ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
+            new TransactionInstruction({
+              programId: progId,
+              keys: [
+                { pubkey: localKp.publicKey, isSigner: true, isWritable: true },
+                { pubkey: proofBuffer, isSigner: false, isWritable: true },
+                { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+              ],
+              data: cd,
+            })
+          );
+          tx.recentBlockhash = blockhash;
+          tx.feePayer = localKp.publicKey;
+          tx.sign(localKp);
+          sigs.push(await conn.sendRawTransaction(tx.serialize(), { skipPreflight: true }));
+          await new Promise((r) => setTimeout(r, 150));
+        }
+        await waitSigs(sigs);
+        onProgress?.(`Uploading batch STARK (${Math.min(Math.floor(i / CHUNK) + 3, totalChunks)}/${totalChunks})…`);
+      }
+
+      onProgress?.("Verifying batch OOD (256 KB heap)…");
+      const dBatchOod = await anchorDisc("verify_batch_ood");
+      const oodData = new Uint8Array(238);
+      oodData.set(dBatchOod, 0);
+      oodData.set(pubInputs.inputStateRoot, 8);
+      oodData.set(pubInputs.activeFlags, 40);
+      oodData.set(null0, 42);
+      oodData.set(zero32, 74);
+      for (let k = 0; k < 4; k++) oodData.set(outSpecs[k].comm, 106 + k * 32);
+      oodData.set(pubInputs.dummyMask, 234);
+      await sendOne(new Transaction().add(
+        ComputeBudgetProgram.requestHeapFrame({ bytes: 256 * 1024 }),
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
+        new TransactionInstruction({
+          programId: progId,
+          keys: [
+            { pubkey: localKp.publicKey, isSigner: true, isWritable: false },
+            { pubkey: poolPda, isSigner: false, isWritable: false },
+            { pubkey: proofBuffer, isSigner: false, isWritable: true },
+          ],
+          data: oodData,
+        })
+      ));
+
+      const dQ = await anchorDisc("verify_stark_queries");
+      for (let q = 0; q < 28; q += 4) {
+        onProgress?.(`Verifying FRI queries (${q + 1}..${Math.min(q + 4, 28)}/28)…`);
+        const qd = new Uint8Array(10);
+        qd.set(dQ, 0);
+        qd[8] = q;
+        qd[9] = Math.min(4, 28 - q);
+        await sendOne(new Transaction().add(
+          ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
+          ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
+          new TransactionInstruction({
+            programId: progId,
+            keys: [
+              { pubkey: localKp.publicKey, isSigner: true, isWritable: true },
+              { pubkey: proofBuffer, isSigner: false, isWritable: true },
+            ],
+            data: qd,
+          })
+        ));
+      }
+
+      onProgress?.("Anchoring epoch batch + dummy cover…");
+      const [null0Pda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_nullifier"), null0], progId);
+      const innocenceRoot = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("SOLTUM_INNOCENCE_V1")));
+      const dAnc = await anchorDisc("anchor_epoch_batch");
+      const ancData = new Uint8Array(278);
+      ancData.set(dAnc, 0);
+      new DataView(ancData.buffer).setBigUint64(8, nextEpochId, true);
+      ancData.set(pubInputs.inputStateRoot, 16);
+      ancData.set(pubInputs.activeFlags, 48);
+      ancData.set(null0, 50);
+      ancData.set(zero32, 82);
+      for (let k = 0; k < 4; k++) ancData.set(outSpecs[k].comm, 114 + k * 32);
+      ancData.set(pubInputs.dummyMask, 242);
+      ancData.set(innocenceRoot, 246);
+      const ancSig = await sendOne(new Transaction().add(
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
+        new TransactionInstruction({
+          programId: progId,
+          keys: [
+            { pubkey: localKp.publicKey, isSigner: true, isWritable: true },
+            { pubkey: poolPda, isSigner: false, isWritable: true },
+            { pubkey: proofBuffer, isSigner: false, isWritable: true },
+            { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+            { pubkey: null0Pda, isSigner: false, isWritable: true },
+          ],
+          data: ancData,
+        })
+      ));
+
+      const dFlush = await anchorDisc("flush_shielded_pending");
+      for (let f = 0; f < 4; f++) {
+        onProgress?.(`Flushing cover tree (${f + 1}/4)…`);
+        await sendOne(new Transaction().add(
+          ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
+          ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
+          new TransactionInstruction({
+            programId: progId,
+            keys: [{ pubkey: poolPda, isSigner: false, isWritable: true }],
+            data: dFlush,
+          })
+        ));
+      }
+
+      note.spent = true;
+      note.withdrawSig = ancSig;
+      const realOuts = outSpecs.filter((o) => o.dummy === 0).map((o) => ({
+        id: o.hex.slice(0, 12),
+        spendSecret: o.spendSecret.map((v) => v.toString()),
+        blinding: o.blinding.map((v) => v.toString()),
+        amountLamports: o.amountLamports.toString(),
+        commitmentHex: o.hex,
+        depositSig: ancSig,
+        withdrawSig: null,
+        spent: false,
+        createdAt: Date.now(),
+      }));
+      saveShieldNotes([...realOuts, ...notes]);
+      return { sig: ancSig };
     }
 
     async function shieldWithdrawOnChain(noteId, recipientStr, onProgress) {
@@ -2612,7 +2870,16 @@
       const amountLamports = BigInt(note.amountLamports);
       const nullifierBytes = STARK.feltsToBytes32(STARK.deriveNullifier(spendSecret, BigInt(leafIndex)));
       const stateRootBytes = tree.getRootBytes();
-      const recipientBinding = STARK.computeRecipientBinding(poolPda.toBytes(), recipient.toBytes(), amountLamports, 0n);
+
+      let relayInfo = null;
+      try {
+        const ri = await fetch("/api/relay/info");
+        if (ri.ok) relayInfo = await ri.json();
+      } catch {}
+      const useRelayedExit = Boolean(relayInfo?.ready && relayInfo?.relayerPubkey && amountLamports >= 10_000_000n);
+      const relayerFeeLamports = useRelayedExit ? 2_000_000n : 0n;
+
+      const recipientBinding = STARK.computeRecipientBinding(poolPda.toBytes(), recipient.toBytes(), amountLamports, relayerFeeLamports);
       const pubInputs = { stateRoot: stateRootBytes, nullifier: nullifierBytes, recipientBinding, amountLamports };
       const witness = { spendSecret, blinding, leafIndex: BigInt(leafIndex), siblings: tree.getSiblings(leafIndex) };
       const blindSeed = crypto.getRandomValues(new Uint8Array(32));
@@ -2709,7 +2976,7 @@
       oodData.set(stateRootBytes, 8);
       oodData.set(nullifierBytes, 40);
       new DataView(oodData.buffer).setBigUint64(72, amountLamports, true);
-      new DataView(oodData.buffer).setBigUint64(80, 0n, true);
+      new DataView(oodData.buffer).setBigUint64(80, relayerFeeLamports, true);
       await sendOne(new Transaction().add(
         ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
         ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
@@ -2746,7 +3013,7 @@
         ));
       }
 
-      onProgress?.("Settling private withdrawal…");
+      onProgress?.(useRelayedExit ? "Relaying stealth withdrawal…" : "Settling private withdrawal…");
       const [nullifierRecord] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_nullifier"), nullifierBytes], progId);
       const dWd = await anchorDisc("withdraw_shielded");
       const wdData = new Uint8Array(88);
@@ -2754,14 +3021,15 @@
       wdData.set(stateRootBytes, 8);
       wdData.set(nullifierBytes, 40);
       new DataView(wdData.buffer).setBigUint64(72, amountLamports, true);
-      new DataView(wdData.buffer).setBigUint64(80, 0n, true);
-      const wdSig = await sendOne(new Transaction().add(
+      new DataView(wdData.buffer).setBigUint64(80, relayerFeeLamports, true);
+      const feePayerPub = useRelayedExit ? new PublicKey(relayInfo.relayerPubkey) : localKp.publicKey;
+      const wdTx = new Transaction().add(
         ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }),
-        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 15_000 }),
+        ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 5_000 }),
         new TransactionInstruction({
           programId: progId,
           keys: [
-            { pubkey: localKp.publicKey, isSigner: true, isWritable: true },
+            { pubkey: feePayerPub, isSigner: true, isWritable: true },
             { pubkey: poolPda, isSigner: false, isWritable: true },
             { pubkey: nullifierRecord, isSigner: false, isWritable: true },
             { pubkey: recipient, isSigner: false, isWritable: true },
@@ -2770,7 +3038,25 @@
           ],
           data: wdData,
         })
-      ));
+      );
+      let wdSig;
+      if (useRelayedExit) {
+        const { blockhash } = await conn.getLatestBlockhash("confirmed");
+        wdTx.recentBlockhash = blockhash;
+        wdTx.feePayer = feePayerPub;
+        const b64 = btoa(String.fromCharCode(...wdTx.serialize({ requireAllSignatures: false })));
+        const rRes = await fetch("/api/relay/withdraw-shielded", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transactionBase64: b64 }),
+        });
+        const rJson = await rRes.json();
+        if (!rRes.ok || !rJson?.signature) throw new Error(rJson?.error || "Stealth relay failed.");
+        wdSig = rJson.signature;
+        await waitSigs([wdSig]);
+      } else {
+        wdSig = await sendOne(wdTx);
+      }
 
       note.spent = true;
       note.withdrawSig = wdSig;
@@ -2941,19 +3227,31 @@
             <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
           </div>
           <div class="seg-toggle" style="width:100%;justify-content:center;">
-            <button type="button" class="seg-btn ${tab === "deposit" ? "is-active" : ""}" id="shd-tab-dep" style="flex:1;height:28px;">Shield SOL</button>
-            <button type="button" class="seg-btn ${tab === "withdraw" ? "is-active" : ""}" id="shd-tab-wd" style="flex:1;height:28px;">Private Exit (${unspent.length})</button>
+            <button type="button" class="seg-btn ${tab === "deposit" ? "is-active" : ""}" id="shd-tab-dep" style="flex:1;height:28px;">Shield</button>
+            <button type="button" class="seg-btn ${tab === "split" ? "is-active" : ""}" id="shd-tab-spl" style="flex:1;height:28px;">Split + Cover</button>
+            <button type="button" class="seg-btn ${tab === "withdraw" ? "is-active" : ""}" id="shd-tab-wd" style="flex:1;height:28px;">Exit (${unspent.length})</button>
           </div>
           ${tab === "deposit" ? `
-            <div class="modal-box"><strong>Available:</strong> ${balState.normalSol.toFixed(4)} SOL<br><span style="color:var(--ink-dim)">Pool: DXh5…eGWA · FRI-STARK Poseidon2</span></div>
-            <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-shield-amt" placeholder="Amount in SOL (min 0.001)" />
+            <div class="modal-box"><strong>Available:</strong> ${balState.normalSol.toFixed(4)} SOL<br><span style="color:var(--ink-dim)">Standard privacy pools (0.1 / 1 / 10 SOL) blend amounts</span></div>
+            <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-shield-amt" placeholder="Amount in SOL (recommend 0.1, 1, or 10)" />
             <div class="card-presets">
-              ${[0.01, 0.05, 0.1, 0.5].map((p) => `<button type="button" class="preset-btn" data-shd-preset="${p}">${p} SOL</button>`).join("")}
+              ${[0.1, 1, 10].map((p) => `<button type="button" class="preset-btn" data-shd-preset="${p}">${p} SOL</button>`).join("")}
             </div>
             ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
             ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
             <button type="button" class="modal-primary-btn" id="btn-exec-shield-dep">Shield SOL On-Chain</button>
             <button type="button" class="modal-secondary-btn" id="btn-copy-shield-notes">Copy Notes Backup (${notes.length})</button>
+          ` : tab === "split" ? `
+            ${unspent.length === 0 ? `<div class="modal-box">No unspent shielded notes to split.</div>` : `
+              <select class="modal-field" id="sel-split-note">
+                ${unspent.map((n) => `<option value="${n.id}">${(Number(n.amountLamports) / 1e9).toFixed(4)} SOL · Note ${n.id}</option>`).join("")}
+              </select>
+              <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-split-amt" placeholder="First output SOL (rest goes to second + 2 dummy cover)" />
+              <div class="modal-box" style="color:var(--ink-dim);font-size:11px;">Runs anchor_epoch_batch with 2 real split notes + 2 dummy_mask cover outputs on-chain.</div>
+            `}
+            ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
+            ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
+            ${unspent.length > 0 ? `<button type="button" class="modal-primary-btn" id="btn-exec-shield-split">Split + Add Dummy Cover</button>` : ""}
           ` : `
             ${unspent.length === 0 ? `<div class="modal-box">No unspent shielded notes saved in this browser.</div>` : `
               <select class="modal-field" id="sel-shield-note">
@@ -2968,7 +3266,22 @@
           `}
         `;
         modalContent.querySelector("#shd-tab-dep")?.addEventListener("click", () => renderWalletModal("shield", { tab: "deposit" }));
+        modalContent.querySelector("#shd-tab-spl")?.addEventListener("click", () => renderWalletModal("shield", { tab: "split" }));
         modalContent.querySelector("#shd-tab-wd")?.addEventListener("click", () => renderWalletModal("shield", { tab: "withdraw" }));
+        modalContent.querySelector("#btn-exec-shield-split")?.addEventListener("click", async (e) => {
+          const btn = e.target;
+          try {
+            const noteId = modalContent.querySelector("#sel-split-note")?.value;
+            const amt = parseFloat(modalContent.querySelector("#inp-split-amt")?.value || "0");
+            if (!(amt >= 0.001)) throw new Error("Enter split amount >= 0.001 SOL.");
+            btn.disabled = true;
+            const res = await shieldBatchSplitOnChain(noteId, amt, (msg) => { btn.textContent = msg; });
+            await refreshBalances();
+            renderWalletModal("shield", { tab: "split", ok: `Batch split + 2 dummy outputs anchored! <a href="https://solscan.io/tx/${res.sig}" target="_blank" style="color:#fff">Solscan Tx ↗</a>` });
+          } catch (err) {
+            renderWalletModal("shield", { tab: "split", err: err?.message || "Batch split failed." });
+          }
+        });
         modalContent.querySelectorAll("[data-shd-preset]").forEach((b) => {
           b.addEventListener("click", () => { modalContent.querySelector("#inp-shield-amt").value = b.dataset.shdPreset; });
         });
