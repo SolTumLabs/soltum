@@ -2541,8 +2541,16 @@
       const STARK = window.SolTumPqStark;
       const dDeposit = await anchorDisc("deposit_shielded");
       const dShield = await anchorDisc("shield_from_vault");
-      const sigs = await conn.getSignaturesForAddress(poolPda, { limit: 200 });
-      const ordered = sigs.filter((s) => !s.err).reverse();
+      const allSigs = [];
+      let before;
+      while (true) {
+        const page = await conn.getSignaturesForAddress(poolPda, { limit: 1000, ...(before ? { before } : {}) });
+        if (!page || page.length === 0) break;
+        allSigs.push(...page);
+        if (page.length < 1000) break;
+        before = page[page.length - 1].signature;
+      }
+      const ordered = allSigs.filter((s) => !s.err).reverse();
       const commitments = [];
       for (const s of ordered) {
         const tx = await conn.getTransaction(s.signature, { maxSupportedTransactionVersion: 0 }).catch(() => null);
