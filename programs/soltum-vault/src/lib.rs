@@ -1846,13 +1846,6 @@ pub mod soltum_vault {
             }
         }
 
-        // Refund closed proof buffer rent to relayer
-        let buf_lamports = buf_info.lamports();
-        **buf_info.try_borrow_mut_lamports()? = 0;
-        **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
-        buf_info.assign(&system_program::ID);
-        buf_info.resize(0)?;
-
         let rent_floor = Rent::get()?.minimum_balance(ShieldedPool::LEN);
         let pool_lamports = pool.to_account_info().lamports();
         require!(
@@ -1920,6 +1913,13 @@ pub mod soltum_vault {
         };
         let mut dst = null_acc.try_borrow_mut_data()?;
         nullifier_rec.try_serialize(&mut *dst)?;
+
+        // All CPIs finished — now refund closed proof buffer rent & settle withdrawal lamports
+        let buf_lamports = buf_info.lamports();
+        **buf_info.try_borrow_mut_lamports()? = 0;
+        **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
+        buf_info.assign(&system_program::ID);
+        buf_info.resize(0)?;
 
         **pool.to_account_info().try_borrow_mut_lamports()? -= amount_lamports;
         **ctx.accounts.recipient.to_account_info().try_borrow_mut_lamports()? += net_to_recipient;
