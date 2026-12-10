@@ -3301,11 +3301,11 @@
       return data;
     }
 
-    async function executeJupSwapOnChain(quoteResponse) {
+    async function executeJupSwapOnChain(quoteResponse, customKp = null) {
       const W3 = window.SolTumWalletCrypto;
       const { Connection, VersionedTransaction } = W3;
       const conn = new Connection(RPCS[0], "confirmed");
-      const ownerStr = walletSession.ownerAddress;
+      const ownerStr = customKp ? customKp.publicKey.toBase58() : walletSession.ownerAddress;
       const swapRes = await fetch("https://lite-api.jup.ag/swap/v1/swap", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3326,7 +3326,10 @@
       const provider = getActiveExtensionProvider();
       const localKp = getLocalKeypair();
       let sig;
-      if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
+      if (customKp) {
+        vtx.sign([customKp]);
+        sig = await conn.sendRawTransaction(vtx.serialize());
+      } else if (provider && (walletSession?.kind === "Phantom" || walletSession?.kind === "Solana Wallet")) {
         if (typeof provider.signAndSendTransaction === "function") {
           const res = await provider.signAndSendTransaction(vtx);
           sig = res?.signature || res;
@@ -3405,7 +3408,7 @@
               <select class="modal-field" id="sel-shield-note">
                 ${unspent.map((n) => `<option value="${n.id}">${(Number(n.amountLamports) / 1e9).toFixed(4)} SOL · Note ${n.id}</option>`).join("")}
               </select>
-              <input type="text" class="modal-field" id="inp-shield-rec" placeholder="Fresh stealth recipient address" />
+              <input type="text" class="modal-field" id="inp-shield-rec" value="${extra.prefillRecipient || ""}" placeholder="Fresh stealth recipient address" />
               <div class="modal-box" style="color:var(--ink-dim);font-size:11px;">Generates a client-side FRI-STARK proof, verifies OOD + 28 FRI queries on-chain, and refunds buffer rent upon exit.</div>
             `}
             ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
@@ -3556,54 +3559,101 @@
           });
         });
       } else if (view === "swap" && walletSession) {
-        const pair = extra.pair || "sol-usdc";
+        const pair = extra.pair || "ghost";
+        const getOrCreateGhostKp = () => {
+          const W3 = window.SolTumWalletCrypto;
+          let raw = localStorage.getItem("soltum_ghost_session_v1");
+          if (raw) {
+            try { return W3.Keypair.fromSecretKey(Uint8Array.from(JSON.parse(raw))); } catch {}
+          }
+          const kp = W3.Keypair.generate();
+          localStorage.setItem("soltum_ghost_session_v1", JSON.stringify(Array.from(kp.secretKey)));
+          return kp;
+        };
+        const ghostKp = getOrCreateGhostKp();
+        const ghostAddr = ghostKp.publicKey.toBase58();
         const pairs = {
+          "ghost": { label: "SOL → ANY CA", inMint: WSOL_MINT, outMint: extra.customMint || SOLTUM_MINT, inDec: 9, outDec: 6, outSym: "TOKEN" },
           "sol-usdc": { label: "SOL → USDC", inMint: WSOL_MINT, outMint: USDC_MINT, inDec: 9, outDec: 6, outSym: "USDC" },
           "sol-soltum": { label: "SOL → SOLTUM", inMint: WSOL_MINT, outMint: SOLTUM_MINT, inDec: 9, outDec: 6, outSym: "SOLTUM" },
           "usdc-sol": { label: "USDC → SOL", inMint: USDC_MINT, outMint: WSOL_MINT, inDec: 6, outDec: 9, outSym: "SOL" },
         };
-        const pCfg = pairs[pair];
+        const pCfg = pairs[pair] || pairs["ghost"];
         let latestQuote = null;
         modalContent.innerHTML = `
           <div class="modal-head">
-            <span class="modal-title">Swap (Jupiter Mainnet)</span>
+            <span class="modal-title">${pair === "ghost" ? "Ghost Trade (<1s Unlinked)" : "Swap (Jupiter Mainnet)"}</span>
             <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
           </div>
           <div class="seg-toggle" style="width:100%;justify-content:center;">
+            <button type="button" class="seg-btn ${pair === "ghost" ? "is-active" : ""}" data-swap-pair="ghost" style="flex:1;height:28px;">Ghost ⚡</button>
             <button type="button" class="seg-btn ${pair === "sol-usdc" ? "is-active" : ""}" data-swap-pair="sol-usdc" style="flex:1;height:28px;">SOL→USDC</button>
             <button type="button" class="seg-btn ${pair === "sol-soltum" ? "is-active" : ""}" data-swap-pair="sol-soltum" style="flex:1;height:28px;">SOL→SOLTUM</button>
             <button type="button" class="seg-btn ${pair === "usdc-sol" ? "is-active" : ""}" data-swap-pair="usdc-sol" style="flex:1;height:28px;">USDC→SOL</button>
           </div>
-          <input type="number" step="0.001" min="0.001" class="modal-field" id="inp-swap-amt" placeholder="Amount (${pCfg.label.split(" ")[0]})" />
+          ${pair === "ghost" ? `
+            <div class="modal-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div><strong>Ghost Wallet:</strong> <span id="ghost-bal-txt">loading…</span><br><span style="color:var(--ink-dim);font-size:11px;">${ghostAddr.slice(0,8)}…${ghostAddr.slice(-6)} (0 link to main bag)</span></div>
+              <button type="button" class="preset-btn" id="btn-fund-ghost" style="white-space:nowrap;">Fund via Shield</button>
+            </div>
+            <input type="text" class="modal-field" id="inp-ghost-mint" value="${extra.customMint || ""}" placeholder="Paste any token CA (PumpFun / Jupiter)…" />
+          ` : ""}
+          <input type="number" step="0.001" min="${pair === "ghost" ? "0.05" : "0.001"}" class="modal-field" id="inp-swap-amt" placeholder="Amount (${pair === "ghost" ? "SOL · min 0.05" : pCfg.label.split(" ")[0]})" />
           <div class="modal-box" id="swap-quote-box">Enter amount for live Jupiter quote…</div>
           ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
           ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
-          <button type="button" class="modal-primary-btn" id="btn-exec-swap" disabled>Swap On-Chain</button>
+          <button type="button" class="modal-primary-btn" id="btn-exec-swap" disabled>${pair === "ghost" ? "Ghost Buy (<1s) ⚡" : "Swap On-Chain"}</button>
+          ${pair === "ghost" ? `
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="modal-secondary-btn" id="btn-ghost-sell" style="flex:1;">Sell 100% → SOL</button>
+              <button type="button" class="modal-secondary-btn" id="btn-ghost-export" style="flex:1;">Copy Ghost Key</button>
+            </div>
+          ` : ""}
         `;
         modalContent.querySelectorAll("[data-swap-pair]").forEach((b) => {
           b.addEventListener("click", () => renderWalletModal("swap", { pair: b.dataset.swapPair }));
         });
+        if (pair === "ghost") {
+          (async () => {
+            try {
+              const W3 = window.SolTumWalletCrypto;
+              const conn = new W3.Connection(RPCS[0], "confirmed");
+              const lam = await conn.getBalance(ghostKp.publicKey);
+              const el = modalContent.querySelector("#ghost-bal-txt");
+              if (el) el.textContent = `${(lam / 1e9).toFixed(4)} SOL`;
+            } catch {}
+          })();
+          modalContent.querySelector("#btn-fund-ghost")?.addEventListener("click", () => {
+            renderWalletModal("shield", { tab: "withdraw", prefillRecipient: ghostAddr });
+          });
+          modalContent.querySelector("#btn-ghost-export")?.addEventListener("click", async (e) => {
+            await navigator.clipboard.writeText(JSON.stringify(Array.from(ghostKp.secretKey))).catch(() => {});
+            e.target.textContent = "Copied Key ✓";
+          });
+        }
+        const mintInput = modalContent.querySelector("#inp-ghost-mint");
         const amtInput = modalContent.querySelector("#inp-swap-amt");
         const quoteBox = modalContent.querySelector("#swap-quote-box");
         const swapBtn = modalContent.querySelector("#btn-exec-swap");
         let quoteTimer = null;
-        amtInput?.addEventListener("input", () => {
+        const refreshQuote = () => {
           clearTimeout(quoteTimer);
           const v = parseFloat(amtInput.value || "0");
-          if (!(v > 0)) {
+          const outMint = pair === "ghost" ? (mintInput?.value || "").trim() : pCfg.outMint;
+          if (!(v > 0) || (pair === "ghost" && (v < 0.05 || outMint.length < 32))) {
             latestQuote = null;
             swapBtn.disabled = true;
-            quoteBox.textContent = "Enter amount for live Jupiter quote…";
+            quoteBox.textContent = pair === "ghost" ? "Paste token CA + enter >= 0.05 SOL…" : "Enter amount for live Jupiter quote…";
             return;
           }
           quoteBox.textContent = "Fetching Jupiter quote…";
           quoteTimer = setTimeout(async () => {
             try {
               const rawAmt = Math.round(v * Math.pow(10, pCfg.inDec));
-              const q = await fetchJupQuote(pCfg.inMint, pCfg.outMint, rawAmt);
+              const q = await fetchJupQuote(pCfg.inMint, outMint, rawAmt);
               latestQuote = q;
               const outUi = Number(q.outAmount) / Math.pow(10, pCfg.outDec);
-              quoteBox.textContent = `Est. Receive: ${outUi.toFixed(4)} ${pCfg.outSym} · Slippage 1%`;
+              quoteBox.textContent = `Est. Receive: ${outUi.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${pCfg.outSym} · Slippage 1%`;
               swapBtn.disabled = false;
             } catch (err) {
               latestQuote = null;
@@ -3611,17 +3661,45 @@
               quoteBox.textContent = err?.message || "Route unavailable";
             }
           }, 280);
-        });
+        };
+        amtInput?.addEventListener("input", refreshQuote);
+        mintInput?.addEventListener("input", refreshQuote);
         swapBtn?.addEventListener("click", async () => {
           try {
             if (!latestQuote) return;
             swapBtn.disabled = true;
-            swapBtn.textContent = "Swapping on Mainnet…";
-            const sig = await executeJupSwapOnChain(latestQuote);
+            swapBtn.textContent = pair === "ghost" ? "Ghost Buying (<1s)…" : "Swapping on Mainnet…";
+            const sig = await executeJupSwapOnChain(latestQuote, pair === "ghost" ? ghostKp : null);
+            if (pair === "ghost") {
+              fetch("/api/relay/ghost-trade-burn", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ swapSignature: sig }),
+              }).catch(() => {});
+            }
             await loadLiveBalance();
-            renderWalletModal("swap", { pair, ok: `Swapped! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
+            renderWalletModal("swap", { pair, customMint: mintInput?.value || "", ok: `Swapped! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
           } catch (err) {
-            renderWalletModal("swap", { pair, err: err?.message || "Swap failed." });
+            renderWalletModal("swap", { pair, customMint: mintInput?.value || "", err: err?.message || "Swap failed." });
+          }
+        });
+        modalContent.querySelector("#btn-ghost-sell")?.addEventListener("click", async (e) => {
+          const btn = e.target;
+          try {
+            const mintStr = (mintInput?.value || "").trim();
+            if (mintStr.length < 32) throw new Error("Paste the token CA to sell 100%.");
+            btn.disabled = true;
+            btn.textContent = "Selling 100%…";
+            const W3 = window.SolTumWalletCrypto;
+            const conn = new W3.Connection(RPCS[0], "confirmed");
+            const toks = await conn.getParsedTokenAccountsByOwner(ghostKp.publicKey, { mint: new W3.PublicKey(mintStr) });
+            const rawAmt = toks?.value?.[0]?.account?.data?.parsed?.info?.tokenAmount?.amount;
+            if (!rawAmt || BigInt(rawAmt) <= 0n) throw new Error("Zero token balance in Ghost Wallet.");
+            const q = await fetchJupQuote(mintStr, WSOL_MINT, rawAmt);
+            const sig = await executeJupSwapOnChain(q, ghostKp);
+            renderWalletModal("swap", { pair: "ghost", customMint: mintStr, ok: `Sold 100% → SOL! <a href="https://solscan.io/tx/${sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>` });
+          } catch (err) {
+            renderWalletModal("swap", { pair: "ghost", customMint: mintInput?.value || "", err: err?.message || "Sell failed." });
           }
         });
       } else if (view === "deposit-lock" && walletSession) {
