@@ -2117,6 +2117,74 @@ pub mod soltum_vault {
         }
         Ok(())
     }
+
+    /// Permissionless Token-2022 burn from the off-curve Program Burn Vault PDA (`[b"soltum_burn_vault"]`).
+    /// Has no private key and cannot withdraw tokens — it can only permanently burn `$SOLTUM` on-chain.
+    pub fn burn_program_vault(ctx: Context<BurnProgramVault>, amount_raw: u64) -> Result<()> {
+        require!(amount_raw > 0, SolTumError::InsufficientBalance);
+        let token_2022_id = Pubkey::new_from_array([
+            6, 221, 246, 225, 238, 117, 143, 222, 24, 66, 93, 188, 228, 108, 205, 218, 182, 26,
+            252, 77, 131, 185, 13, 39, 254, 189, 249, 40, 216, 161, 139, 252,
+        ]);
+        let soltum_mint = Pubkey::new_from_array([
+            196, 236, 37, 228, 227, 139, 22, 146, 59, 168, 82, 179, 200, 234, 203, 163, 44, 217,
+            254, 1, 128, 9, 118, 154, 252, 16, 113, 138, 55, 7, 92, 175,
+        ]);
+        require!(ctx.accounts.token_program.key() == token_2022_id, SolTumError::Unauthorized);
+        require!(ctx.accounts.mint.key() == soltum_mint, SolTumError::Unauthorized);
+
+        let mut ix_data = [0u8; 9];
+        ix_data[0] = 8; // Token-2022 Burn
+        ix_data[1..9].copy_from_slice(&amount_raw.to_le_bytes());
+
+        let burn_ix = anchor_lang::solana_program::instruction::Instruction {
+            program_id: token_2022_id,
+            accounts: vec![
+                anchor_lang::solana_program::instruction::AccountMeta::new(
+                    ctx.accounts.burn_vault_ata.key(),
+                    false,
+                ),
+                anchor_lang::solana_program::instruction::AccountMeta::new(
+                    ctx.accounts.mint.key(),
+                    false,
+                ),
+                anchor_lang::solana_program::instruction::AccountMeta::new_readonly(
+                    ctx.accounts.burn_vault.key(),
+                    true,
+                ),
+            ],
+            data: ix_data.to_vec(),
+        };
+        let seeds: &[&[u8]] = &[b"soltum_burn_vault", &[ctx.bumps.burn_vault]];
+        invoke_signed(
+            &burn_ix,
+            &[
+                ctx.accounts.burn_vault_ata.to_account_info(),
+                ctx.accounts.mint.to_account_info(),
+                ctx.accounts.burn_vault.to_account_info(),
+                ctx.accounts.token_program.to_account_info(),
+            ],
+            &[seeds],
+        )?;
+        msg!("SOLTUM_PROGRAM_BURN | BurnVault PDA burned {} raw ($SOLTUM)", amount_raw);
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct BurnProgramVault<'info> {
+    pub crank: Signer<'info>,
+    /// CHECK: Off-curve Program Burn Vault PDA (`[b"soltum_burn_vault"]`).
+    #[account(seeds = [b"soltum_burn_vault"], bump)]
+    pub burn_vault: UncheckedAccount<'info>,
+    /// CHECK: Token-2022 ATA owned by burn_vault.
+    #[account(mut)]
+    pub burn_vault_ata: UncheckedAccount<'info>,
+    /// CHECK: $SOLTUM Token-2022 Mint.
+    #[account(mut)]
+    pub mint: UncheckedAccount<'info>,
+    /// CHECK: SPL Token-2022 Program.
+    pub token_program: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
