@@ -2169,6 +2169,314 @@ pub mod soltum_vault {
         msg!("SOLTUM_PROGRAM_BURN | BurnVault PDA burned {} raw ($SOLTUM)", amount_raw);
         Ok(())
     }
+
+    /// Phase 2: Shared SolTum Vault PDA Buying (`SolTum Vault` appears as buyer on PumpFun/Jupiter).
+    /// Verifies FRI-STARK proof binding `(mint, sol_in_lamports, min_tokens_out, buyer_note_pk)`,
+    /// burns 1-time `NullifierRecord`, executes hardcoded DEX CPI from `trade_vault` PDA,
+    /// measures exact ATA token delta (`post - pre`), and appends a Poseidon2 Token UTXO commitment.
+    pub fn buy_shielded_vault<'info>(
+        ctx: Context<'_, '_, '_, 'info, BuyShieldedVault<'info>>,
+        state_root: [u8; 32],
+        nullifier: [u8; 32],
+        sol_in_lamports: u64,
+        min_tokens_out: u64,
+        relayer_fee_lamports: u64,
+        buyer_note_pk: [u8; 32],
+        out_blinding: [u64; 3],
+        swap_program: Pubkey,
+        swap_data: Vec<u8>,
+    ) -> Result<()> {
+        let pool_key = ctx.accounts.pool.key().to_bytes();
+        let mint_key = ctx.accounts.mint.key().to_bytes();
+        let pool = &mut ctx.accounts.pool;
+        require!(pool.pending_output_count == 0, SolTumError::EpochSequenceInvalid);
+        require!(
+            pool.has_root(&state_root) && is_canonical_felts_bytes32(&state_root),
+            SolTumError::InvalidStateRootHistory
+        );
+        require!(
+            nullifier != [0u8; 32] && is_canonical_felts_bytes32(&nullifier),
+            SolTumError::DuplicateNullifier
+        );
+        require!(is_canonical_felts_bytes32(&buyer_note_pk), SolTumError::InvalidShieldedCommitment);
+        for &b in &out_blinding {
+            require!(b < pq_stark::GOLDILOCKS_MOD, SolTumError::InvalidShieldedCommitment);
+        }
+        // Minimum 0.05 SOL trade floor prevents free-gas bot spam
+        require!(
+            sol_in_lamports >= 50_000_000 && sol_in_lamports < (1u64 << RANGE_BITS),
+            SolTumError::InsufficientBalance
+        );
+        require!(min_tokens_out > 0, SolTumError::InsufficientBalance);
+        require!(relayer_fee_lamports <= sol_in_lamports / 10, SolTumError::InsufficientBalance);
+
+        // Hardcoded DEX allowlist (Jupiter v6, PumpFun, PumpSwap)
+        let jup_v6 = Pubkey::new_from_array([
+            4, 121, 213, 91, 242, 49, 192, 110, 238, 116, 197, 110, 206, 104, 21, 7, 253, 177, 178,
+            222, 163, 244, 142, 81, 2, 177, 205, 162, 86, 188, 19, 143,
+        ]);
+        let pumpfun = Pubkey::new_from_array([
+            1, 86, 224, 246, 147, 102, 90, 207, 68, 219, 21, 104, 191, 23, 91, 170, 81, 137, 203,
+            151, 245, 210, 255, 59, 101, 93, 43, 182, 253, 109, 24, 176,
+        ]);
+        let pumpswap = Pubkey::new_from_array([
+            12, 20, 222, 252, 130, 94, 198, 118, 148, 37, 8, 24, 187, 101, 64, 101, 244, 41, 141,
+            49, 86, 213, 113, 180, 212, 248, 9, 12, 24, 233, 168, 99,
+        ]);
+        require!(
+            swap_program == jup_v6 || swap_program == pumpfun || swap_program == pumpswap,
+            SolTumError::Unauthorized
+        );
+
+        let total_pool_debit = sol_in_lamports
+            .checked_add(relayer_fee_lamports)
+            .ok_or(SolTumError::MathOverflow)?;
+        require!(
+            pool.total_shielded_lamports >= total_pool_debit,
+            SolTumError::InsufficientBalance
+        );
+
+        let mut target_preimage = Vec::with_capacity(15 + 32 + 8 + 32);
+        target_preimage.extend_from_slice(b"SOLTUM_TRADE_V1");
+        target_preimage.extend_from_slice(&mint_key);
+        target_preimage.extend_from_slice(&min_tokens_out.to_le_bytes());
+        target_preimage.extend_from_slice(&buyer_note_pk);
+        let trade_target = keccak256_bytes(&target_preimage);
+
+        let recipient_binding = build_recipient_binding(
+            &pool_key,
+            &trade_target,
+            sol_in_lamports,
+            relayer_fee_lamports,
+        );
+
+        // Verify staged FRI-STARK proof buffer
+        let buf_info = ctx.accounts.proof_buffer.to_account_info();
+        require!(buf_info.owner == ctx.program_id, SolTumError::InvalidProofBuffer);
+        {
+            let data = buf_info.try_borrow_data()?;
+            require!(data.len() >= StarkProofBufferHeader::LEN, SolTumError::InvalidProofBuffer);
+            require!(data[0..8] == StarkProofBufferHeader::TAG, SolTumError::InvalidProofBuffer);
+            let auth = Pubkey::try_from(&data[8..40]).map_err(|_| SolTumError::InvalidProofBuffer)?;
+            require!(auth == ctx.accounts.buffer_authority.key(), SolTumError::Unauthorized);
+            let total_len = u32::from_le_bytes(data[40..44].try_into().unwrap()) as usize;
+            let written_len = u32::from_le_bytes(data[44..48].try_into().unwrap()) as usize;
+            require!(
+                total_len > 0 && written_len == total_len && data.len() >= StarkProofBufferHeader::LEN + total_len,
+                SolTumError::InvalidProofBuffer
+            );
+            let proof_slice = &data[StarkProofBufferHeader::LEN..StarkProofBufferHeader::LEN + total_len];
+            let pub_in = Box::new(WithdrawPublicInputs {
+                state_root,
+                nullifier,
+                recipient_binding,
+                amount_lamports: sol_in_lamports,
+            });
+            let stage = data[49];
+            #[cfg(not(target_os = "solana"))]
+            if stage == 0 {
+                require!(verify_withdraw_stark(proof_slice, &pub_in), SolTumError::InvalidStarkProof);
+            } else if stage == 1 {
+                verify_staged_buffer_tail(&data, proof_slice, false, compute_withdraw_pub_hash(&pub_in))?;
+            } else {
+                return Err(SolTumError::InvalidProofBuffer.into());
+            }
+            #[cfg(target_os = "solana")]
+            {
+                require!(stage == 1, SolTumError::InvalidProofBuffer);
+                verify_staged_buffer_tail(&data, proof_slice, false, compute_withdraw_pub_hash(&pub_in))?;
+            }
+        }
+
+        // Verify pool rent floor
+        let rent_floor = Rent::get()?.minimum_balance(ShieldedPool::LEN);
+        let pool_lamports = pool.to_account_info().lamports();
+        require!(
+            pool_lamports.saturating_sub(total_pool_debit) >= rent_floor,
+            SolTumError::InsufficientBalance
+        );
+        pool.total_shielded_lamports = pool
+            .total_shielded_lamports
+            .checked_sub(total_pool_debit)
+            .ok_or(SolTumError::MathOverflow)?;
+
+        // Burn 1-time NullifierRecord PDA
+        let null_acc = ctx.accounts.nullifier_record.to_account_info();
+        let (expected_pda, null_bump) = Pubkey::find_program_address(
+            &[b"soltum_nullifier", nullifier.as_ref()],
+            ctx.program_id,
+        );
+        require!(null_acc.key() == expected_pda, SolTumError::NullifierRecordMissing);
+        require!(
+            *null_acc.owner == system_program::ID && null_acc.data_is_empty(),
+            SolTumError::DuplicateNullifier
+        );
+        let null_rent = Rent::get()?.minimum_balance(NullifierRecord::LEN);
+        let cur_lamports = null_acc.lamports();
+        if cur_lamports < null_rent {
+            let top_up = null_rent - cur_lamports;
+            let tx_ix = anchor_lang::solana_program::system_instruction::transfer(
+                ctx.accounts.relayer.key,
+                null_acc.key,
+                top_up,
+            );
+            anchor_lang::solana_program::program::invoke(
+                &tx_ix,
+                &[
+                    ctx.accounts.relayer.to_account_info(),
+                    null_acc.clone(),
+                    ctx.accounts.system_program.to_account_info(),
+                ],
+            )?;
+        }
+        let signer_seeds: &[&[u8]] = &[b"soltum_nullifier", nullifier.as_ref(), &[null_bump]];
+        invoke_signed(
+            &anchor_lang::solana_program::system_instruction::allocate(null_acc.key, NullifierRecord::LEN as u64),
+            &[null_acc.clone(), ctx.accounts.system_program.to_account_info()],
+            &[signer_seeds],
+        )?;
+        invoke_signed(
+            &anchor_lang::solana_program::system_instruction::assign(null_acc.key, ctx.program_id),
+            &[null_acc.clone(), ctx.accounts.system_program.to_account_info()],
+            &[signer_seeds],
+        )?;
+        let nullifier_rec = NullifierRecord {
+            nullifier,
+            spent_epoch: pool.epoch_id,
+            bump: null_bump,
+        };
+        {
+            let mut dst = null_acc.try_borrow_mut_data()?;
+            nullifier_rec.try_serialize(&mut *dst)?;
+        }
+
+        // Verify trade_vault_ata ownership & mint, measure pre_tokens
+        let ata_info = ctx.accounts.trade_vault_ata.to_account_info();
+        let spl_token = Pubkey::new_from_array([
+            6, 221, 246, 225, 215, 101, 161, 147, 217, 203, 225, 70, 206, 235, 121, 172, 28, 180,
+            133, 237, 95, 91, 55, 145, 58, 140, 245, 133, 126, 255, 0, 169,
+        ]);
+        let token_2022 = Pubkey::new_from_array([
+            6, 221, 246, 225, 238, 117, 143, 222, 24, 66, 93, 188, 228, 108, 205, 218, 182, 26,
+            252, 77, 131, 185, 13, 39, 254, 189, 249, 40, 216, 161, 139, 252,
+        ]);
+        require!(
+            *ata_info.owner == spl_token || *ata_info.owner == token_2022,
+            SolTumError::Unauthorized
+        );
+        let pre_tokens = {
+            let ata_data = ata_info.try_borrow_data()?;
+            require!(ata_data.len() >= 72, SolTumError::Unauthorized);
+            require!(ata_data[0..32] == mint_key, SolTumError::Unauthorized);
+            require!(
+                ata_data[32..64] == ctx.accounts.trade_vault.key().to_bytes(),
+                SolTumError::Unauthorized
+            );
+            u64::from_le_bytes(ata_data[64..72].try_into().unwrap())
+        };
+
+        // Fund trade_vault from pool & refund proof buffer + relayer fee
+        let buf_lamports = buf_info.lamports();
+        **buf_info.try_borrow_mut_lamports()? = 0;
+        **ctx.accounts.buffer_authority.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
+        buf_info.assign(&system_program::ID);
+        buf_info.resize(0)?;
+
+        **pool.to_account_info().try_borrow_mut_lamports()? -= total_pool_debit;
+        **ctx.accounts.trade_vault.to_account_info().try_borrow_mut_lamports()? += sol_in_lamports;
+        if relayer_fee_lamports > 0 {
+            **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += relayer_fee_lamports;
+        }
+
+        // Execute hardcoded DEX swap CPI signed by trade_vault PDA
+        let tv_key = ctx.accounts.trade_vault.key();
+        let pool_pubkey = pool.key();
+        let mut metas = Vec::with_capacity(ctx.remaining_accounts.len());
+        for acc in ctx.remaining_accounts.iter() {
+            require!(acc.key() != pool_pubkey, SolTumError::Unauthorized);
+            if acc.key() == tv_key {
+                metas.push(anchor_lang::solana_program::instruction::AccountMeta::new(acc.key(), true));
+            } else if acc.is_writable {
+                metas.push(anchor_lang::solana_program::instruction::AccountMeta::new(acc.key(), acc.is_signer));
+            } else {
+                metas.push(anchor_lang::solana_program::instruction::AccountMeta::new_readonly(acc.key(), acc.is_signer));
+            }
+        }
+        let swap_ix = anchor_lang::solana_program::instruction::Instruction {
+            program_id: swap_program,
+            accounts: metas,
+            data: swap_data,
+        };
+        let tv_seeds: &[&[u8]] = &[b"soltum_trade_vault", &[ctx.bumps.trade_vault]];
+        invoke_signed(&swap_ix, ctx.remaining_accounts, &[tv_seeds])?;
+
+        // Measure exact token delta (post_tokens - pre_tokens)
+        let post_tokens = {
+            let ata_data = ata_info.try_borrow_data()?;
+            u64::from_le_bytes(ata_data[64..72].try_into().unwrap())
+        };
+        let received_tokens = post_tokens.checked_sub(pre_tokens).ok_or(SolTumError::MathOverflow)?;
+        require!(received_tokens >= min_tokens_out && received_tokens > 0, SolTumError::InsufficientBalance);
+
+        // Mint Poseidon2 Token UTXO commitment bound to (mint, received_tokens, buyer_note_pk)
+        let token_note_pk = pq_stark::poseidon2_compress_bytes(
+            pq_stark::DOMAIN_UTXO,
+            &mint_key,
+            &buyer_note_pk,
+        );
+        let token_commitment = felts_to_bytes32(&derive_utxo_commitment(
+            &bytes32_to_felts(&token_note_pk),
+            received_tokens,
+            &out_blinding,
+        ));
+        let comm_idx = pool.commitment_count;
+        let new_root = pool.append_commitment(&token_commitment)?;
+
+        msg!(
+            "SOLTUM_VAULT_TRADE | SharedVault bought {} raw of {} | Token UTXO #{}",
+            received_tokens,
+            ctx.accounts.mint.key(),
+            comm_idx
+        );
+        emit!(ShieldedVaultTrade {
+            mint: ctx.accounts.mint.key(),
+            sol_in_lamports,
+            tokens_out: received_tokens,
+            commitment_index: comm_idx,
+            state_root: new_root,
+        });
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct BuyShieldedVault<'info> {
+    #[account(mut)]
+    pub relayer: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"soltum_shielded_pool"],
+        bump = pool.bump
+    )]
+    pub pool: Box<Account<'info, ShieldedPool>>,
+    /// CHECK: Verified PDA (`[b"soltum_nullifier", nullifier]`) allocated & assigned inside handler.
+    #[account(mut)]
+    pub nullifier_record: UncheckedAccount<'info>,
+    /// CHECK: Shared SolTum Trade Vault PDA (`[b"soltum_trade_vault"]`) — appears as buyer on PumpFun/Jupiter.
+    #[account(mut, seeds = [b"soltum_trade_vault"], bump)]
+    pub trade_vault: UncheckedAccount<'info>,
+    /// CHECK: Token ATA owned by `trade_vault` for `mint`.
+    #[account(mut)]
+    pub trade_vault_ata: UncheckedAccount<'info>,
+    /// CHECK: Target token mint being bought.
+    pub mint: UncheckedAccount<'info>,
+    /// CHECK: Verified FRI-STARK proof buffer PDA closed and refunded upon settlement.
+    #[account(mut)]
+    pub proof_buffer: UncheckedAccount<'info>,
+    /// CHECK: Proof buffer uploader authority (receives closed proof_buffer rent refund).
+    #[account(mut)]
+    pub buffer_authority: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(Accounts)]
@@ -2655,6 +2963,15 @@ pub struct WithdrawShielded<'info> {
     #[account(mut)]
     pub buffer_authority: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
+}
+
+#[event]
+pub struct ShieldedVaultTrade {
+    pub mint: Pubkey,
+    pub sol_in_lamports: u64,
+    pub tokens_out: u64,
+    pub commitment_index: u64,
+    pub state_root: [u8; 32],
 }
 
 #[event]
