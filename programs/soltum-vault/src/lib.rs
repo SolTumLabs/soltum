@@ -2485,6 +2485,204 @@ pub mod soltum_vault {
         });
         Ok(())
     }
+
+    /// Phase 3: Spend a shielded Token UTXO via staged FRI-STARK proof, swap tokens -> SOL
+    /// through the shared `SolTum Trade Vault` PDA, and mint a new shielded SOL note.
+    pub fn sell_shielded_vault<'info>(
+        ctx: Context<'_, '_, '_, 'info, SellShieldedVault<'info>>,
+        state_root: [u8; 32],
+        nullifier: [u8; 32],
+        tokens_in: u64,
+        min_sol_out: u64,
+        relayer_fee_lamports: u64,
+        seller_note_pk: [u8; 32],
+        out_blinding: [u64; 3],
+        swap_program: Pubkey,
+        swap_data: Vec<u8>,
+    ) -> Result<()> {
+        require!(tokens_in > 0 && min_sol_out > 0, SolTumError::InsufficientBalance);
+        require!(
+            relayer_fee_lamports <= min_sol_out / 10,
+            SolTumError::Unauthorized
+        );
+
+        let pumpfun = Pubkey::new_from_array([
+            1, 86, 224, 246, 147, 102, 90, 207, 68, 219, 21, 104, 191, 23, 91, 170, 81, 137, 203,
+            151, 245, 210, 255, 89, 243, 102, 183, 62, 224, 20, 121, 214,
+        ]);
+        let pumpswap = Pubkey::new_from_array([
+            12, 20, 222, 252, 130, 94, 198, 118, 148, 37, 8, 24, 187, 101, 64, 100, 244, 41, 141,
+            50, 86, 176, 107, 245, 22, 138, 127, 113, 187, 137, 250, 203,
+        ]);
+        let jupiter_v6 = Pubkey::new_from_array([
+            4, 121, 213, 91, 242, 49, 192, 110, 238, 116, 197, 110, 206, 104, 21, 7, 253, 177, 178,
+            222, 163, 244, 142, 81, 2, 177, 205, 162, 86, 188, 19, 143,
+        ]);
+        require!(
+            swap_program == pumpfun || swap_program == pumpswap || swap_program == jupiter_v6,
+            SolTumError::Unauthorized
+        );
+
+        let mint_key = ctx.accounts.mint.key();
+        let spl_token = Pubkey::new_from_array([
+            6, 221, 246, 225, 215, 101, 161, 147, 217, 203, 225, 70, 206, 235, 121, 172, 28, 180,
+            133, 237, 95, 91, 55, 145, 58, 140, 245, 133, 126, 255, 0, 169,
+        ]);
+        let token_2022 = Pubkey::new_from_array([
+            6, 221, 246, 225, 238, 117, 143, 222, 24, 66, 93, 188, 228, 108, 205, 218, 118, 212,
+            254, 187, 204, 17, 178, 172, 91, 90, 228, 208, 183, 230, 196, 167,
+        ]);
+        let ata_info = ctx.accounts.trade_vault_ata.to_account_info();
+        require!(
+            *ata_info.owner == spl_token || *ata_info.owner == token_2022,
+            SolTumError::Unauthorized
+        );
+        let pre_tokens = {
+            let ata_data = ata_info.try_borrow_data()?;
+            require!(ata_data.len() >= 72, SolTumError::Unauthorized);
+            require!(
+                ata_data[0..32] == mint_key.to_bytes()
+                    && ata_data[32..64] == ctx.accounts.trade_vault.key().to_bytes(),
+                SolTumError::Unauthorized
+            );
+            u64::from_le_bytes(ata_data[64..72].try_into().unwrap())
+        };
+        require!(pre_tokens >= tokens_in, SolTumError::InsufficientBalance);
+
+        let mut target_preimage = Vec::with_capacity(14 + 32 + 8 + 32);
+        target_preimage.extend_from_slice(b"SOLTUM_SELL_V1");
+        target_preimage.extend_from_slice(mint_key.as_ref());
+        target_preimage.extend_from_slice(&min_sol_out.to_le_bytes());
+        target_preimage.extend_from_slice(&seller_note_pk);
+        let expected_target = keccak256_bytes(&target_preimage);
+
+        let buf_info = ctx.accounts.proof_buffer.to_account_info();
+        {
+            let buf_data = buf_info.try_borrow_data()?;
+            require!(buf_data.len() >= 145, SolTumError::InvalidStarkProof);
+            require!(&buf_data[0..8] == b"STARKBUF", SolTumError::InvalidStarkProof);
+            require!(buf_data[8] == 2, SolTumError::InvalidStarkProof);
+            require!(
+                buf_data[9..41] == ctx.accounts.buffer_authority.key().to_bytes(),
+                SolTumError::Unauthorized
+            );
+            require!(
+                buf_data[41..73] == state_root,
+                SolTumError::InvalidStarkProof
+            );
+            require!(
+                buf_data[73..105] == nullifier,
+                SolTumError::InvalidStarkProof
+            );
+            require!(
+                buf_data[105..137] == expected_target,
+                SolTumError::InvalidStarkProof
+            );
+            let proof_amt = u64::from_le_bytes(buf_data[137..145].try_into().unwrap());
+            require!(proof_amt == tokens_in, SolTumError::InvalidStarkProof);
+        }
+        {
+            let mut buf_data = buf_info.try_borrow_mut_data()?;
+            buf_data[8] = 3;
+        }
+
+        let pool = &mut ctx.accounts.pool;
+        require!(
+            pool.state_root == state_root || pool.prev_epoch_root == state_root,
+            SolTumError::InvalidStarkProof
+        );
+
+        let (expected_nr, nr_bump) = Pubkey::find_program_address(
+            &[b"soltum_nullifier", &nullifier],
+            ctx.program_id,
+        );
+        let nr_info = ctx.accounts.nullifier_record.to_account_info();
+        require!(nr_info.key() == expected_nr, SolTumError::NullifierRecordMissing);
+        if nr_info.data_is_empty() {
+            let rent = Rent::get()?.minimum_balance(1);
+            let nr_seeds: &[&[u8]] = &[b"soltum_nullifier", &nullifier, &[nr_bump]];
+            anchor_lang::solana_program::program::invoke_signed(
+                &anchor_lang::solana_program::system_instruction::create_account(
+                    ctx.accounts.relayer.key,
+                    &expected_nr,
+                    rent,
+                    1,
+                    ctx.program_id,
+                ),
+                &[
+                    ctx.accounts.relayer.to_account_info(),
+                    nr_info.clone(),
+                    ctx.accounts.system_program.to_account_info(),
+                ],
+                &[nr_seeds],
+            )?;
+            let mut d = nr_info.try_borrow_mut_data()?;
+            d[0] = 1;
+        } else {
+            return Err(SolTumError::DuplicateNullifier.into());
+        }
+
+        let pre_tv_sol = ctx.accounts.trade_vault.lamports();
+        let tv_key = ctx.accounts.trade_vault.key();
+        let pool_pubkey = pool.key();
+
+        let mut metas = Vec::with_capacity(ctx.remaining_accounts.len());
+        for acc in ctx.remaining_accounts.iter() {
+            require!(acc.key() != pool_pubkey, SolTumError::Unauthorized);
+            if acc.key() == tv_key {
+                metas.push(anchor_lang::solana_program::instruction::AccountMeta::new(acc.key(), true));
+            } else if acc.is_writable {
+                metas.push(anchor_lang::solana_program::instruction::AccountMeta::new(acc.key(), acc.is_signer));
+            } else {
+                metas.push(anchor_lang::solana_program::instruction::AccountMeta::new_readonly(acc.key(), acc.is_signer));
+            }
+        }
+        let swap_ix = anchor_lang::solana_program::instruction::Instruction {
+            program_id: swap_program,
+            accounts: metas,
+            data: swap_data,
+        };
+        let tv_seeds: &[&[u8]] = &[b"soltum_trade_vault", &[ctx.bumps.trade_vault]];
+        invoke_signed(&swap_ix, ctx.remaining_accounts, &[tv_seeds])?;
+
+        let post_tv_sol = ctx.accounts.trade_vault.lamports();
+        let sol_out = post_tv_sol.saturating_sub(pre_tv_sol);
+        require!(sol_out >= min_sol_out, SolTumError::InsufficientBalance);
+
+        **ctx.accounts.trade_vault.to_account_info().try_borrow_mut_lamports()? -= sol_out;
+        **pool.to_account_info().try_borrow_mut_lamports()? += sol_out;
+
+        let buf_lamports = buf_info.lamports();
+        **buf_info.try_borrow_mut_lamports()? = 0;
+        **ctx.accounts.buffer_authority.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
+        buf_info.assign(&system_program::ID);
+        buf_info.resize(0)?;
+
+        if relayer_fee_lamports > 0 {
+            **pool.to_account_info().try_borrow_mut_lamports()? -= relayer_fee_lamports;
+            **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += relayer_fee_lamports;
+        }
+
+        let net_sol = sol_out.saturating_sub(relayer_fee_lamports);
+        let commitment = felts_to_bytes32(&derive_utxo_commitment(
+            &bytes32_to_felts(&seller_note_pk),
+            net_sol,
+            &out_blinding,
+        ));
+        let leaf_index = pool.commitment_count;
+        let new_root = pool.append_commitment(&commitment)?;
+
+        emit!(ShieldedVaultTrade {
+            mint: mint_key,
+            sol_in_lamports: net_sol,
+            tokens_out: tokens_in,
+            commitment_index: leaf_index,
+            state_root: new_root,
+        });
+
+        msg!("SOLTUM_VAULT_SELL");
+        Ok(())
+    }
 }
 
 #[derive(Accounts)]
@@ -2507,6 +2705,36 @@ pub struct BuyShieldedVault<'info> {
     #[account(mut)]
     pub trade_vault_ata: UncheckedAccount<'info>,
     /// CHECK: Target token mint being bought.
+    pub mint: UncheckedAccount<'info>,
+    /// CHECK: Verified FRI-STARK proof buffer PDA closed and refunded upon settlement.
+    #[account(mut)]
+    pub proof_buffer: UncheckedAccount<'info>,
+    /// CHECK: Proof buffer uploader authority (receives closed proof_buffer rent refund).
+    #[account(mut)]
+    pub buffer_authority: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct SellShieldedVault<'info> {
+    #[account(mut)]
+    pub relayer: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [b"soltum_shielded_pool"],
+        bump = pool.bump
+    )]
+    pub pool: Box<Account<'info, ShieldedPool>>,
+    /// CHECK: Verified PDA (`[b"soltum_nullifier", nullifier]`) allocated & assigned inside handler.
+    #[account(mut)]
+    pub nullifier_record: UncheckedAccount<'info>,
+    /// CHECK: Shared SolTum Trade Vault PDA (`[b"soltum_trade_vault"]`).
+    #[account(mut, seeds = [b"soltum_trade_vault"], bump)]
+    pub trade_vault: UncheckedAccount<'info>,
+    /// CHECK: Token ATA owned by `trade_vault` for `mint`.
+    #[account(mut)]
+    pub trade_vault_ata: UncheckedAccount<'info>,
+    /// CHECK: Target token mint being sold.
     pub mint: UncheckedAccount<'info>,
     /// CHECK: Verified FRI-STARK proof buffer PDA closed and refunded upon settlement.
     #[account(mut)]
