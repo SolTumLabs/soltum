@@ -2375,22 +2375,45 @@ pub mod soltum_vault {
             u64::from_le_bytes(ata_data[64..72].try_into().unwrap())
         };
 
-        // Fund trade_vault from pool & refund proof buffer + relayer fee
-        let buf_lamports = buf_info.lamports();
-        **buf_info.try_borrow_mut_lamports()? = 0;
-        **ctx.accounts.buffer_authority.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
-        buf_info.assign(&system_program::ID);
-        buf_info.resize(0)?;
+        // Fund swap input from pool BEFORE CPI (close buf_info AFTER all CPIs to obey SVM pre-CPI owner check)
+        let tv_key = ctx.accounts.trade_vault.key();
+        let pool_pubkey = pool.key();
+        **pool.to_account_info().try_borrow_mut_lamports()? -= sol_in_lamports;
 
-        **pool.to_account_info().try_borrow_mut_lamports()? -= total_pool_debit;
-        **ctx.accounts.trade_vault.to_account_info().try_borrow_mut_lamports()? += sol_in_lamports;
-        if relayer_fee_lamports > 0 {
-            **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += relayer_fee_lamports;
+        if swap_program == pumpfun {
+            **ctx.accounts.trade_vault.to_account_info().try_borrow_mut_lamports()? += sol_in_lamports;
+        } else {
+            let wsol_mint = [
+                6, 155, 136, 87, 254, 171, 129, 132, 251, 104, 127, 99, 70, 24, 192, 53, 218, 196,
+                57, 220, 26, 235, 59, 85, 152, 160, 240, 0, 0, 0, 0, 1,
+            ];
+            let mut wsol_acc_opt = None;
+            let mut spl_prog_opt = None;
+            for acc in ctx.remaining_accounts.iter() {
+                if acc.key() == spl_token {
+                    spl_prog_opt = Some(acc.clone());
+                } else if *acc.owner == spl_token && acc.is_writable {
+                    let d = acc.try_borrow_data()?;
+                    if d.len() >= 72 && d[0..32] == wsol_mint && d[32..64] == tv_key.to_bytes() {
+                        wsol_acc_opt = Some(acc.clone());
+                    }
+                }
+            }
+            let wsol_acc = wsol_acc_opt.ok_or(SolTumError::Unauthorized)?;
+            let spl_prog = spl_prog_opt.ok_or(SolTumError::Unauthorized)?;
+            **wsol_acc.try_borrow_mut_lamports()? += sol_in_lamports;
+            let sync_ix = anchor_lang::solana_program::instruction::Instruction {
+                program_id: spl_token,
+                accounts: vec![anchor_lang::solana_program::instruction::AccountMeta::new(
+                    wsol_acc.key(),
+                    false,
+                )],
+                data: vec![17], // SPL Token SyncNative
+            };
+            anchor_lang::solana_program::program::invoke(&sync_ix, &[wsol_acc, spl_prog])?;
         }
 
         // Execute hardcoded DEX swap CPI signed by trade_vault PDA
-        let tv_key = ctx.accounts.trade_vault.key();
-        let pool_pubkey = pool.key();
         let mut metas = Vec::with_capacity(ctx.remaining_accounts.len());
         for acc in ctx.remaining_accounts.iter() {
             require!(acc.key() != pool_pubkey, SolTumError::Unauthorized);
@@ -2409,6 +2432,18 @@ pub mod soltum_vault {
         };
         let tv_seeds: &[&[u8]] = &[b"soltum_trade_vault", &[ctx.bumps.trade_vault]];
         invoke_signed(&swap_ix, ctx.remaining_accounts, &[tv_seeds])?;
+
+        // All CPIs finished — now refund closed proof buffer rent & relayer fee
+        let buf_lamports = buf_info.lamports();
+        **buf_info.try_borrow_mut_lamports()? = 0;
+        **ctx.accounts.buffer_authority.to_account_info().try_borrow_mut_lamports()? += buf_lamports;
+        buf_info.assign(&system_program::ID);
+        buf_info.resize(0)?;
+
+        if relayer_fee_lamports > 0 {
+            **pool.to_account_info().try_borrow_mut_lamports()? -= relayer_fee_lamports;
+            **ctx.accounts.relayer.to_account_info().try_borrow_mut_lamports()? += relayer_fee_lamports;
+        }
 
         // Measure exact token delta (post_tokens - pre_tokens)
         let post_tokens = {
