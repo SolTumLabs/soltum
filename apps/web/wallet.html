@@ -2470,6 +2470,13 @@
     function saveShieldNotes(list) {
       try { localStorage.setItem(SHIELD_NOTES_KEY, JSON.stringify(list)); } catch {}
     }
+    const TOKEN_NOTES_KEY = "soltum_token_notes_v1";
+    function loadTokenNotes() {
+      try { return JSON.parse(localStorage.getItem(TOKEN_NOTES_KEY) || "[]"); } catch { return []; }
+    }
+    function saveTokenNotes(list) {
+      try { localStorage.setItem(TOKEN_NOTES_KEY, JSON.stringify(list)); } catch {}
+    }
     function randFelt() {
       const b = new Uint32Array(2);
       crypto.getRandomValues(b);
@@ -2542,6 +2549,10 @@
       const dDeposit = await anchorDisc("deposit_shielded");
       const dShield = await anchorDisc("shield_from_vault");
       const dBatch = await anchorDisc("anchor_epoch_batch");
+      const dBuyVault = await anchorDisc("buy_shielded_vault");
+      const evVaultTrade = new Uint8Array(
+        await crypto.subtle.digest("SHA-256", new TextEncoder().encode("event:ShieldedVaultTrade"))
+      ).slice(0, 8);
       const allSigs = [];
       let before;
       while (true) {
@@ -2557,8 +2568,24 @@
         const tx = await conn.getTransaction(s.signature, { maxSupportedTransactionVersion: 0 }).catch(() => null);
         if (!tx?.transaction?.message) continue;
         const msg = tx.transaction.message;
-        const keys = msg.staticAccountKeys || msg.accountKeys || [];
+        const keys = [
+          ...(msg.staticAccountKeys || msg.accountKeys || []),
+          ...(tx.meta?.loadedAddresses?.writable || []),
+          ...(tx.meta?.loadedAddresses?.readonly || []),
+        ];
         const ixs = msg.compiledInstructions || msg.instructions || [];
+        const vaultEvents = [];
+        for (const line of tx.meta?.logMessages || []) {
+          if (typeof line === "string" && line.startsWith("Program data: ")) {
+            try {
+              const ev = Uint8Array.from(atob(line.slice(14).trim()), (c) => c.charCodeAt(0));
+              if (ev.length >= 96 && ev.slice(0, 8).every((b, i) => b === evVaultTrade[i])) {
+                vaultEvents.push(ev);
+              }
+            } catch {}
+          }
+        }
+        let vaultEvIdx = 0;
         for (const ix of ixs) {
           const pid = keys[ix.programIdIndex];
           if (!pid || !pid.equals(progId)) continue;
@@ -2573,10 +2600,183 @@
             for (let k = 0; k < 4; k++) {
               commitments.push(raw.slice(114 + k * 32, 146 + k * 32));
             }
+          } else if (raw.length >= 152 && raw.slice(0, 8).every((b, i) => b === dBuyVault[i])) {
+            const ev = vaultEvents[vaultEvIdx++];
+            if (ev) {
+              const buyerNotePk = raw.slice(96, 128);
+              const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+              const outBl = [dv.getBigUint64(128, true), dv.getBigUint64(136, true), dv.getBigUint64(144, true)];
+              const mintBytes = ev.slice(8, 40);
+              const evDv = new DataView(ev.buffer, ev.byteOffset, ev.byteLength);
+              const tokensOut = evDv.getBigUint64(48, true);
+              const tokPk = STARK.poseidon2CompressBytes(2n, mintBytes, buyerNotePk);
+              commitments.push(STARK.feltsToBytes32(STARK.deriveUtxoCommitment(STARK.bytes32ToFelts(tokPk), tokensOut, outBl)));
+            }
           }
         }
       }
       return commitments;
+    }
+
+    async function shieldVaultBuyOnChain(noteId, mintStr, onProgress) {
+      const STARK = window.SolTumPqStark;
+      const W3 = window.SolTumWalletCrypto;
+      const { Connection, PublicKey } = W3;
+      const conn = new Connection(RPCS[0], { commitment: "confirmed", wsEndpoint: undefined });
+      const progId = new PublicKey(SOLTUM_PROGRAM_ID);
+      const [poolPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("soltum_shielded_pool")], progId);
+      const mintPub = new PublicKey(mintStr.trim());
+      const notes = loadShieldNotes();
+      const note = notes.find((n) => n.id === noteId && !n.spent);
+      if (!note) throw new Error("Select an unspent Shielded SOL Note (>= 0.05 SOL).");
+      const solInLamports = BigInt(note.amountLamports);
+      if (solInLamports < 50_000_000n) throw new Error("Shared Vault Buy requires a Shielded Note >= 0.05 SOL.");
+
+      onProgress?.("Quoting Jupiter route for SolTum Trade Vault…");
+      const q = await fetchJupQuote(WSOL_MINT, mintPub.toBase58(), solInLamports.toString());
+      const quotedOut = BigInt(q.outAmount || 0);
+      if (quotedOut <= 0n) throw new Error("No Jupiter liquidity route found for this token.");
+      const minTokensOut = (quotedOut * 95n) / 100n; // 5% floor bound inside FRI-STARK proof
+
+      onProgress?.("Syncing ShieldedPool Merkle tree…");
+      const commitments = await fetchPoolCommitmentsOnChain(conn, poolPda, progId);
+      const tree = new STARK.IncrementalPoseidonTree();
+      let leafIndex = -1;
+      for (let i = 0; i < commitments.length; i++) {
+        const res = tree.append(commitments[i]);
+        if (STARK.bytesToHex(commitments[i]) === note.commitmentHex) leafIndex = res.leafIndex;
+      }
+      if (leafIndex < 0) throw new Error("Shielded note commitment not yet indexed on-chain.");
+
+      onProgress?.("Generating FRI-STARK Trade Proof (0% gas)…");
+      await new Promise((r) => setTimeout(r, 30));
+      const spendSecret = note.spendSecret.map((v) => BigInt(v));
+      const blinding = note.blinding.map((v) => BigInt(v));
+      const nullifierBytes = STARK.feltsToBytes32(STARK.deriveNullifier(spendSecret, BigInt(leafIndex)));
+      const stateRootBytes = tree.getRootBytes();
+
+      const outSpendSecret = [randFelt(), randFelt(), randFelt(), randFelt()];
+      const outBlinding = [randFelt(), randFelt(), randFelt()];
+      const buyerNotePkBytes = STARK.feltsToBytes32(STARK.deriveNotePk(outSpendSecret));
+
+      const preimage = new Uint8Array(15 + 32 + 8 + 32);
+      preimage.set(new TextEncoder().encode("SOLTUM_TRADE_V1"), 0);
+      preimage.set(mintPub.toBytes(), 15);
+      new DataView(preimage.buffer).setBigUint64(47, minTokensOut, true);
+      preimage.set(buyerNotePkBytes, 55);
+      const tradeTargetBytes = W3.keccak256(preimage);
+      const tradeTargetPub = new PublicKey(tradeTargetBytes);
+
+      const relayerFeeLamports = 0n;
+      const recipientBinding = STARK.computeRecipientBinding(poolPda.toBytes(), tradeTargetBytes, solInLamports, relayerFeeLamports);
+      const pubInputs = { stateRoot: stateRootBytes, nullifier: nullifierBytes, recipientBinding, amountLamports: solInLamports };
+      const witness = { spendSecret, blinding, leafIndex: BigInt(leafIndex), siblings: tree.getSiblings(leafIndex) };
+      const proofBytes = STARK.proveWithdrawStark(pubInputs, witness, crypto.getRandomValues(new Uint8Array(32)));
+      if (!STARK.verifyWithdrawStark(proofBytes, pubInputs)) throw new Error("Local STARK trade proof check failed.");
+
+      const waitSigs = async (sigs) => {
+        for (let a = 0; a < 45; a++) {
+          await new Promise((r) => setTimeout(r, 900));
+          const res = await conn.getSignatureStatuses(sigs, { searchTransactionHistory: false }).catch(() => null);
+          if (!res) continue;
+          const err = res.value.find((v) => v && v.err);
+          if (err) throw new Error("Tx error: " + JSON.stringify(err.err));
+          if (res.value.every((v) => v && (v.confirmationStatus === "confirmed" || v.confirmationStatus === "finalized"))) return;
+        }
+        throw new Error("Confirmation timeout.");
+      };
+      const ghostCall = async (payload) => {
+        const r = await fetch("/api/relay/ghost-step", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const j = await r.json();
+        if (!r.ok || !j?.ok) throw new Error(j?.error || "Vault relay step failed");
+        return j;
+      };
+
+      const nonce = BigInt(Date.now());
+      const stateRootHex = STARK.bytesToHex(stateRootBytes);
+      const nullifierHex = STARK.bytesToHex(nullifierBytes);
+
+      onProgress?.("Relayer: initializing 0-gas proof buffer…");
+      const initRes = await ghostCall({ action: "init", nonce: nonce.toString(), totalLen: proofBytes.length, nullifierHex });
+      await waitSigs([initRes.signature]);
+      const ghostProofBuffer = initRes.proofBuffer;
+
+      const CHUNK = 850;
+      const totalChunks = Math.ceil(proofBytes.length / CHUNK);
+      for (let i = 0; i < proofBytes.length; i += CHUNK * 5) {
+        const batch = [];
+        for (let j = 0; j < 5 && i + j * CHUNK < proofBytes.length; j++) {
+          const off = i + j * CHUNK;
+          const slice = proofBytes.subarray(off, Math.min(off + CHUNK, proofBytes.length));
+          batch.push({ offset: off, dataBase64: btoa(String.fromCharCode(...slice)) });
+        }
+        const chRes = await ghostCall({ action: "chunks", proofBuffer: ghostProofBuffer, chunks: batch });
+        await waitSigs(chRes.signatures);
+        onProgress?.(`Relayer: uploading STARK (${Math.min(Math.floor(i / CHUNK) + 5, totalChunks)}/${totalChunks})…`);
+      }
+
+      onProgress?.("Relayer: verifying OOD trade target…");
+      const oodRes = await ghostCall({
+        action: "verify-ood",
+        proofBuffer: ghostProofBuffer,
+        stateRootHex,
+        nullifierHex,
+        recipient: tradeTargetPub.toBase58(),
+        amountLamports: solInLamports.toString(),
+        relayerFeeLamports: "0",
+      });
+      await waitSigs([oodRes.signature]);
+
+      for (let q = 0; q < 28; q += 4) {
+        onProgress?.(`Relayer: verifying FRI queries (${q + 1}..${Math.min(q + 4, 28)}/28)…`);
+        const qRes = await ghostCall({
+          action: "verify-queries",
+          proofBuffer: ghostProofBuffer,
+          startQuery: q,
+          count: Math.min(4, 28 - q),
+        });
+        await waitSigs([qRes.signature]);
+      }
+
+      onProgress?.("Executing Shared SolTum Vault Buy + 50 $SOLTUM Burn…");
+      const buyRes = await ghostCall({
+        action: "buy-vault",
+        proofBuffer: ghostProofBuffer,
+        mint: mintPub.toBase58(),
+        stateRootHex,
+        nullifierHex,
+        buyerNotePkHex: STARK.bytesToHex(buyerNotePkBytes),
+        solInLamports: solInLamports.toString(),
+        minTokensOut: minTokensOut.toString(),
+        relayerFeeLamports: "0",
+        outBlinding: outBlinding.map((v) => v.toString()),
+      });
+      await waitSigs([buyRes.signature]);
+
+      note.spent = true;
+      note.withdrawSig = buyRes.signature;
+      saveShieldNotes(notes);
+
+      const tNotes = loadTokenNotes();
+      tNotes.unshift({
+        id: STARK.bytesToHex(buyerNotePkBytes).slice(0, 12),
+        mint: mintPub.toBase58(),
+        solInLamports: solInLamports.toString(),
+        minTokensOut: minTokensOut.toString(),
+        spendSecret: outSpendSecret.map((v) => v.toString()),
+        buyerNotePkHex: STARK.bytesToHex(buyerNotePkBytes),
+        outBlinding: outBlinding.map((v) => v.toString()),
+        buySig: buyRes.signature,
+        tradeVault: buyRes.tradeVault,
+        spent: false,
+        createdAt: Date.now(),
+      });
+      saveTokenNotes(tNotes);
+      return { sig: buyRes.signature, tradeVault: buyRes.tradeVault };
     }
 
     async function shieldBatchSplitOnChain(noteId, splitSol, onProgress) {
@@ -3573,36 +3773,49 @@
         const ghostKp = getOrCreateGhostKp();
         const ghostAddr = ghostKp.publicKey.toBase58();
         const pairs = {
+          "vault": { label: "VAULT → ANY CA", inMint: WSOL_MINT, outMint: extra.customMint || SOLTUM_MINT, inDec: 9, outDec: 6, outSym: "TOKEN" },
           "ghost": { label: "SOL → ANY CA", inMint: WSOL_MINT, outMint: extra.customMint || SOLTUM_MINT, inDec: 9, outDec: 6, outSym: "TOKEN" },
           "sol-usdc": { label: "SOL → USDC", inMint: WSOL_MINT, outMint: USDC_MINT, inDec: 9, outDec: 6, outSym: "USDC" },
           "sol-soltum": { label: "SOL → SOLTUM", inMint: WSOL_MINT, outMint: SOLTUM_MINT, inDec: 9, outDec: 6, outSym: "SOLTUM" },
           "usdc-sol": { label: "USDC → SOL", inMint: USDC_MINT, outMint: WSOL_MINT, inDec: 6, outDec: 9, outSym: "SOL" },
         };
         const pCfg = pairs[pair] || pairs["ghost"];
+        const eligibleVaultNotes = loadShieldNotes().filter((n) => !n.spent && BigInt(n.amountLamports) >= 50_000_000n);
+        const tokenNotes = loadTokenNotes().filter((n) => !n.spent);
         let latestQuote = null;
         modalContent.innerHTML = `
           <div class="modal-head">
-            <span class="modal-title">${pair === "ghost" ? "Ghost Trade (<1s Unlinked)" : "Swap (Jupiter Mainnet)"}</span>
+            <span class="modal-title">${pair === "vault" ? "Shared Vault Trade (0% Gas · STARK)" : pair === "ghost" ? "Ghost Trade (<1s Unlinked)" : "Swap (Jupiter Mainnet)"}</span>
             <button type="button" class="modal-close" data-close-modal aria-label="Close">✕</button>
           </div>
           <div class="seg-toggle" style="width:100%;justify-content:center;">
+            <button type="button" class="seg-btn ${pair === "vault" ? "is-active" : ""}" data-swap-pair="vault" style="flex:1;height:28px;">Vault</button>
             <button type="button" class="seg-btn ${pair === "ghost" ? "is-active" : ""}" data-swap-pair="ghost" style="flex:1;height:28px;">Ghost ⚡</button>
-            <button type="button" class="seg-btn ${pair === "sol-usdc" ? "is-active" : ""}" data-swap-pair="sol-usdc" style="flex:1;height:28px;">SOL→USDC</button>
-            <button type="button" class="seg-btn ${pair === "sol-soltum" ? "is-active" : ""}" data-swap-pair="sol-soltum" style="flex:1;height:28px;">SOL→SOLTUM</button>
-            <button type="button" class="seg-btn ${pair === "usdc-sol" ? "is-active" : ""}" data-swap-pair="usdc-sol" style="flex:1;height:28px;">USDC→SOL</button>
+            <button type="button" class="seg-btn ${pair === "sol-usdc" ? "is-active" : ""}" data-swap-pair="sol-usdc" style="flex:1;height:28px;">USDC</button>
+            <button type="button" class="seg-btn ${pair === "sol-soltum" ? "is-active" : ""}" data-swap-pair="sol-soltum" style="flex:1;height:28px;">SOLTUM</button>
           </div>
-          ${pair === "ghost" ? `
+          ${pair === "vault" ? `
+            <div class="modal-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div><strong>Buyer On-Chain:</strong> SolTum Trade Vault PDA<br><span style="color:var(--ink-dim);font-size:11px;">3R6mZtoW…dLZCfu · 0% Gas · Poseidon2 UTXO · Burns 50 $SOLTUM</span></div>
+              <button type="button" class="preset-btn" id="btn-shield-more" style="white-space:nowrap;">+ Shield SOL</button>
+            </div>
+            <select class="modal-field" id="sel-vault-note">
+              ${eligibleVaultNotes.length ? eligibleVaultNotes.map((n) => `<option value="${n.id}">${(Number(n.amountLamports) / 1e9).toFixed(4)} SOL · Note #${n.id.slice(0, 8)}</option>`).join("") : `<option value="">No unspent Shielded Note >= 0.05 SOL (Shield SOL first)</option>`}
+            </select>
+            <input type="text" class="modal-field" id="inp-vault-mint" value="${extra.customMint || ""}" placeholder="Paste any token CA (PumpFun / Jupiter)…" />
+            ${tokenNotes.length ? `<div class="modal-box"><strong>Quantum Token UTXOs (${tokenNotes.length}):</strong> ${tokenNotes.slice(0, 2).map((t) => `${t.mint.slice(0, 6)}… (#${t.id.slice(0, 6)})`).join(" · ")}</div>` : ""}
+          ` : pair === "ghost" ? `
             <div class="modal-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div><strong>Ghost Wallet:</strong> <span id="ghost-bal-txt">loading…</span><br><span style="color:var(--ink-dim);font-size:11px;">${ghostAddr.slice(0,8)}…${ghostAddr.slice(-6)} (0 link to main bag)</span></div>
               <button type="button" class="preset-btn" id="btn-fund-ghost" style="white-space:nowrap;">Fund via Shield</button>
             </div>
             <input type="text" class="modal-field" id="inp-ghost-mint" value="${extra.customMint || ""}" placeholder="Paste any token CA (PumpFun / Jupiter)…" />
           ` : ""}
-          <input type="number" step="0.001" min="${pair === "ghost" ? "0.05" : "0.001"}" class="modal-field" id="inp-swap-amt" placeholder="Amount (${pair === "ghost" ? "SOL · min 0.05" : pCfg.label.split(" ")[0]})" />
-          <div class="modal-box" id="swap-quote-box">Enter amount for live Jupiter quote…</div>
+          ${pair === "vault" ? "" : `<input type="number" step="0.001" min="${pair === "ghost" ? "0.05" : "0.001"}" class="modal-field" id="inp-swap-amt" placeholder="Amount (${pair === "ghost" ? "SOL · min 0.05" : pCfg.label.split(" ")[0]})" />`}
+          <div class="modal-box" id="swap-quote-box">${pair === "vault" ? "Select >= 0.05 SOL note + paste token CA for 0-gas Vault Buy…" : "Enter amount for live Jupiter quote…"}</div>
           ${extra.err ? `<div class="modal-err">${extra.err}</div>` : ""}
           ${extra.ok ? `<div class="modal-box">${extra.ok}</div>` : ""}
-          <button type="button" class="modal-primary-btn" id="btn-exec-swap" disabled>${pair === "ghost" ? "Ghost Buy (<1s) ⚡" : "Swap On-Chain"}</button>
+          <button type="button" class="modal-primary-btn" id="btn-exec-swap" ${pair === "vault" ? (eligibleVaultNotes.length && (extra.customMint || "").length >= 32 ? "" : "disabled") : "disabled"}>${pair === "vault" ? "Buy via SolTum Vault (0% Gas)" : pair === "ghost" ? "Ghost Buy (<1s) ⚡" : "Swap On-Chain"}</button>
           ${pair === "ghost" ? `
             <div style="display:flex;gap:8px;">
               <button type="button" class="modal-secondary-btn" id="btn-ghost-sell" style="flex:1;">Sell 100% → SOL</button>
@@ -3613,6 +3826,60 @@
         modalContent.querySelectorAll("[data-swap-pair]").forEach((b) => {
           b.addEventListener("click", () => renderWalletModal("swap", { pair: b.dataset.swapPair }));
         });
+        if (pair === "vault") {
+          modalContent.querySelector("#btn-shield-more")?.addEventListener("click", () => {
+            renderWalletModal("shield", { tab: "deposit" });
+          });
+          const noteSel = modalContent.querySelector("#sel-vault-note");
+          const vMintInp = modalContent.querySelector("#inp-vault-mint");
+          const quoteBox = modalContent.querySelector("#swap-quote-box");
+          const swapBtn = modalContent.querySelector("#btn-exec-swap");
+          let vTimer = null;
+          const refreshVaultQuote = () => {
+            clearTimeout(vTimer);
+            const selNote = eligibleVaultNotes.find((n) => n.id === noteSel?.value);
+            const mStr = (vMintInp?.value || "").trim();
+            if (!selNote || mStr.length < 32) {
+              swapBtn.disabled = true;
+              quoteBox.textContent = "Select >= 0.05 SOL note + paste token CA for 0-gas Vault Buy…";
+              return;
+            }
+            quoteBox.textContent = "Fetching Jupiter quote for SolTum Vault…";
+            vTimer = setTimeout(async () => {
+              try {
+                const q = await fetchJupQuote(WSOL_MINT, mStr, selNote.amountLamports);
+                const outUi = Number(q.outAmount) / 1e6;
+                quoteBox.textContent = `Vault Buys ~${outUi.toLocaleString("en-US", { maximumFractionDigits: 2 })} raw/ui · 0% Gas · Burns 50 $SOLTUM`;
+                swapBtn.disabled = false;
+              } catch (err) {
+                swapBtn.disabled = true;
+                quoteBox.textContent = err?.message || "Route unavailable";
+              }
+            }, 260);
+          };
+          noteSel?.addEventListener("change", refreshVaultQuote);
+          vMintInp?.addEventListener("input", refreshVaultQuote);
+          swapBtn?.addEventListener("click", async () => {
+            const mStr = (vMintInp?.value || "").trim();
+            try {
+              swapBtn.disabled = true;
+              const res = await shieldVaultBuyOnChain(noteSel?.value, mStr, (msg) => {
+                quoteBox.textContent = msg;
+                swapBtn.textContent = "Proving & Executing…";
+              });
+              await loadLiveBalance();
+              renderWalletModal("swap", {
+                pair: "vault",
+                customMint: mStr,
+                ok: `SolTum Vault Bought! Buyer shown: <strong>${res.tradeVault.slice(0, 6)}…${res.tradeVault.slice(-4)}</strong> · <a href="https://solscan.io/tx/${res.sig}" target="_blank" rel="noopener noreferrer" style="color:#000;font-weight:700;">Solscan Proof ↗</a>`,
+              });
+            } catch (err) {
+              renderWalletModal("swap", { pair: "vault", customMint: mStr, err: err?.message || "Vault buy failed." });
+            }
+          });
+          modalContent.querySelectorAll("[data-close-modal]").forEach((b) => b.addEventListener("click", closeWalletModal));
+          return;
+        }
         if (pair === "ghost") {
           (async () => {
             try {
