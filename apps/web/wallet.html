@@ -2695,14 +2695,21 @@
         throw new Error("Confirmation timeout.");
       };
       const ghostCall = async (payload) => {
-        const r = await fetch("/api/relay/ghost-step", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const j = await r.json();
-        if (!r.ok || !j?.ok) throw new Error(j?.error || "Vault relay step failed");
-        return j;
+        for (let attempt = 1; attempt <= 4; attempt++) {
+          const r = await fetch("/api/relay/ghost-step", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok && j?.ok) return j;
+          const errStr = String(j?.error || "");
+          if (attempt < 4 && (errStr.includes("429") || errStr.includes("Rate limit") || r.status >= 500)) {
+            await new Promise((res) => setTimeout(res, 2200 * attempt));
+            continue;
+          }
+          throw new Error(errStr || "Vault relay step failed");
+        }
       };
 
       const nonce = BigInt(Date.now());
