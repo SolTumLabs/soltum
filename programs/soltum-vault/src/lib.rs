@@ -2410,7 +2410,10 @@ pub mod soltum_vault {
                 )],
                 data: vec![17], // SPL Token SyncNative
             };
-            anchor_lang::solana_program::program::invoke(&sync_ix, &[wsol_acc, spl_prog])?;
+            anchor_lang::solana_program::program::invoke(
+                &sync_ix,
+                &[wsol_acc, spl_prog, pool.to_account_info()],
+            )?;
         }
 
         // Execute hardcoded DEX swap CPI signed by trade_vault PDA
