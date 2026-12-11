@@ -2546,6 +2546,15 @@
 
     async function fetchPoolCommitmentsOnChain(conn, poolPda, progId) {
       const STARK = window.SolTumPqStark;
+      try {
+        const res = await fetch("/api/relay/pool-commitments");
+        if (res.ok) {
+          const j = await res.json();
+          if (j?.ok && Array.isArray(j.commitmentsHex) && j.commitmentsHex.length > 0 && j.count === j.onChainCount) {
+            return j.commitmentsHex.map((h) => STARK.hexToBytes32(h));
+          }
+        }
+      } catch {}
       const dDeposit = await anchorDisc("deposit_shielded");
       const dShield = await anchorDisc("shield_from_vault");
       const dBatch = await anchorDisc("anchor_epoch_batch");
